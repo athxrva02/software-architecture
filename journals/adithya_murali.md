@@ -1,0 +1,2 @@
+# Week-1
+This week was entirely dedicated to forming the teams and meeting up with the team members, discussions about various systems and discussions about various software design patterns and also culiminated with the finalization of the choosen system, which is "Professional Home services Platform".
