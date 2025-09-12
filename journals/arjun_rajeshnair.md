@@ -1,0 +1,2 @@
+# Week 1
+The first week involved discussion about the lab work(including the rubrics and what the professor expects from us), forming teams and several team meetings to finally arrive at the topic of "Professional Home Services Platform".
