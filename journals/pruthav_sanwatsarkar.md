@@ -2,3 +2,8 @@
 
 The start of the project involved creating a team of individuals who had a similar motivation. 
 After an initial meeting we decided to go ahead with the system: __"Professional Home Services Platform"__.
+
+## Week 2:
+
+Had a meet with the TA to present the team plan. After the task division was decided, I went through the study material from the lectures and the expectations from the rubrics to create an initial outline for the finch report.
+Additionally, started to go through the basics of springboot which would be required to work on the Proof of Concept for the project.
