@@ -5,10 +5,7 @@ import com.group24.service.AuthService;
 import lombok.extern.log4j.Log4j2;
 import org.apache.logging.log4j.Marker;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/auth")
@@ -23,13 +20,13 @@ public class AuthController {
         return "";
     }
 
-    @PostMapping("/check-health")
+    @GetMapping("/check-health")
     public Boolean checkHealth() {
         try {
             return !authService.getAllUsers().isEmpty();
         }
         catch (Exception e) {
-            log.error((Marker) e, e.getMessage());
+            log.error(e);
             return false;
         }
     }
