@@ -13,10 +13,10 @@ import lombok.NoArgsConstructor;
 import java.sql.Timestamp;
 
 @Data
-@Entity(name = "User")
+@Entity(name = "Users_Supabase")
 @NoArgsConstructor
 @AllArgsConstructor
-public class User {
+public class Users {
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
     @Column(name = "id", unique = true, nullable = false)

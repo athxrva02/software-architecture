@@ -7,6 +7,8 @@ import org.apache.logging.log4j.Marker;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/auth")
 @Log4j2
@@ -30,4 +32,15 @@ public class AuthController {
             return false;
         }
     }
+
+    @GetMapping("/all-users")
+    public List<String> allUsers() {
+        try {
+            return authService.getAllUsers();
+        } catch (Exception e) {
+            log.error(e);
+            return null;
+        }
+    }
+
 }
