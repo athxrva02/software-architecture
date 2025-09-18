@@ -41,7 +41,7 @@ There are various conceptual modules in our system, the boundary for all these m
 
 ## Integration Testing & Performance Metrics
 
-Integration tests make sure that every modules works together correctly as a single system, to ensure seamless working, focusing on the communication between the modules is of great importance. Since integration tests usually test the entire system, it is also a great stage to test performance of the system and the common API gateway of the system. One Key parameter for measuring the performance is the **Positive Flow Duration** which is the time taken by the system to complete a specific, pre-defined operation from start to finish, ideally we aim to reduce the duration of positive flow for a snappier user-experience. This section covers Integration testing from a **Modular Perspective**, i.e. "Functionalities of a particular module that are being tested".
+Integration tests make sure that every module works together correctly as a single system, to ensure seamless working, focusing on the communication between the modules is of great importance. Since integration tests usually test the entire system, it is also a great stage to test performance of the system and the common API gateway of the system. One Key parameter for measuring the performance is the **Positive Flow Duration** which is the time taken by the system to complete a specific, pre-defined operation from start to finish, ideally we aim to reduce the duration of positive flow for a snappier user-experience. This section covers Integration testing from a **Modular Perspective**, i.e. "Functionalities of a particular module that are being tested". The section is ordered on the basis of the inter-dependency among the modules.
 
 ### User Management
 
