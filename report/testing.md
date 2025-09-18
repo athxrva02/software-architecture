@@ -1,7 +1,7 @@
 
 ## Testing - Strategies and Parameters
 
-There are various conceptual modules in our system, the boundary for all these modules is determined by the cohesion of the various elements towards a singular objective within the system. Therefore it is paramount for us (The Developers) to ensure that each and every module functions properly in isolation (Unit Testing) and also when coupled together with other modules (Integration Testing). Integration tests would allow us to ensure that the inter-dependency between the modules, involving but not limited to: transmission of control information, and the transfer and transformation of user data between modules. Whereas, unit tests allow us to ensure that the elements within the module have high cohesion and that they function as intended, we also aim to find out ways to improve performance of the modules by monitoring various parameters such as:
+There are various conceptual modules in our system, the boundary for all these modules is determined by the cohesion of the various elements towards a singular objective within the system. Therefore it is paramount for us (The Developers) to ensure that each and every module functions properly in isolation (Unit Testing) and also when coupled together with other modules (Integration Testing). Integration Testing is done to ensure that the functions that requires the involvement of more than one module is carried out properly and unit tests are done to ensure that the code within a module, is **almost always completely responsible** for the operations taking place within the module (High Cohesion) and that these elements work as intended. These testing strategies are highly important to build a reliable system.
 
 ---
 
@@ -31,17 +31,19 @@ There are various conceptual modules in our system, the boundary for all these m
 - Testing involves the creation of a Mock user with a valid booking history
 
 ### Notification
+
 - Tests to see if the notification messages are formatted properly, with proper date and timestamps.
 - Fallback logic, where, in case the primary notification mode fails, an alternate notification method must be employed to notify the customer, This logic is also to be tested with the creation of mock message queues and email-services (which would act as a fallback mechanism).
 
 ### Search
+
 - Involves testing the sorting and filtering logic, done with the creation of a mock provider database for testing purposes.
 
 ---
 
 ## Integration Testing & Performance Metrics
 
-Integration tests make sure that every module works together correctly as a single system, to ensure seamless working, focusing on the communication between the modules is of great importance. Since integration tests usually test the entire system, it is also a great stage to test performance of the system and the common API gateway of the system. One Key parameter for measuring the performance is the **Positive Flow Duration** which is the time taken by the system to complete a specific, pre-defined operation from start to finish, ideally we aim to reduce the duration of positive flow for a snappier user-experience. This section covers Integration testing from a **Modular Perspective**, i.e. "Functionalities of a particular module that are being tested". The section is ordered on the basis of the inter-dependency among the modules.
+Integration tests make sure that every module works together correctly as a single system, to ensure seamless working, focusing on the communication between the modules is of great importance. Since integration tests usually test the entire system, it is also a great stage to test performance of the system and the common API gateway of the system. One Key parameter for measuring the performance is the **Positive Flow Duration** which is the time taken by the system to complete a specific, pre-defined operation from start to finish, ideally we aim to reduce the duration of positive flow for a snappier user-experience, i.e. the time spent around looking at a "loading screen" or a "spinning wheel" is to be minimized. This section covers Integration testing from a **Modular Perspective**, i.e. "Functionalities of a particular module that are being tested". The section is ordered on the basis of the inter-dependency among the modules.
 
 ### User Management
 
@@ -97,5 +99,25 @@ Integration tests make sure that every module works together correctly as a sing
 
 Since the entire system is developed in Java, we have access to the JVM runtime logs through which we can monitor the system to ensure that all the API endpoints are live and running, this also helps us to log many **_Key Performance Metrics such as_: Response Times for all the endpoints, Memory usage, Thread counts, API Throughput Failure rates under load**. These metrics enable us to build a reliable and fast system.
 
+## Security Tests
+
+### Protection against SQL injection attacks
+
+- Check out the Prepared Statement of the Database Management System and ensure that the input given by the user is only treated as data and not as an SQL command (like **'admin** _Which grants root access of the database to the user_) to prevent injection attacks.
+
+### Authentication and Authorization
+
+- Test out the internal authorization logic and check if the the passwords are hashed properly. 
+- Check the system security against brute-force attacks, by trying out different hashing algorithms to ensure maximum security.
+
+### API Security
+
+- Test out the rate-limits for important endpoints by voluntarily flooding it with requests.
+- Esnure that HTTPS is completely enforced for the data in transit.
+
+### Session Management
+
+- Test if the sessions are invalidated after logout, and check out if the session-timeout logic is functioning properly.
+- Test session regeneration logic during login to counteract session fixation attacks, by generating a new session token after login.
 
 
