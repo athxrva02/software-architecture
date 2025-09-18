@@ -72,6 +72,93 @@ In addition to the problem domain, its important that we understand the environm
 1. Payment systems: Integration with IDEAL, Card systems, wallets.
 2. Maps / Location Services: For real time matching of customers based on proximity
 3. Regulation: Labour laws, data privacy laws ( GDPR compliance)
+## System Vision or Mission Statement
+
+Empower busy urban households and the aging population by offering a trusted, centralized digital platform that provides easy access to professional home services cleaning, maintenance, and specialized tasks with transparency, reliability, and convenience, while enabling service providers to expand their business through verified engagements.
+
+---
+
+
+## Initial Concept Architecture
+
+The platform is designed as a microservice-based system connecting homeowners with verified service providers offering cleaning, maintenance, gardening, and specialized home services. Key microservices include:
+
+- **User Management:** Handles user registration, authentication, profile management.
+- **Service Provider Management:** Manages provider verification, profile, availability.
+- **Booking and Scheduling:** Facilitates service bookings, calendar management.
+- **Payments:** Processes payments, refunds, and transactions.
+- **Reviews and Ratings:** Collects and displays service provider feedback.
+- **Notification:** Sends alerts, emails etc. Also Push Notifications for increasing user reach.
+- **Search:** Matches users with relevant providers based on criteria.
+
+An API Gateway acts as the single entry point routing requests to these services, enabling modular development, independent deployment, and selective scalability. The architecture ensures fault isolation for reliability and better maintainability.
+
+The above is visualized along with initial expected use cases for each module/service.
+![img.png](img.png)
+
+
+---
+
+## Typical Usage Scenarios
+Expanding on each of the flows as defined in the figure above.
+
+### Homeowner Booking a Cleaning Service
+- Logs into the platform.
+- Browses available cleaning services and vetted providers.
+- Books an appointment and pays via the platform.
+- Receives notifications about bookings and service status.
+- Rates and reviews the provider after completion.
+
+### Subscriptions
+- User can browse weekly/monthly subscriptions for recurring bookings.
+- Compare different subscriptions.
+- Process free trials.
+
+### Service Provider Managing Availability
+- Accesses provider dashboard.
+- Updates calendar and manages booking requests.
+- Accepts or rejects jobs.
+- Reviews earnings and customer feedback.
+
+### Admin Verifying New Providers
+- Reviews provider applications.
+- Conducts background checks.
+- Approves verified providers for platform listing.
+- Can also work with third party services to check for licenses.
+
+### Admin BackOffice
+- Ticket system to respond to customer requests.
+- Fix customer issues about logins, payment issues etc.
+- Toggle feature flags for providers based on their business requirement / contract.
+- Request notifications (emails, messages) regarding ticket updates (escalations/closure).
+
+---
+
+## Key Quality Attributes (Ilities)
+
+| Quality Attribute   | Importance and Approach                                                                                                                                 |
+|---------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------|
+| **Reliability**     | Ensures service availability and fault isolation through microservices to prevent cascading failures.                                                   |
+| **Scalability**     | Enables horizontal scaling of independent microservices based on load (e.g., payment, search).                                                          |
+| **Availability**    | Multi-region deployment and redundancy keep the platform accessible 24/7.                                                                               |
+| **Security**        | Protects user data and enforce provider verification via authentication, encryption, and background checks.                                             |
+| **Maintainability** | Modular microservices facilitate independent updates and reduce code complexity.                                                                        |
+| **Usability**       | Intuitive interface for booking, managing services, and communication fosters customer adoption and retention.                                          |
+| **Performance**     | Fast response times in search, booking, and notifications improve user experience.                                                                      |
+| **Flexibility**     | Microservices allow easy addition of new service categories or geographic expansion without big disruptions.                                            |
+| **Testability**     | Software written should be easily testable through variety of tests (e.g. JUnits, JVM Runtime log analysis, API Latency calculation through cURLs etc.) |
+
+### How Key Attributes Were Derived
+
+The attributes arise naturally from the platform’s context: busy users demand high **availability**, **usability**, a nd **reliability**; multiple providers and transactions require **scalability** and **security**; expanding service scope and regions needs **flexibility** and ease of **maintenance**.
+
+## Introduction to Platform Engineering
+In addition to the above microservices, in the long run we envision enhancements and scaling challenges to come. We would like to invest early in writing future-proof software from the start. 
+Many companies are increasingly investing in platform engineering as a strategic approach to boost developer productivity and accelerate software delivery.
+By building standardized, automated internal developer platforms, platform engineering reduces the operational burden on developers, allowing them to focus more on building valuable features rather than managing infrastructure.
+For our home services platform, considering platform engineering can help simplify complex microservice deployments, ensure security and best practices.
+Some examples are CI/CD pipelines, one-click jenkins deployments across various development environments (Dev, staging and production).
+Although the MVP would easily suffice without a platform, for the later usage of this system, we see a platform as a vital part of the system as the team and feature set grows.
 
 ### Competitors
 
