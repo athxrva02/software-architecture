@@ -38,11 +38,7 @@ The system will primarily have 4 stakeholders whose requirements are as follows:
     2. Fair pricing which doesn’t affect profit margins
     3. Digital presence which helps to market their services in a better way
     4. Trusted platform to receive payments
-3. Platform
-    1. Sustainable market-place for customers and service providers
-    2. Scalability
-    3. Repuatation
-4. Government
+3. Government
     1. Ensure data privacy of both customers and service providers
     2. Ensure fair wages are paid and temporary workers receiver social security.
 
@@ -72,6 +68,12 @@ In addition to the problem domain, its important that we understand the environm
 1. Payment systems: Integration with IDEAL, Card systems, wallets.
 2. Maps / Location Services: For real time matching of customers based on proximity
 3. Regulation: Labour laws, data privacy laws ( GDPR compliance)
+
+The above can be visualised by using a C4 context-level diagram:
+![Finch-Report-C4-Context-Diagram.jpg](Finch-Report-C4-Context-Diagram.jpg)
+
+---
+
 ## System Vision or Mission Statement
 
 Empower busy urban households and the aging population by offering a trusted, centralized digital platform that provides easy access to professional home services cleaning, maintenance, and specialized tasks with transparency, reliability, and convenience, while enabling service providers to expand their business through verified engagements.
@@ -368,6 +370,9 @@ Since the entire system is developed in Java, we have access to the JVM runtime 
 - Test session regeneration logic during login to counteract session fixation attacks, by generating a new session token after login.
 
 
+
+
+---
 
 
 ## References:
