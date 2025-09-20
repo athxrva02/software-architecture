@@ -55,7 +55,7 @@ Example Scenarios that help to capture scope of the system and the components th
 
 ## Context Analysis
 
-In addition to the problem domain, its important that we understand the environment in which the system operates. This includes identifying the system boundaries, its scope, external dependencies and existing competition.
+In addition to the problem domain, its important that we understand the environment in which the system operates. This includes identifying the system boundaries, its scope, external dependencies and existing competition as displayed in the Wardley Map ![Finch Report Wardley Map](Finch-Report-Wardley-Map.png)
 
 ### Boundary with the environment
 
@@ -71,6 +71,20 @@ In addition to the problem domain, its important that we understand the environm
 
 The above can be visualised by using a C4 context-level diagram:
 ![Finch-Report-C4-Context-Diagram.jpg](Finch-Report-C4-Context-Diagram.jpg)
+
+### Problem and Context Analysis - Storyline
+Usually, while analysing the problem and context there always a chance that key details get omitted or ignored considering that a lot of moving parts are involved. While architecting, timelining a software's development and understanding the software usage examples helps to decide what features to prioritize, what components are missing and how efforts need to be distributed over time. (Vision and the driving stakeholder)
+
+For the above problem and suggested Professional Home Services Platform, the following helps to capture the problem and storyline more crisply:
+1. Professional Home Services Platform would be a place where users can discover and book trusted and verified service providers for jobs like plumbing, electric work, salon treatment, cleaning, etc. (Vision and the main, driving stakeholder)
+2. A key part of the platform is its search and discovery feature where customer can describe their problem or needs and they can be connected to a number of different service providers ranked based on their proximity to the customer (Architecture driven by usability attribute).
+3. Once a service is booked, the customer can interact with the provider in addition to both parties getting regular relevant notifications and real time status updates. Finally, the customer can give relevant feedback and rate the service they received (Scenarios as articulating function. Newer function emerges from subfunctions)
+4. The platform also incorporates real time tracking through location services and external payment gateways for a smoother experience for both the service providers and customers (Knowing external dependencies and setting clear boundaries for the system's scope)
+5. To maintain trust, the platform verifies service provider profiles and conducts thorough background checks before adding a new profile (Security and privacy quality attribute).
+6. The platform grows and incorporates additional revenue by introducing featured listing and priority bookings for service providers and customers respectively (Sustainability through a feasible pricing model).
+7. To attract more users, the platform incorporates additional service categories and starts scaling into sub-urban areas (Emphasis architecture that supports evolution. i.e scalability and variability).
+8. Scaling to newer cities would involve introducing a mobile application and adding better responsive ui with multiple language support (Roadmapping for the future with feasible goals).
+
 
 ---
 
