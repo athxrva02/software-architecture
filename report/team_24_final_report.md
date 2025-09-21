@@ -4,13 +4,13 @@ In the modern world, with increasing land and property prices, new and small bus
 
 On the other hand, In a more local sense, the unorganized nature of different service providers often leads to a chaotic situation, where customers lose out on better and cheaper services. Often the same service request has very different rates, and quality metrics are often undefined. For e.g., A cycle repair shop might charge you a much higher fee when compared to some other place, a local plumber has very poor service quality, but the customer is stuck with them because of a lack of awareness about other services, etc.
 
-With the initial idea to challenge this status quo with a way that can possibly help businesses get connected to their customers faster, so that they don’t lose out on potential business opportunities, while customers get the benefit of knowing the surrounding businesses without going through the hassle of manually finding service providers.
+With the initial idea to challenge this status quo in a way that can possibly help businesses get connected to their customers faster, so that they don’t lose out on potential business opportunities, and customers get the benefit of knowing the surrounding businesses without going through the hassle of manually finding service providers.
 
 With some additional research on the above issue, a more thorough problem domain can be constructed with clear associated requirements (stakeholder requirements).
 
 ## Problem Domain
 
-The Problem domain can be broadly categorised by the ‘benefit from function’, stakeholder requirements analysis, and understanding the priority of all involved stakeholders, and finally different scenarios as the articulating function.
+The Problem domain can be broadly categorised by the ‘benefit from function’, stakeholder requirements analysis, understanding the priority of all involved stakeholders and finally different scenarios as the articulating function.
 
 ### Benefit from the function
 
@@ -26,7 +26,7 @@ To elaborate further, the proposed system combines some important sub-functions:
 
 ### Stakeholders Requirements and Priorities
 
-The system will primarily have 4 stakeholders whose requirements are as follows:
+The system will primarily have 3 stakeholders whose requirements are as follows:
 
 1. Customer
     1. Quick way to discover relevant service providers
@@ -44,7 +44,7 @@ The system will primarily have 4 stakeholders whose requirements are as follows:
 
 ### Scenarios as Articulating function
 
-Example Scenarios that help to capture the scope of the system and the components that the system will majorly comprise:
+Example Scenarios that help to capture the scope of the system and the components that the system will majorly comprise of:
 
 1. **Logon**: The customer creates an account and logs in. They also have an option to use popular authentication services like Google and Apple ID to sign in.
 2. **Service Discovery**: The customer can search for the service by describing his problem or by navigating through sections of the home page.
@@ -102,7 +102,7 @@ For the above problem and suggested Professional Home Services Platform, the fol
 4. The platform also incorporates real-time tracking through location services and external payment gateways for a smoother experience for both the service providers and customers (Knowing external dependencies and setting clear boundaries for the system's scope)
 5. To maintain trust, the platform verifies service provider profiles and conducts thorough background checks before adding a new profile (Security and privacy quality attribute).
 6. The platform grows and incorporates additional revenue by introducing featured listing and priority bookings for service providers and customers respectively (Sustainability through a feasible pricing model).
-7. For fair pricing of provider services in high demand circumstances (peal hours), the platform introduces surge pricing (Architecture must safeguard all stakeholder's interests and deliver benefit at a justifiable cost).
+7. For fair pricing of provider services in high demand circumstances (peak hours), the platform introduces surge pricing (Architecture must safeguard all stakeholder's interests and deliver benefit at a justifiable cost).
 8. To attract more users, newer technology and machine learning setups are assimilated for personalized search results, the platform incorporates additional service categories and starts scaling into suburban areas (Emphasis architecture that supports evolution. i.e. scalability and variability).
 9. Scaling to newer cities would involve introducing a mobile application and adding better responsive ui with multiple language support (Roadmapping for the future with feasible goals).
 
