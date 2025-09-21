@@ -186,61 +186,77 @@ The selected architecture and technology stack directly address the platform’s
 
 ---
 
-## 1. Service Decomposition & Boundaries
-- **Technology:** Spring Boot 3.5 with Java 21 LTS, Supabase (per-service schema)
-- **Implication:**  
-  Each service (User, Provider, Booking, Payments, Reviews, Notifications, Search) has its own **codebase** and **database schema**, ensuring clear ownership of data and logic.
-- **Impact:**  
-  Changes in one service do not require redeploying others, improving **maintainability** and **fault isolation**.
+## Allow independent evolution of services and isolate failures
+
+### Architectural Implication
+The system is implemented as multiple Spring Boot microservices (User, Provider, Booking, Payments, Reviews, Notifications, Search), each with its own codebase and Supabase schema. This ensures clear ownership of data and logic for each service.
+
+### Impact
+- Changes in one service do not require redeploying others, reducing downtime.  
+- High-traffic services (like Search) can scale independently.  
+- Improves reliability since issues are isolated to the affected service.
+
 
 ---
 
-## 2. API Gateway & Communication
-- **Technology:** API Gateway as a single entry point
-- **Implication:**  
-  Centralized routing, authentication, and request throttling simplify external integrations.
-- **Impact:**  
-  - Enables **consistent API versioning**  
-  - Reduces **cross-cutting concerns** in individual services  
-  - Enforces **security policies** across the platform
+## Monitor and diagnose the system effectively
+
+### Architectural Implication
+Centralized logging, distributed tracing (OpenTelemetry/Jaeger), and metrics dashboards (Prometheus/Grafana) provide full observability across microservices.
+
+### Impact
+- Enables quick root-cause analysis and proactive alerting.  
+- Helps optimize performance and maintain reliability.  
+- Reduces operational complexity for the DevOps team.
 
 ---
 
-## 3. Scalability & Elasticity
-- **Technology:** Docker, Kubernetes (for containerization & orchestration)
-- **Implication:**  
-  High-traffic services like **Search** or **Notifications** can scale horizontally without affecting low-traffic services like **Admin Verification**.
-- **Impact:**  
-  Ensures **consistent performance** even during demand spikes (e.g., seasonal cleaning service bookings).
+## Handle high traffic and scale critical services efficiently
+
+### Architectural Implication
+Services like Search and Notifications are designed to scale horizontally using containerization (Docker) and orchestration (Kubernetes). This allows resources to expand or shrink automatically based on load without affecting other services.
+
+### Impact
+- Maintains consistent performance during demand spikes, such as seasonal cleaning service bookings.  
+- Prevents resource wastage by scaling only the services under load.  
+- Ensures user experience remains smooth even under high traffic.
 
 ---
 
-## 4. Reliability & Fault Tolerance
-- **Technology:** Circuit breakers, retries, timeouts (e.g., via Resilience4j)
-- **Implication:**  
-  Decoupled services with robust inter-service communication patterns improve system resilience.
-- **Impact:**  
-  Maintains **high availability** of critical functions (booking, payments) even if auxiliary services fail.
+## Maintain high availability and prevent cascading failures
+
+### Architectural Implication
+Inter-service communication uses patterns such as circuit breakers, retries, and timeouts (e.g., via Resilience4j) to ensure that failures in one service do not affect others.
+
+### Impact
+- Keeps core functions like booking and payments available even when auxiliary services fail.  
+- Improves overall system reliability and user trust.  
+- Isolates faults to prevent system-wide outages.
 
 ---
 
-## 5. Data Management & Consistency
-- **Technology:** Supabase (relational DB), Saga patterns
-- **Implication:**  
-  Each microservice **owns its schema**, preventing tight coupling between services.
-- **Impact:**  
-  Complex workflows (bookings, payments) use **saga patterns** or **compensating transactions** to maintain **data integrity** across services.
+## Ensure data integrity across distributed services
+
+### Architectural Implication
+Each microservice owns its schema in Supabase, and complex workflows such as bookings and payments are coordinated using saga patterns or compensating transactions to maintain consistency across services.
+
+### Impact
+- Prevents tight coupling between services.  
+- Maintains data integrity across distributed workflows.  
+- Facilitates independent evolution of services without risking inconsistencies.
+
 
 ---
 
-## 6. Security & Compliance
-- **Technology:** JWT/OAuth2, TLS encryption, RBAC
-- **Implication:**  
-  - Authentication & authorization handled at API Gateway  
-  - Data encrypted **at rest** (Supabase) and **in transit** (TLS)  
-  - Role-based access control (RBAC) for homeowners, providers, and admins
-- **Impact:**  
-  Meets **regulatory requirements** (GDPR, PCI-DSS for payments) and **builds user trust**.
+## Protect user data and comply with regulations
+
+### Architectural Implication
+Authentication and authorization are handled at the API Gateway using JWT/OAuth2. All sensitive data is encrypted at rest in Supabase and in transit using TLS. Role-based access control (RBAC) ensures that homeowners, providers, and admins can only access resources appropriate to their roles.
+
+### Impact
+- Meets regulatory requirements such as GDPR and PCI-DSS for payments.  
+- Builds user trust by ensuring secure handling of sensitive information.  
+- Centralizes security policies for easier management and maintenance.
 
 ---
 
