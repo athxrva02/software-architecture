@@ -38,11 +38,7 @@ The system will primarily have 4 stakeholders whose requirements are as follows:
     2. Fair pricing which doesn’t affect profit margins
     3. Digital presence which helps to market their services in a better way
     4. Trusted platform to receive payments
-3. Platform
-    1. Sustainable market-place for customers and service providers
-    2. Scalability
-    3. Repuatation
-4. Government
+3. Government
     1. Ensure data privacy of both customers and service providers
     2. Ensure fair wages are paid and temporary workers receiver social security.
 
@@ -59,7 +55,7 @@ Example Scenarios that help to capture scope of the system and the components th
 
 ## Context Analysis
 
-In addition to the problem domain, its important that we understand the environment in which the system operates. This includes identifying the system boundaries, its scope, external dependencies and existing competition.
+In addition to the problem domain, its important that we understand the environment in which the system operates. This includes identifying the system boundaries, its scope, external dependencies and existing competition as displayed in the Wardley Map ![Finch Report Wardley Map](Finch-Report-Wardley-Map.png)
 
 ### Boundary with the environment
 
@@ -72,6 +68,47 @@ In addition to the problem domain, its important that we understand the environm
 1. Payment systems: Integration with IDEAL, Card systems, wallets.
 2. Maps / Location Services: For real time matching of customers based on proximity
 3. Regulation: Labour laws, data privacy laws ( GDPR compliance)
+
+### Competitors
+
+1. MarktPlaats: Classifields page but can be used to hire minor job service providers
+2. Werkspot: Connects homeowners with handymen for repair, renovation and small jobs
+3. Zoofy: Platform for booking independent workers for stardardized rates
+
+### Forces in Context
+
+1. Increasing urban demand due to lifestyle shifts.
+2. Fragmented supply of unorganized workers.
+3. Trust and safety expectations from customers.
+4. Platform economics: Balancing provider earnings with customer pricing.
+
+### Value flow in the context
+
+1. Customers gain convenience and trust.
+2. Providers gain access to large pool of customers.
+3. The platform earns revenue through commission.
+
+
+The above can be visualised by using a C4 context-level diagram:
+![Finch-Report-C4-Context-Diagram.jpg](Finch-Report-C4-Context-Diagram.jpg)
+
+### Problem and Context Analysis - Storyline
+Usually, while analysing the problem and context there always a chance that key details get omitted or ignored considering that a lot of moving parts are involved. While architecting, timelining a software's development and understanding the software usage examples helps to decide what features to prioritize, what components are missing and how efforts need to be distributed over time.
+
+For the above problem and suggested Professional Home Services Platform, the following helps to capture the problem and storyline more crisply:
+1. Professional Home Services Platform would be a place where users can discover and book trusted and verified service providers for jobs like plumbing, electric work, salon treatment, cleaning, etc. (Vision and the main driving stakeholder)
+2. A key part of the platform is its search and discovery feature where customer can describe their problem or needs and they can be connected to a number of different service providers ranked based on their proximity to the customer (Architecture driven by usability attribute).
+3. Once a service is booked, the customer can interact with the provider in addition to both parties getting regular relevant notifications and real time status updates. Finally, the customer can give relevant feedback and rate the service they received (Scenarios as articulating function. Newer function emerges from subfunctions)
+4. The platform also incorporates real time tracking through location services and external payment gateways for a smoother experience for both the service providers and customers (Knowing external dependencies and setting clear boundaries for the system's scope)
+5. To maintain trust, the platform verifies service provider profiles and conducts thorough background checks before adding a new profile (Security and privacy quality attribute).
+6. The platform grows and incorporates additional revenue by introducing featured listing and priority bookings for service providers and customers respectively (Sustainability through a feasible pricing model).
+7. For fair pricing of provider services in high demand circumstances (peal hours), the platform introduces surge pricing (Architecture must safeguard all stakeholder's interests and deliver benefit at a justifiable cost).
+8. To attract more users, newer technology and machine learning setups are assimilated for personalized search results, the platform incorporates additional service categories and starts scaling into sub-urban areas (Emphasis architecture that supports evolution. i.e scalability and variability).
+9. Scaling to newer cities would involve introducing a mobile application and adding better responsive ui with multiple language support (Roadmapping for the future with feasible goals).
+
+
+---
+
 ## System Vision or Mission Statement
 
 Empower busy urban households and the aging population by offering a trusted, centralized digital platform that provides easy access to professional home services cleaning, maintenance, and specialized tasks with transparency, reliability, and convenience, while enabling service providers to expand their business through verified engagements.
@@ -160,25 +197,7 @@ For our home services platform, considering platform engineering can help simpli
 Some examples are CI/CD pipelines, one-click jenkins deployments across various development environments (Dev, staging and production).
 Although the MVP would easily suffice without a platform, for the later usage of this system, we see a platform as a vital part of the system as the team and feature set grows.
 
-### Competitors
-
-1. MarktPlaats: Classifields page but can be used to hire minor job service providers
-2. Werkspot: Connects homeowners with handymen for repair, renovation and small jobs
-3. Zoofy: Platform for booking independent workers for stardardized rates
-
-### Forces in Context
-
-1. Increasing urban demand due to lifestyle shifts.
-2. Fragmented supply of unorganized workers.
-3. Trust and safety expectations from customers.
-4. Platform economics: Balancing provider earnings with customer pricing.
-
-### Value flow in the context
-
-1. Customers gain convenience and trust.
-2. Providers gain access to large pool of customers.
-3. The platform earns revenue through commission.
-
+---
 
 # Architectural Implications
 
@@ -384,6 +403,9 @@ Since the entire system is developed in Java, we have access to the JVM runtime 
 - Test session regeneration logic during login to counteract session fixation attacks, by generating a new session token after login.
 
 
+
+
+---
 
 
 ## References:
