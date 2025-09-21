@@ -262,6 +262,14 @@ Authentication and authorization are handled at the API Gateway using JWT/OAuth2
 
 
 
+
+## Testing - Strategies and Parameters
+
+There are various conceptual modules in our system, the boundary for all these modules is determined by the cohesion of the various elements towards a singular objective within the system. Therefore it is paramount for us (The Developers) to ensure that each and every module functions properly in isolation (Unit Testing) and also when coupled together with other modules (Integration Testing). Integration Testing is done to ensure that the functions that requires the involvement of more than one module is carried out properly and unit tests are done to ensure that the code within a module, is **almost always completely responsible** for the operations taking place within the module (High Cohesion) and that these elements work as intended. These testing strategies are highly important to build a reliable system.
+
+---
+
+
 ## Testing - Strategies and Parameters
 
 There are various conceptual modules in our system, the boundary for all these modules is determined by the cohesion of the various elements towards a singular objective within the system. Therefore it is paramount for us (The Developers) to ensure that each and every module functions properly in isolation (Unit Testing) and also when coupled together with other modules (Integration Testing). Integration Testing is done to ensure that the functions that requires the involvement of more than one module is carried out properly and unit tests are done to ensure that the code within a module, is **almost always completely responsible** for the operations taking place within the module (High Cohesion) and that these elements work as intended. These testing strategies are highly important to build a reliable system.
@@ -269,6 +277,20 @@ There are various conceptual modules in our system, the boundary for all these m
 ---
 
 ## Unit Tests - A Modular Overview
+
+Before delving deep into the Unit test strategies applied on each module, we need to get to know about the tool that is responsible for carrying out unit tests, which is 
+
+### JUnit5
+
+- JUnit 5 is the latest testing framework, which is used for creating unit tests
+- It has three main modules:
+
+    - **JUnit Platform:** This launches testing frameworks on the JVM
+    - **JUnit Jupiter:** This is the programming model, basically main API that is used for writing tests.
+    - **JUnit Vintage:** This module is used for backwards compatability with older versions of JUnit.
+
+- It provides annotations, assertions and extensions for writing clean and maintainable tests. 
+- This framework will serve as the backbone for use to generate Unit tests.  
 
 ### User Management
 
@@ -334,8 +356,8 @@ Integration tests make sure that every module works together correctly as a sing
 
 ### Reviews and Ratings
 
-- Test out various features post-booking reviews such as: the ability to change/edit reviews, logic for maintaing a reputation score for each service provider.
-- **Performance Metrics:** Review-Submission latency, Time taken to update the reputation score
+- Test out various features post-booking reviews such as: the ability to change/edit reviews, logic for maintaining a reputation score for each service provider.
+- **Performance Metrics:** Review-Submission latency, Time taken to update the reputation score.
 - **Positive Flow:** Write a Review -> Submit -> Update Service Provider's score
 
 ### Notification
@@ -350,17 +372,139 @@ Integration tests make sure that every module works together correctly as a sing
 - **Performance Metrics:** Query response times, Search-result relevance.
 - **Positive Flow:** User Input -> Filters (Optional) -> Search results
 
----
-
-## API Gateway Testing
+### API Gateway Testing
 
 - Since we use a common API gateway as a point of communication between the modules, it is necessary to test it to ensure that we get the maximum efficiency (or reduced latency) out of the API in terms of requests and responses managed in a unit time. Testing is also necessary to ensure that message passing from one module to another is routed properly
 - Test out all possible user-flows that can occur in the system through the API, to ensure proper routing, latency values are also measured to find out potential points of improvements.
-- **Performance Metrics:** Requests handled/Second, Failure rates, Max. Concurrent users
+- **Performance Metrics:** Requests handled/Second, Failure rates, Max. Concurrent users.
 
-## Java Virtual Machine Runtime Logs
+---
 
-Since the entire system is developed in Java, we have access to the JVM runtime logs through which we can monitor the system to ensure that all the API endpoints are live and running, this also helps us to log many **_Key Performance Metrics such as_: Response Times for all the endpoints, Memory usage, Thread counts, API Throughput Failure rates under load**. These metrics enable us to build a reliable and fast system.
+Now we have verified that the system is functional, but this testing environment is not a **1 to 1 copy** of the real-world scenario, in the real-word things can break due to many reasons such as: 
+
+- Software bugs in either the API or the code of the microservice. 
+- Unintended data can be transmitted causing the processing logic to come to a halt. 
+- it can also be due to infrastructure failure due to a large load on the compute units. 
+- Unaccounted downtimes in the database servers. 
+- Networking faults where the networking hardware fails and this eventually causes payload corruption. 
+  
+From these examples we can notice 2 things, major failures are mainly attributed to two factors: Failures in the code / dependencies, and the second one being the failures in the infrastructre (either due to limited compute power or due to random failures such as power disruption). We want to test our system against these scenarios, so we will be trying to simulate it. "Prevention is Better than Cure" is what the popular proverb says, so we plan to prevent complete shut down of our system by testing out these scenariors and coding in self-sustaining solutions within our code. We'll be testing against failures in two separate sections: 1. Fault Injection (Voluntarily adding in errors), 2. Stress tests.
+
+## Fault Injection
+
+In this section we'll be covering about testing strategies where we voluntarily add in faults (like a database downtime) or inputs that is know to break the code into the environment to see how the system handles such a scenario, this helps us to code in a self-sustaining solution for such scenarios.
+
+### Chaos Engineering
+
+**WHAT?:** This is a technique where we deliberately introduce faults into the system to test its resilience.
+
+**WHY?:** To discover hidden exploits within the system and to find out whether the system can recover gracefully.
+
+**HOW?:** 
+- There is a tool called **Chaos Monkey for Spring Boot which randomly kills a Spring Bean, can add latencies or throw exceptions within the system.
+- We run these experiments within a staging environment integrated with the Spring Boot application.
+- In addition, we also take the help of monitoring tools such as **Micrometer** to track the injected inconsistency.
+- **Real-World Example:** Chaos Monkey could randomly terminates a service bean during a load test. The application must then try to retry or degrade gracefully without failing the user request.
+
+### Dependency/API Failure Simulation
+
+**WHAT?:** Simulate failures of external dependencies (like a payment gateway).
+
+**WHY?:** To test the fallback mechanism and the internal error-handling logic of the system.
+
+**HOW?:** 
+- Use an application to simulate API responses such as **WireMock** and use it to return errors or slow responses.
+- **Real-World Example:**use WireMock to return a "503 Service Unavailable" HTTP status when the Payment gateway microservice is called, allowing us to verify retry logic or error messages that are to be printed.
+
+### Injection of Network Faults
+
+**WHAT?:** We introduce network-level faults such as latency, packet losses, DNS failures affecting the API calls produced by the application.
+
+**WHY?:** To simulate real-world network instabilities that usually affect our app's connectivity to a remote service (such as the database, in our case Supabase).
+
+**HOW?:**
+- Use a framework like **Toxiproxy** as a network proxy, which would inject random latencies and connection drops.
+- **Real-World Example:** Toxiproxy injects 400ms latency into calls from the Spring Boot backend to the call to the Supabase database. The code should be facilitated with a timeout logic for requests and should retry appropriately.
+
+### Database Fault Injection
+
+**WHAT?:** Simulation of database errors, slow queries and permission issues that could be commonly faced in the environmental scope of a Spring Boot application.
+
+**WHY?:** These issues are highly risky and could cause major application failures.
+
+**HOW?:**
+- **Real-World Example:** Revoke write access on Superbase table during the test and verify if the Spring Boot application, the application must provide a meaningful error and must not leave the transaction open.
+
+## Stress Testing
+
+Now we look at the errors that are encountered due the limitation of compute power, hardware failures and power disruptions. These errors have nothing to do with the code logic. Before getting into detail with the strategies, we need to take a look at an important tool which is the cornerstone for monitoring stress tests, which is: Java Virtual Machine runtime logs.
+
+### Java Virtual Machine Runtime Logs
+
+Since the entire system is developed in Java, we have access to the JVM runtime logs through which we can monitor the system to ensure that all the API endpoints are live and running, this also helps us to log many **_Key Performance Metrics such as_: Response Times for all the endpoints, Memory usage, Thread counts, API Throughput Failure rates under load**. These metrics enable us to build a reliable and fast system. The usage of this tool will be referenced in the subsequent sub-sections.
+
+Now let us delve deeper into the strategies.
+
+### High Concurrent Load
+
+**WHAT?:** Simulate many concurrent requests hiting the Spring Boot Backend
+
+**WHY?:** To identify potential bottlenekcs and to maximize the throughput
+
+**HOW?:** 
+- Use a tool like **Apache JMeter** to create tests simulating the login of a large number of concurrent users hitting the REST endpoint
+- **Real-World Example:** Run a JMeter test environment simulating 4000 concurrent users logging in and hitting the API endpoints of the system
+
+### Resource Saturation
+
+**WHAT?:** Push the system resources and the JVM to their limits and observe the behavior of the system.
+
+**WHY?:** To test the stability of the application under compute pressure.
+
+**HOW?:** 
+- Run a snippet of code involving heavy-calculations for long iterations to stress the CPU.
+- Monitor the JVM logs to make note of the degradation in the response times to the requests.
+- **Real-World Example:** Run a CPU intensive job (like adding a iterator with its square root for 1 million iterations) in batches and simultaneously run the Spring Boot app and monitor the response time degradations.
+
+### Large Payloads
+
+**WHAT?:** Send large requests to test memory and processing limits.
+
+**WHY?:** To detect issues with the size of the buffer, timeouts and memory spikes.
+
+**HOW?:**
+- Use JMeter to send large JSON bodies.
+- **Real-World Example:** Test a Spring Boot API endpoint by uploading a 600 MB file (in the Provider verification document upload section) and check for memory handling or timeouts
+
+### Endurance Testing
+
+**WHAT?:** Sustained load on the system over a long period of time.
+
+**WHY?:** To catch memory leaks, connection pool exhaustion or to log file issues.
+
+**HOW?:**
+
+- Run long duration JMeter tests.
+- Monitor JVM heap, threads and Database connections.
+- Use Spring Boot actuator health and metrics endpoints.
+- **Real-World Example:** Run a 4 hour test with a continuous moderate load, checkin for the increase in JVM heap usage or connection leaks.
+
+### Database Stress
+
+**WHAT?:** Pushing Supabase with reads/writes for large data.
+
+**WHY?:** To identify deadlocks, slow queries or connection issues. 
+
+**HOW?:** 
+- Connect the Spring Boot application to the Supabase.
+- Create a stress test module that spawns multiple concurrent threads, each thread carrying out a compute heavy operation.
+- Each thread runs the operation for a given time.
+- The throughput, latency and the errors displayed are monitored.
+- **Real-World Example:** Run 1000 concurrent insert queries with Spring Data JPA and observe Database response times and deadlocks.
+
+---
+
+Now comes the most important part, testing the security standards of the system
 
 ## Security Tests
 
@@ -370,7 +514,7 @@ Since the entire system is developed in Java, we have access to the JVM runtime 
 
 ### Authentication and Authorization
 
-- Test out the internal authorization logic and check if the the passwords are hashed properly.
+- Test out the internal authorization logic and check if the the passwords are hashed properly. 
 - Check the system security against brute-force attacks, by trying out different hashing algorithms to ensure maximum security.
 
 ### API Security
@@ -383,8 +527,7 @@ Since the entire system is developed in Java, we have access to the JVM runtime 
 - Test if the sessions are invalidated after logout, and check out if the session-timeout logic is functioning properly.
 - Test session regeneration logic during login to counteract session fixation attacks, by generating a new session token after login.
 
-
-
+---
 
 ## References:
 
