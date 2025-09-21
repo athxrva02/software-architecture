@@ -192,7 +192,7 @@ The attributes arise naturally from the platform’s context: busy users demand 
 To achieve and maintain these quality attributes at scale, an internal developer platform is necessary; hence, we introduce platform engineering.
 
 
-## Introduction to Platform Engineering
+### Introduction to Platform Engineering
 In addition to the above microservices, in the long run, we envision enhancements and scaling challenges to come. We would like to invest early in writing future-proof software from the start.
 Many companies are increasingly investing in platform engineering as a strategic approach to boost developer productivity and accelerate software delivery.
 By building standardized, automated internal developer platforms, platform engineering reduces the operational burden on developers, allowing them to focus more on building valuable features rather than managing infrastructure.
