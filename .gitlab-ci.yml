@@ -1,0 +1,13 @@
+stages:
+  - upload
+upload_existing_pdf:
+  stage: upload
+  when: manual
+  script:
+    - ls -R
+    - ls -l report
+    - cat report/team_24_finch_release.pdf || true
+    - echo "Uploading the artifact"
+  artifacts:
+    paths:
+      - report/team_24_finch_release.pdf
