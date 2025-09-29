@@ -6,3 +6,6 @@ Decided on system architecture. Started work on the backend initialization. Made
 
 # Week 3
 Worked on the report, adding architecture diagrams and understanding different modules. Set up Supabase for the DB side of the system.
+
+# Week 4
+Getting into core development this week. Completed the Payment Service APIs and raised an MR for peer review. Also got feedback from the TA and another team regarding our POC. 
