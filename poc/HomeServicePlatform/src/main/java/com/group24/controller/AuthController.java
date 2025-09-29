@@ -1,9 +1,9 @@
 package com.group24.controller;
 
 import com.group24.dto.UserLoginDTO;
+import com.group24.dto.UserRegisterDTO;
 import com.group24.service.AuthService;
 import lombok.extern.log4j.Log4j2;
-import org.apache.logging.log4j.Marker;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
@@ -20,6 +20,18 @@ public class AuthController {
     @PostMapping("/login")
     public String login(@RequestBody UserLoginDTO userLoginDTO) {
         return "";
+    }
+
+    @PostMapping("/register")
+    public String register(@RequestBody UserRegisterDTO dto) {
+        try {
+            Boolean created = authService.registerUser(dto);
+            return created ? "User registered successfully!" : "Email already exists!";
+        }
+        catch (Exception e) {
+            log.error(e);
+            return "Some thing went wrong while registering user";
+        }
     }
 
     @GetMapping("/check-health")
