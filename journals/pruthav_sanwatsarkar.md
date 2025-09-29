@@ -11,3 +11,7 @@ Additionally, started to go through the basics of springboot which would be requ
 ## Week 3:
 
 After the first weekly meeting, worked on creating an initial 800 word introductory section for the finch report submission. During the second sync up meeting reviewed relevant document sections and gave feedback based on how project rubric expectations and points about project expectations in the lectures. Around friday crafted and added the wardley and c4 context diagram along with the storyline points in the finch report. Finally in the weekend completed the finalized report reviews and approved it for submission.
+
+## Week 4:
+In the first half of the week worked on creating the presentation for the initial Finch Report and the other updates that we had for the project. Had a discussion with the TA in the joint team meeting to understand the changes that are required in the report before the final submission.
+By the end of the week, worked on getting some initial front-end updates for the user creation page. Also wrote initial backend logic in springboot required to register a user.
