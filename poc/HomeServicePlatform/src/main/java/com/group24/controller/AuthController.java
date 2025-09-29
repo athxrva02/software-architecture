@@ -24,8 +24,14 @@ public class AuthController {
 
     @PostMapping("/register")
     public String register(@RequestBody UserRegisterDTO dto) {
-        boolean created = authService.registerUser(dto);
-        return created ? "User registered successfully!" : "Email already exists!";
+        try {
+            Boolean created = authService.registerUser(dto);
+            return created ? "User registered successfully!" : "Email already exists!";
+        }
+        catch (Exception e) {
+            log.error(e);
+            return "Some thing went wrong while registering user";
+        }
     }
 
     @GetMapping("/check-health")

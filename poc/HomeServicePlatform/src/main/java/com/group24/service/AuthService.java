@@ -23,7 +23,7 @@ public class AuthService {
     }
 
 
-    public boolean registerUser(UserRegisterDTO dto) {
+    public Boolean registerUser(UserRegisterDTO dto) {
         if (userRepository.existsByEmail(dto.getEmail())) {
             return false; // already exists
         }
