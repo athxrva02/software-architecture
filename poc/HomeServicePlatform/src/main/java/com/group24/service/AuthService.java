@@ -21,7 +21,11 @@ public class AuthService {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
     }
-
+    public boolean validateUser(String emailAddress, String password) {
+        return userRepository.findByEmail(emailAddress)
+                .map(user -> passwordEncoder.matches(password, user.getPassword()))
+                .orElse(false);
+    }
 
     public Boolean registerUser(UserRegisterDTO dto) {
         if (userRepository.existsByEmail(dto.getEmail())) {

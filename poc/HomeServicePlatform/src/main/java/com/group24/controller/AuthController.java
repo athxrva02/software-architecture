@@ -3,6 +3,7 @@ package com.group24.controller;
 import com.group24.dto.UserLoginDTO;
 import com.group24.dto.UserRegisterDTO;
 import com.group24.service.AuthService;
+import com.group24.utils.JwtUtil;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
@@ -16,10 +17,17 @@ public class AuthController {
 
     @Autowired
     AuthService authService;
+    public AuthController(AuthService authService) {
+        this.authService = authService;
+    }
 
     @PostMapping("/login")
     public String login(@RequestBody UserLoginDTO userLoginDTO) {
-        return "";
+        // AuthService should verify user from DB
+        if (authService.validateUser(userLoginDTO.getEmailAddress(), userLoginDTO.getPassword())) {
+            return JwtUtil.generateToken(userLoginDTO.getEmailAddress());
+        }
+        throw new RuntimeException("Invalid credentials. Please try again.");
     }
 
     @PostMapping("/register")
