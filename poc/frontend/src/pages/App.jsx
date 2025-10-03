@@ -1,7 +1,7 @@
 import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router-dom";
-import RegisterForm from "./RegisterForm";
-import Home from "./pages/Home";
-import Login from "./pages/Login";
+import RegisterForm from "./RegisterForm.jsx";
+import Home from "./Home.jsx";
+import Login from "./Login.jsx";
 import 'bootstrap/dist/css/bootstrap.min.css';
 
 // Private Route wrapper
