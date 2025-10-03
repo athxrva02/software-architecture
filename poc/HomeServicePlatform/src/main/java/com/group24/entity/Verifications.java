@@ -26,8 +26,14 @@ public class Verifications {
     @Column(name = "chamber_of_commerce", nullable = false)
     private String chamberOfCommerce;
 
-    @Column(name = "address", nullable = false)
-    private String address;
+    @Column(name = "postcode", nullable = false)
+    private String postcode;
+
+    @Column(name = "house_number", nullable = false)
+    private String houseNumber;
+
+    @Column(name = "house_number_suffix")
+    private String houseNumberSuffix;
 
     @Column(name = "verified", nullable = false)
     private boolean verified;

@@ -12,5 +12,7 @@ public class VerificationRequestDTO {
     private String legal_identifier;
     private String iban;
     private String chamberOfCommerce;
-    private String address;
+    private String postcode;
+    private String houseNumber;
+    private String houseNumberSuffix;
 }
