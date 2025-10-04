@@ -39,17 +39,7 @@ public class AuthService {
         user.setCity(dto.getCity());
         user.setPassword(passwordEncoder.encode(dto.getPassword()));
         user.setCreatedAt(Timestamp.from(Instant.now()));
-
-        // handle user type
-        if (dto.getUserType() != null) {
-            try {
-                user.setUserType(UserType.valueOf(dto.getUserType().toUpperCase()));
-            } catch (IllegalArgumentException ignored) {
-                user.setUserType(UserType.CUSTOMER);
-            }
-        } else {
-            user.setUserType(UserType.CUSTOMER);
-        }
+        user.setUserType(UserType.CUSTOMER);
 
         userRepository.save(user);
         return true;

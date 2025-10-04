@@ -5,7 +5,6 @@ import com.group24.dto.UserRegisterDTO;
 import com.group24.service.AuthService;
 import com.group24.utils.JwtUtil;
 import lombok.extern.log4j.Log4j2;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -16,7 +15,6 @@ import java.util.List;
 @Log4j2
 public class AuthController {
 
-    @Autowired
     AuthService authService;
     public AuthController(AuthService authService) {
         this.authService = authService;
@@ -40,13 +38,18 @@ public class AuthController {
 
     @PostMapping("/register")
     public ResponseEntity<?> register(@RequestBody UserRegisterDTO dto) {
-        boolean created = authService.registerUser(dto);
-        if (!created) {
-            return ResponseEntity.badRequest().body("User already exists");
-        }
+        try {
+            boolean created = authService.registerUser(dto);
+            if (!created) {
+                return ResponseEntity.badRequest().body("User already exists");
+            }
 
-        String token = JwtUtil.generateToken(dto.getEmail());
-        return ResponseEntity.ok(token);
+            String token = JwtUtil.generateToken(dto.getEmail());
+            return ResponseEntity.ok(token);
+        } catch (Exception e) {
+            log.error(e.getMessage());
+        }
+        return ResponseEntity.badRequest().body("Registration Failed");
     }
 
     @GetMapping("/check-health")
