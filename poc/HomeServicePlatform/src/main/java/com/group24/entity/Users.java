@@ -34,4 +34,14 @@ public class Users {
     @Column(name = "type", nullable = false)
     private UserType userType;
 
+    @Column(nullable = true)
+    private String fullName;
+
+
+    @Column(nullable = true)
+    private String phone;
+
+    @Column(nullable = true)
+    private String city;
+
 }

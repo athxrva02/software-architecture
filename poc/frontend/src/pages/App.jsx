@@ -6,7 +6,7 @@ import 'bootstrap/dist/css/bootstrap.min.css';
 
 // Private Route wrapper
 function PrivateRoute({ children }) {
-    const isAuthenticated = sessionStorage.getItem("authenticated");
+    const isAuthenticated = sessionStorage.getItem("token");
     return isAuthenticated ? children : <Navigate to="/" />;
   }
 
@@ -27,11 +27,7 @@ function App() {
           path="/user"
           element={
             <PrivateRoute >
-                <div style={{ maxWidth: "500px", margin: "2rem auto", fontFamily: "Arial, sans-serif" }}>
-            <h1>User Registration</h1>
             <RegisterForm />
-        </div>
-
             </PrivateRoute>
           }
         />
