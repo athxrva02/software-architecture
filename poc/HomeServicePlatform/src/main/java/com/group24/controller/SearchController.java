@@ -26,13 +26,4 @@ public class SearchController {
     ) {
         return searchService.searchProviders(keyword, city, sortBy, order);
     }
-
-
-
-
-    // @PostMapping("/populate")
-    // public String populateBaseData() {
-    //     searchService.populateBaseData();
-    //     return "Dummy providers and services have been inserted into the database!";
-    // }
 }

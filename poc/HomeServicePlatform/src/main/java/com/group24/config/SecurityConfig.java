@@ -22,7 +22,7 @@ public class SecurityConfig {
                 })
                 .csrf(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/auth/register", "/auth/login", "/auth/check-health", "/api/search/populate","/providers/search").permitAll()
+                        .requestMatchers("/auth/register", "/auth/login", "/auth/check-health").permitAll()
                         .anyRequest().authenticated()
                 );
 
