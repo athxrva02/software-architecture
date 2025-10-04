@@ -24,10 +24,17 @@ public class AuthController {
     @PostMapping("/login")
     public String login(@RequestBody UserLoginDTO userLoginDTO) {
         // AuthService should verify user from DB
-        if (authService.validateUser(userLoginDTO.getEmailAddress(), userLoginDTO.getPassword())) {
-            return JwtUtil.generateToken(userLoginDTO.getEmailAddress());
+        try
+        {
+            if (authService.validateUser(userLoginDTO.getEmailAddress(), userLoginDTO.getPassword())) {
+                return JwtUtil.generateToken(userLoginDTO.getEmailAddress());
+            }
         }
-        throw new RuntimeException("Invalid credentials. Please try again.");
+        catch (Exception e){
+            log.error(e.getMessage());
+        }
+
+        return "Login Failed";
     }
 
     @PostMapping("/register")
