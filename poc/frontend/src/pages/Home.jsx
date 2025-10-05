@@ -67,7 +67,7 @@ export default function Home() {
           <Navbar.Toggle aria-controls="main-navbar-nav" />
           <Navbar.Collapse id="main-navbar-nav">
             <Nav className="me-auto">
-              <Nav.Link href="/services">Find Services</Nav.Link>
+              <Nav.Link href="/search">Find Services</Nav.Link>
               <Nav.Link href="/provider-registration">Work For Us</Nav.Link>
               <Nav.Link href="/about-us">About Us</Nav.Link>
             </Nav>
