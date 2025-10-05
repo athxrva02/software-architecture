@@ -1,11 +1,18 @@
 import { useState } from "react";
+import "../css/RegisterForm.css";
+import bgImage from "../assets/cleaning_hand.png";
 
 function RegisterForm() {
     const [form, setForm] = useState({
+        fullName: "",
         email: "",
+        phone: "",
+        city: "",
         password: "",
         userType: "CUSTOMER",
     });
+
+    const [message, setMessage] = useState("");
 
     const handleChange = (e) => {
         setForm({ ...form, [e.target.name]: e.target.value });
@@ -15,49 +22,110 @@ function RegisterForm() {
         e.preventDefault();
 
         try {
-            const res = await fetch("http://localhost:8080/auth/register", {
+            const response = await fetch("http://localhost:8080/auth/register", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(form),
             });
 
-            if (res.ok) {
-                const text = await res.text();
-                alert(text);
+            if (response.ok) {
+                const token = await response.text(); // backend returns token
+                sessionStorage.setItem("token", token); // store token
+                setMessage("Account created successfully!");
+
+                // redirect to home
+                window.location.href = "/home";
             } else {
-                alert("Registration failed: " + res.status);
+                setMessage("Registration failed. Please try again.");
             }
-        } catch (err) {
-            console.error("Error registering user:", err);
-            alert("Something went wrong!");
+        } catch (error) {
+            console.error("Error registering user:", error);
+            setMessage("Something went wrong. Please try again.");
         }
     };
 
+
     return (
-        <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
-            <input
-                type="email"
-                name="email"
-                placeholder="Email"
-                value={form.email}
-                onChange={handleChange}
-                required
-            />
-            <input
-                type="password"
-                name="password"
-                placeholder="Password"
-                value={form.password}
-                onChange={handleChange}
-                required
-            />
-            <select name="userType" value={form.userType} onChange={handleChange}>
-                <option value="CUSTOMER">Customer</option>
-                <option value="ADMIN">Admin</option>
-                <option value="SERVICE_PROVIDER">Service Provider</option>
-            </select>
-            <button type="submit">Register</button>
-        </form>
+        <div className="register-page">
+            <div
+                className="register-left"
+                style={{ backgroundImage: `url(${bgImage})` }}
+            >
+                <div className="overlay-text">
+                    <h1>Your Home, Our Care</h1>
+                    <p>Trusted professionals, one click away.</p>
+                </div>
+            </div>
+
+            <div className="register-right">
+                <form onSubmit={handleSubmit} className="register-form">
+                    <h2>Create Account</h2>
+
+                    <input
+                        type="text"
+                        name="fullName"
+                        placeholder="Full Name"
+                        value={form.fullName}
+                        onChange={handleChange}
+                        required
+                    />
+
+                    <input
+                        type="email"
+                        name="email"
+                        placeholder="Email Address"
+                        value={form.email}
+                        onChange={handleChange}
+                        required
+                    />
+
+                    <input
+                        type="tel"
+                        name="phone"
+                        placeholder="Phone Number"
+                        value={form.phone}
+                        onChange={handleChange}
+                        required
+                    />
+
+                    <input
+                        type="text"
+                        name="city"
+                        placeholder="City"
+                        value={form.city}
+                        onChange={handleChange}
+                        required
+                    />
+
+                    <input
+                        type="password"
+                        name="password"
+                        placeholder="Password"
+                        value={form.password}
+                        onChange={handleChange}
+                        required
+                    />
+
+                    <select
+                        name="userType"
+                        value={form.userType}
+                        onChange={handleChange}
+                    >
+                        <option value="CUSTOMER">Customer</option>
+                        <option value="SERVICE_PROVIDER">Service Provider</option>
+                        <option value="ADMIN">Admin</option>
+                    </select>
+
+                    <button type="submit">Sign Up</button>
+
+                    {message && <p className="message">{message}</p>}
+
+                    <p className="signin-link">
+                        Already have an account? <a href="/">Sign in →</a>
+                    </p>
+                </form>
+            </div>
+        </div>
     );
 }
 

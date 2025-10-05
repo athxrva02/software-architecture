@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { Form, Button, Container, Card, Alert } from "react-bootstrap";
 
 export default function Login() {
-    const [username, setUsername] = useState("");
+    const [emailAddress, setEmailAddress] = useState("");
     const [password, setPassword] = useState("");
     const [error, setError] = useState("");
     const navigate = useNavigate();
@@ -15,7 +15,7 @@ export default function Login() {
             const response = await fetch("http://localhost:8080/auth/login", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ username, password }),
+                body: JSON.stringify({ emailAddress, password }),
             });
 
             if (!response.ok) {
@@ -26,12 +26,12 @@ export default function Login() {
             const token = await response.text();
 
             // Store the token (choose localStorage or sessionStorage)
-            localStorage.setItem("token", token);
+            sessionStorage.setItem("token", token);
 
             setError("");
-            navigate("/home", { state: { username } });
+            navigate("/home", { state: { emailAddress } });
         } catch (err) {
-            setError("Invalid username or password");
+            setError("Invalid Email ID or password");
         }
     };
 
@@ -42,17 +42,17 @@ export default function Login() {
                 {error && <Alert variant="danger">{error}</Alert>}
                 <Form onSubmit={handleLogin}>
                     <Form.Group className="mb-3">
-                        <Form.Label>Username</Form.Label>
+                        <Form.Label column={}>Email Address</Form.Label>
                         <Form.Control
                             type="text"
-                            placeholder="Enter username"
-                            value={username}
-                            onChange={(e) => setUsername(e.target.value)}
+                            placeholder="Enter email address"
+                            value={emailAddress}
+                            onChange={(e) => setEmailAddress(e.target.value)}
                             required
                         />
                     </Form.Group>
                     <Form.Group className="mb-3">
-                        <Form.Label>Password</Form.Label>
+                        <Form.Label column={}>Password</Form.Label>
                         <Form.Control
                             type="password"
                             placeholder="Enter password"

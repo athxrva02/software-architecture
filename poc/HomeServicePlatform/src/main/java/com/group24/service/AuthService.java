@@ -33,10 +33,13 @@ public class AuthService {
         }
 
         Users user = new Users();
+        user.setFullName(dto.getFullName());
         user.setEmail(dto.getEmail());
+        user.setPhone(dto.getPhone());
+        user.setCity(dto.getCity());
         user.setPassword(passwordEncoder.encode(dto.getPassword()));
         user.setCreatedAt(Timestamp.from(Instant.now()));
-        user.setUserType(dto.getUserType() != null ? dto.getUserType() : UserType.CUSTOMER);
+        user.setUserType(UserType.CUSTOMER);
 
         userRepository.save(user);
         return true;
@@ -55,13 +58,24 @@ public class AuthService {
             Timestamp now = Timestamp.from(Instant.now());
 
             List<Users> users = List.of(
-                    new Users(0, now, "alice@example.com", "$2a$10$abcd1234fakehashhashhash", UserType.ADMIN),
-                    new Users(0, now, "bob@example.com", "$2a$10$abcd1234fakehashhashhash", UserType.CUSTOMER),
-                    new Users(0, now, "charlie@example.com", "$2a$10$abcd1234fakehashhashhash",UserType.PROFESSIONAL)
+                    createUser("Alice Johnson", "alice@example.com", "9876543210", "Amsterdam", "$2a$10$abcd1234fakehashhashhash", UserType.ADMIN, now),
+                    createUser("Bob Smith", "bob@example.com", "9123456789", "Rotterdam", "$2a$10$abcd1234fakehashhashhash", UserType.CUSTOMER, now),
+                    createUser("Charlie Brown", "charlie@example.com", "9988776655", "Utrecht", "$2a$10$abcd1234fakehashhashhash", UserType.PROFESSIONAL, now)
             );
 
             userRepository.saveAll(users);
         }
     }
 
+    private Users createUser(String fullName, String email, String phone, String city, String encodedPassword, UserType type, Timestamp createdAt) {
+        Users user = new Users();
+        user.setFullName(fullName);
+        user.setEmail(email);
+        user.setPhone(phone);
+        user.setCity(city);
+        user.setPassword(encodedPassword); // Already encoded hash
+        user.setUserType(type);
+        user.setCreatedAt(createdAt);
+        return user;
+    }
 }
