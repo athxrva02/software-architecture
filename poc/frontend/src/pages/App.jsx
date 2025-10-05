@@ -3,7 +3,7 @@ import RegisterForm from "./RegisterForm.jsx";
 import Home from "./Home.jsx";
 import Login from "./Login.jsx";
 import 'bootstrap/dist/css/bootstrap.min.css';
-import Search from "./pages/Search";
+import Search from "./Search";
 import 'bootstrap-icons/font/bootstrap-icons.css';
 
 
