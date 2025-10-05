@@ -27,7 +27,6 @@ public interface SearchRepository extends JpaRepository<Providers, String> {
             p.avg_rating::numeric AS avgRating,
             p.review_count AS reviewCount,
             p.search_keywords AS searchKeywords,
-            p.tags,
             s.service_type AS serviceType,
             s.price_hour::numeric AS price
         FROM Providers p
@@ -38,7 +37,6 @@ public interface SearchRepository extends JpaRepository<Providers, String> {
                   coalesce(p.name,'') || ' ' ||
                   coalesce(p.description,'') || ' ' ||
                   coalesce(p.search_keywords,'') || ' ' ||
-                  coalesce(p.tags,'') || ' ' ||
                   coalesce(s.service_type,'')
               ) @@ plainto_tsquery('english', :keyword)
               OR similarity(p.name, :keyword) > 0.2
@@ -50,7 +48,6 @@ public interface SearchRepository extends JpaRepository<Providers, String> {
                 coalesce(p.name,'') || ' ' ||
                 coalesce(p.description,'') || ' ' ||
                 coalesce(p.search_keywords,'') || ' ' ||
-                coalesce(p.tags,'') || ' ' ||
                 coalesce(s.service_type,'')
             ),
             plainto_tsquery('english', :keyword)

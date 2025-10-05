@@ -2,9 +2,8 @@ package com.group24.service;
 
 import com.group24.dto.ProviderSearchDTO;
 import com.group24.repository.SearchRepository;
-// import jakarta.transaction.Transactional;
-import org.springframework.stereotype.Service;
 
+import org.springframework.stereotype.Service;
 import java.math.BigDecimal;
 import java.util.Comparator;
 import java.util.List;
