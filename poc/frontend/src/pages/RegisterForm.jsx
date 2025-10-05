@@ -1,5 +1,5 @@
 import { useState } from "react";
-import "../css/RegisterForm.css";
+import "../RegisterForm.css";
 import bgImage from "../assets/cleaning_hand.png";
 
 function RegisterForm() {

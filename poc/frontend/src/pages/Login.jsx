@@ -42,7 +42,7 @@ export default function Login() {
                 {error && <Alert variant="danger">{error}</Alert>}
                 <Form onSubmit={handleLogin}>
                     <Form.Group className="mb-3">
-                        <Form.Label column={}>Email Address</Form.Label>
+                        <Form.Label>Email Address</Form.Label>
                         <Form.Control
                             type="text"
                             placeholder="Enter email address"
@@ -52,7 +52,7 @@ export default function Login() {
                         />
                     </Form.Group>
                     <Form.Group className="mb-3">
-                        <Form.Label column={}>Password</Form.Label>
+                        <Form.Label>Password</Form.Label>
                         <Form.Control
                             type="password"
                             placeholder="Enter password"
