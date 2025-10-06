@@ -1,6 +1,7 @@
+// Login.jsx
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Form, Button, Container, Card, Alert } from "react-bootstrap";
+import { Form, Button, Container, Card, Alert, Navbar, Nav } from "react-bootstrap";
 
 export default function Login() {
     const [emailAddress, setEmailAddress] = useState("");
@@ -17,25 +18,41 @@ export default function Login() {
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ emailAddress, password }),
             });
-
+            if(response.ok){
+                console.log("Successful login")
+            }
             if (!response.ok) {
                 throw new Error("Invalid credentials");
             }
 
-            // Backend returns the JWT as plain string (or JSON, depending on your setup)
             const token = await response.text();
-
-            // Store the token (choose localStorage or sessionStorage)
             sessionStorage.setItem("token", token);
+            sessionStorage.setItem("authenticated", "true");
+            sessionStorage.setItem("username", emailAddress);
 
             setError("");
-            navigate("/home", { state: { emailAddress } });
+            navigate("/", { state: { username: emailAddress, showWelcome: true } });
         } catch (err) {
             setError("Invalid Email ID or password");
         }
     };
 
     return (
+        <>
+        {/* Navbar */}
+      <Navbar bg="dark" variant="dark" expand="lg" className="mb-4 shadow-sm">
+      <Container>
+        <Navbar.Brand href="/">HomeServices</Navbar.Brand>
+        <Navbar.Toggle aria-controls="main-navbar-nav" />
+        <Navbar.Collapse id="main-navbar-nav">
+          <Nav className="me-auto">
+            <Nav.Link href="/search">Find Services</Nav.Link>
+            <Nav.Link href="/provider-registration">Work For Us</Nav.Link>
+            <Nav.Link href="/about-us">About Us</Nav.Link>
+          </Nav>
+          </Navbar.Collapse>
+        </Container>
+      </Navbar>
         <Container className="d-flex justify-content-center align-items-center vh-100">
             <Card style={{ width: "25rem" }} className="p-4 shadow">
                 <h2 className="text-center mb-4">Login</h2>
@@ -64,8 +81,12 @@ export default function Login() {
                     <Button variant="primary" type="submit" className="w-100">
                         Login
                     </Button>
+                    <Button variant="primary" href="/user-register" className="w-100 mt-2">
+                    Register
+                  </Button>
                 </Form>
             </Card>
         </Container>
+        </>
     );
 }

@@ -27,9 +27,9 @@ function App() {
         <Route
           path="/user-register"
           element={
-            <PrivateRoute >
+           
             <RegisterForm />
-            </PrivateRoute>
+            
           }
         />
         <Route path="/search" element={<Search/>} />

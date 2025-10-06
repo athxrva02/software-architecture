@@ -1,33 +1,34 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import {
-  Container,
-  Row,
-  Col,
-  Form,
-  Button,
-  Carousel,
-  Navbar,
-  Nav,
-  Dropdown,
-  DropdownButton,
-  InputGroup,
-  Spinner
+  Container, Row, Col, Form, Button, Carousel,
+  Navbar, Nav, Dropdown, DropdownButton, InputGroup, Spinner
 } from "react-bootstrap";
 import cleaning from "../img/cleaningai.jpg";
 import plumber from "../img/plumber ai.jpg";
 import roof from "../img/roof guy ai.jpg";
 
+
 export default function Home() {
   const navigate = useNavigate();
   const location = useLocation();
-  const username = location.state?.username || "Guest";
+
+  const [authenticated, setAuthenticated] = useState(sessionStorage.getItem("authenticated") === "true");
+  const [username, setUsername] = useState(sessionStorage.getItem("username") || "Guest");
 
   const [selectedCity, setSelectedCity] = useState("Select City");
   const [query, setQuery] = useState("");
   const [sortBy, setSortBy] = useState("");
   const [order, setOrder] = useState("");
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    if (location.state?.showWelcome && username !== "Guest") {
+      alert(`Welcome, ${username}!`);
+      // Clear the flag so the alert only shows once
+      navigate("/", { replace: true, state: {} });
+    }
+  }, [location.state, username, navigate]);
 
   const cities = [
     "New York","Los Angeles","Chicago","Houston","Miami",
@@ -37,7 +38,9 @@ export default function Home() {
   const orderOptions = ["asc","desc"];
 
   const handleLogout = () => {
-    sessionStorage.removeItem("authenticated");
+    sessionStorage.clear();
+    setAuthenticated(false);
+    setUsername("Guest");
     navigate("/");
   };
 
@@ -46,14 +49,12 @@ export default function Home() {
     if (selectedCity === "Select City") return;
     setLoading(true);
 
-    // Navigate to Search page with filters in URL
     setTimeout(() => {
       const params = new URLSearchParams();
       params.set("query", query);
       params.set("city", selectedCity);
       if (sortBy) params.set("sortBy", sortBy);
       if (order) params.set("order", order);
-
       navigate(`/search?${params.toString()}`);
     }, 500);
   };
@@ -72,8 +73,20 @@ export default function Home() {
               <Nav.Link href="/about-us">About Us</Nav.Link>
             </Nav>
             <Nav>
-              <Button variant="outline-light" href="/login" className="me-2">Login</Button>
-              <Button variant="primary" href="/user-register">Register</Button>
+              {authenticated ? (
+                <Button variant="outline-light" onClick={handleLogout} className="me-2">
+                  Logout
+                </Button>
+              ) : (
+                <>
+                  <Button variant="outline-light" href="/login" className="me-2">
+                    Login
+                  </Button>
+                  <Button variant="primary" href="/user-register">
+                    Register
+                  </Button>
+                </>
+              )}
             </Nav>
           </Navbar.Collapse>
         </Container>
