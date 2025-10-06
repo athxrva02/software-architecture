@@ -36,7 +36,7 @@ export default function Search() {
     "New York","Los Angeles","Chicago","Houston","Miami",
     "Boston","San Francisco","Seattle","Denver","Atlanta"
   ];
-  const sortOptions = ["price","avgRating"];
+  const sortOptions = ["price","rating"];
   const orderOptions = ["asc","desc"];
 
   // Handle Search button click
