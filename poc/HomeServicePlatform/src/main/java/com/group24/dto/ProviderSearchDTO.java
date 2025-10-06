@@ -22,7 +22,6 @@ public class ProviderSearchDTO {
     private BigDecimal avgRating;
     private Integer reviewCount;
     private String searchKeywords;
-    private String tags;
     private String serviceType;
     private BigDecimal price;
 
@@ -42,7 +41,6 @@ public class ProviderSearchDTO {
         BigDecimal avgRating,
         Integer reviewCount,
         String searchKeywords,
-        String tags,
         String serviceType,
         BigDecimal price
     ) {
@@ -61,7 +59,6 @@ public class ProviderSearchDTO {
         this.avgRating = avgRating;
         this.reviewCount = reviewCount;
         this.searchKeywords = searchKeywords;
-        this.tags = tags;
         this.serviceType = serviceType;
         this.price = price;
     }

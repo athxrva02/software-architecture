@@ -53,20 +53,22 @@ public class Providers {
     @Column(name = "post_code", length = 20)
     private String postCode;
 
+    @Column(name = "legal_identifier", columnDefinition = "VARCHAR DEFAULT 'UNKNOWN'", nullable = false)
+    private String legalIdentifier;
+
+    @Column(name = "iban", columnDefinition = "VARCHAR DEFAULT 'UNKNOWN'",nullable = false)
+    private String iban;
+
+    @Column(name = "chamber_of_commerce", columnDefinition = "VARCHAR DEFAULT 'UNKNOWN'",nullable = false)
+    private String coc;
+
     @Column(name = "avg_rating", precision = 2, scale = 1)
     private BigDecimal avgRating;
 
     @Column(name = "review_count")
     private Integer reviewCount;
 
-    
     @Column(name = "search_keywords", length = 255)
     private String searchKeywords;
 
-   
-    @Column(name = "tags", length = 255)
-    private String tags;
-
-    @Transient
-    private BigDecimal price;
 }

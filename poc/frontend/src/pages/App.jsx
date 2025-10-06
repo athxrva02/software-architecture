@@ -3,6 +3,9 @@ import RegisterForm from "./RegisterForm.jsx";
 import Home from "./Home.jsx";
 import Login from "./Login.jsx";
 import 'bootstrap/dist/css/bootstrap.min.css';
+import Search from "./Search";
+import 'bootstrap-icons/font/bootstrap-icons.css';
+
 
 // Private Route wrapper
 function PrivateRoute({ children }) {
@@ -14,23 +17,22 @@ function App() {
     return (
         <Router>
       <Routes>
-        <Route path="/" element={<Login />} />
+        <Route path="/" element={<Home />} />
         <Route
-          path="/home"
+          path="/login"
           element={
-            <PrivateRoute>
-              <Home/>
-            </PrivateRoute>
+              <Login/>
           }
         />
         <Route
-          path="/user"
+          path="/user-register"
           element={
-            <PrivateRoute >
+           
             <RegisterForm />
-            </PrivateRoute>
+            
           }
         />
+        <Route path="/search" element={<Search/>} />
         <Route path="*" element={<Navigate to="/" />} />
       </Routes>
     </Router>

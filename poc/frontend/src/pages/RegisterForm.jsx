@@ -1,5 +1,5 @@
 import { useState } from "react";
-import "../css/RegisterForm.css";
+import "../RegisterForm.css";
 import bgImage from "../assets/cleaning_hand.png";
 
 function RegisterForm() {
@@ -121,7 +121,7 @@ function RegisterForm() {
                     {message && <p className="message">{message}</p>}
 
                     <p className="signin-link">
-                        Already have an account? <a href="/">Sign in →</a>
+                        Already have an account? <a href="/login">Sign in →</a>
                     </p>
                 </form>
             </div>
