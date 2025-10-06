@@ -9,3 +9,6 @@ Worked on the report, adding architecture diagrams and understanding different m
 
 # Week 4
 Getting into core development this week. Completed the Payment Service APIs and raised an MR for peer review. Also got feedback from the TA and another team regarding our POC. 
+
+# Week 5
+Worked on Ratings and Verification Service this week. Explored the Adapter pattern and some ideas for third party verification APIs. Reviewed many MRs and wrote a few util classes for code reusability.
