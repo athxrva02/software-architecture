@@ -9,10 +9,11 @@ import com.group24.service.booking.core.BookingService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.stream.Collectors;
+
+import static com.group24.service.booking.impl.SyncBookingService.getBookingResponse;
 
 @Service("asyncBookingService")
 public class AsyncBookingService implements BookingService {
@@ -91,16 +92,6 @@ public class AsyncBookingService implements BookingService {
     }
 
     private BookingResponse mapToResponse(Booking booking) {
-        BookingResponse response = new BookingResponse();
-        response.setBookingId(booking.getBookingId());
-        response.setUserId(booking.getUserId());
-        response.setProviderId(booking.getProviderId());
-        response.setPrice(booking.getPrice());
-        response.setBookingDateTime(booking.getBookingDateTime());
-        response.setCity(booking.getCity());
-        response.setServiceType(booking.getServiceType());
-        response.setStatus(booking.getStatus());
-        response.setCreatedAt(booking.getCreatedAt());
-        return response;
+        return getBookingResponse(booking);
     }
 }

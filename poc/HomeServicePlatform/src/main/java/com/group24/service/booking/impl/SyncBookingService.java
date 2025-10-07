@@ -4,6 +4,7 @@ import com.group24.dto.BookingRequest;
 import com.group24.dto.BookingResponse;
 import com.group24.entity.Booking;
 import com.group24.enums.BookingStatus;
+import com.group24.exceptions.CustomException;
 import com.group24.repository.BookingRepository;
 import com.group24.service.booking.core.BookingService;
 import org.springframework.stereotype.Service;
@@ -24,7 +25,6 @@ public class SyncBookingService implements BookingService {
     @Override
     @Transactional
     public BookingResponse createBooking(BookingRequest request) {
-        // Direct database save - synchronous
         Booking booking = new Booking(
                 request.getUserId(),
                 request.getProviderId(),
@@ -41,7 +41,7 @@ public class SyncBookingService implements BookingService {
     @Override
     public BookingResponse getBookingById(Long bookingId) {
         Booking booking = bookingRepository.findById(bookingId)
-                .orElseThrow(() -> new RuntimeException("Booking not found with id: " + bookingId));
+                .orElseThrow(() -> new CustomException("Booking not found with id: " + bookingId));
         return mapToResponse(booking);
     }
 
@@ -63,7 +63,7 @@ public class SyncBookingService implements BookingService {
     @Transactional
     public BookingResponse updateBooking(Long bookingId, BookingRequest request) {
         Booking booking = bookingRepository.findById(bookingId)
-                .orElseThrow(() -> new RuntimeException("Booking not found with id: " + bookingId));
+                .orElseThrow(() -> new CustomException("Booking not found with id: " + bookingId));
 
         booking.setPrice(request.getPrice());
         booking.setBookingDateTime(request.getBookingDateTime());
@@ -84,6 +84,10 @@ public class SyncBookingService implements BookingService {
     }
 
     private BookingResponse mapToResponse(Booking booking) {
+        return getBookingResponse(booking);
+    }
+
+    static BookingResponse getBookingResponse(Booking booking) {
         BookingResponse response = new BookingResponse();
         response.setBookingId(booking.getBookingId());
         response.setUserId(booking.getUserId());

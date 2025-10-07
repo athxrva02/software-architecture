@@ -4,11 +4,13 @@ import com.group24.dto.BookingRequest;
 import com.group24.entity.Booking;
 import com.group24.enums.BookingStatus;
 import com.group24.repository.BookingRepository;
+import lombok.extern.log4j.Log4j2;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 @Component
+@Log4j2
 public class BookingEventConsumer {
 
     private final BookingRepository bookingRepository;
@@ -32,9 +34,9 @@ public class BookingEventConsumer {
             );
 
             bookingRepository.save(booking);
-            System.out.println("Booking created via Kafka: " + booking.getBookingId());
+            log.info("Booking created via Kafka: {}", booking.getBookingId());
         } catch (Exception e) {
-            System.err.println("Error processing booking create event: " + e.getMessage());
+            log.error("Error processing booking create event: {}", e.getMessage());
         }
     }
 
@@ -43,7 +45,7 @@ public class BookingEventConsumer {
     @Transactional
     public void consumeBookingUpdate(BookingRequest request) {
         // Implementation for update event
-        System.out.println("Booking update event received");
+        log.info("Booking update event received");
     }
 
     @KafkaListener(topics = "${kafka.topic.booking-cancel:booking-cancel}",
@@ -57,9 +59,9 @@ public class BookingEventConsumer {
 
             booking.setStatus(BookingStatus.CANCELLED);
             bookingRepository.save(booking);
-            System.out.println("Booking cancelled via Kafka: " + bookingId);
+            log.info("Booking cancelled via Kafka: {}", bookingId);
         } catch (Exception e) {
-            System.err.println("Error processing booking cancel event: " + e.getMessage());
+            log.error("Error processing booking cancel event: {}", e.getMessage());
         }
     }
 }
