@@ -15,3 +15,8 @@ After the first weekly meeting, worked on creating an initial 800 word introduct
 ## Week 4:
 In the first half of the week worked on creating the presentation for the initial Finch Report and the other updates that we had for the project. Had a discussion with the TA in the joint team meeting to understand the changes that are required in the report before the final submission.
 By the end of the week, worked on getting some initial front-end updates for the user creation page. Also wrote initial backend logic in springboot required to register a user.
+
+## Week 5:
+Majorly worked on getting the POC implementation together for User management. Had to understand new web dev technologies and ways to link the frontend with the backend.
+Got the user registration page up for with suitable UI and backend support. Planned further to think about arc42 documentation methodology in the coming week for ther report.
+Additionally also planning to wrap POC loose ends with User and Provider Management Dashboards.
