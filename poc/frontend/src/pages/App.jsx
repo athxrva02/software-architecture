@@ -2,6 +2,7 @@ import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router-d
 import RegisterForm from "./RegisterForm.jsx";
 import Home from "./Home.jsx";
 import Login from "./Login.jsx";
+import ProviderFrom from "./ProviderForm.jsx"
 import 'bootstrap/dist/css/bootstrap.min.css';
 import Search from "./Search";
 import 'bootstrap-icons/font/bootstrap-icons.css';
@@ -33,6 +34,7 @@ function App() {
           }
         />
         <Route path="/search" element={<Search/>} />
+        <Route path="/provider" element={<ProviderFrom/>} />
         <Route path="*" element={<Navigate to="/" />} />
       </Routes>
     </Router>
