@@ -10,4 +10,5 @@ public interface VerificationService {
     Boolean getVerificationStatus(String providerId);
     List<String> verify(VerificationRequestDTO verificationRequestDTO);
     void delete(String providerId);
+    void saveVerificationStatus(VerificationRequestDTO verificationRequestDTO, Boolean verified);
 }

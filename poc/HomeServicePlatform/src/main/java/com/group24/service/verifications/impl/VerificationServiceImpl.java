@@ -29,9 +29,7 @@ public class VerificationServiceImpl implements VerificationService {
 
     @Override
     public List<String> verify(VerificationRequestDTO verificationRequestDTO) {
-        List<String> errors = doThirdPartyVerification(verificationRequestDTO);
-        saveVerificationStatus(verificationRequestDTO, errors.isEmpty());
-        return errors;
+        return doThirdPartyVerification(verificationRequestDTO);
     }
 
     private List<String> doThirdPartyVerification(VerificationRequestDTO verificationRequestDTO) {
@@ -76,7 +74,8 @@ public class VerificationServiceImpl implements VerificationService {
         return errors;
     }
 
-    private void saveVerificationStatus(VerificationRequestDTO verificationRequestDTO, Boolean verified) {
+    @Override
+    public void saveVerificationStatus(VerificationRequestDTO verificationRequestDTO, Boolean verified) {
         Verifications verifications = makeVerificationsEntity(verificationRequestDTO, verified);
         verificationsRepository.save(verifications);
     }
