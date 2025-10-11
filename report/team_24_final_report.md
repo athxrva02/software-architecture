@@ -118,6 +118,74 @@ Empower busy urban households and the aging population by offering a trusted, ce
 
 ## Initial Concept Architecture
 
+### Analysis of Existing Solutions
+
+Before finalizing our architectural approach, we conducted a comprehensive analysis of existing home service platforms to understand their offerings, limitations, and gaps that our system aims to address.
+
+#### Major Existing Platforms
+
+**TaskRabbit** focuses primarily on small, one-off tasks such as furniture assembly, TV mounting, and basic cleaning. While effective for simple jobs, TaskRabbit has significant limitations. Most "Taskers" lack professional licenses for complex work such as plumbing, electrical, or major repairs, making the platform unsuitable for comprehensive home improvement projects. The platform also has limited availability in smaller cities and towns, restricting its geographic reach. Additionally, TaskRabbit suffers from pricing transparency issues with undisclosed service fees that can amount to approximately 35% of the total job cost, creating unexpected expenses for users.
+
+**Thumbtack** targets skilled professionals for longer-term services including home improvements, but presents several challenges that limit its effectiveness. The platform struggles with inconsistent service quality verification across different service categories, leading to variable user experiences. Its complex lead generation model can be costly for service providers, potentially excluding smaller businesses. Furthermore, Thumbtack lacks standardization of pricing across similar services and focuses heavily on project-based work rather than fostering ongoing maintenance relationships between providers and customers.
+
+**Angi (formerly Angie's List) and HomeAdvisor** represent the most established platforms with over 20 years of market presence. However, they exhibit notable limitations that our platform aims to address. These platforms impose high costs per lead for service providers, creating significant barriers to entry for smaller businesses and limiting marketplace diversity. Their complex marketplace dynamics often favor larger, established contractors over independent professionals. Additionally, these platforms provide limited integration between discovery, booking, and payment processes, forcing users to navigate multiple disconnected systems. Despite extensive verification processes, they still struggle with inconsistent service quality across their networks.
+
+#### Gaps in Existing Solutions
+
+Our analysis revealed several critical gaps that existing platforms fail to address comprehensively:
+
+1. **Trust and Verification Inconsistencies**: While platforms claim verification, the depth and consistency vary significantly across service categories and geographic regions.
+
+2. **Pricing Standardization**: Existing platforms lack transparent, standardized pricing models, leading to wide cost variations for similar services.
+
+3. **Seamless End-to-End Experience**: Most platforms focus on either discovery or booking, but lack integrated solutions that handle the complete service lifecycle from search to payment to feedback.
+
+4. **Provider Empowerment**: Many platforms heavily favor customers or take excessive control over provider operations, limiting business growth opportunities for service providers.
+
+5. **Quality Assurance**: Limited ongoing quality monitoring and feedback integration into future service matching.
+
+Our platform addresses these limitations by implementing standardized verification processes, transparent pricing models, integrated payment systems, and balanced stakeholder empowerment within a comprehensive microservices architecture.
+
+### Architectural Style Analysis and Justification
+
+The selection of an appropriate architectural style is critical for meeting our platform's quality attributes and stakeholder requirements. We evaluated several architectural approaches before selecting our microservices-based design.
+
+#### Monolithic Architecture Evaluation
+
+A monolithic architecture would implement all platform functionality within a single, deployable application unit. While this approach offers advantages such as simplified initial development and deployment, easier testing and debugging in early stages, and lower operational complexity for small teams, it presents critical limitations for our multi-stakeholder platform.
+
+The primary constraints that led to rejecting this approach include scalability limitations where different services such as search, payments, and notifications have varying load patterns that cannot be scaled independently. Our platform requires diverse technologies including specialized search algorithms and payment processing libraries that are difficult to integrate within a single technology stack. Additionally, monolithic architecture fails to provide adequate fault isolation, meaning a failure in one component like payment processing would impact the entire platform, violating our reliability requirements. As our development team grows and specializes, multiple teams would need to coordinate changes to a single codebase, hindering development velocity. Finally, deployment risks are significantly higher since any update requires deploying the entire application, increasing the risk of system-wide failures.
+
+We concluded that monolithic architecture cannot meet the scalability, reliability, and maintainability requirements essential for a multi-stakeholder platform serving diverse user needs.
+
+#### Service-Oriented Architecture (SOA) Evaluation
+
+Service-Oriented Architecture would organize functionality into discrete services communicating through well-defined interfaces, typically using enterprise service bus (ESB) patterns. While SOA provides benefits such as service modularity and reusability, standardized communication protocols, and enterprise-grade governance and security models, it introduces significant limitations for our specific solution requirements.
+
+The primary concerns with SOA implementation include complexity overhead where ESB infrastructure introduces unnecessary complexity for our platform scale, potentially overwhelming our development and operational capabilities. Performance concerns arise from additional abstraction layers that would impact the responsiveness critical for optimal user experience in our time-sensitive booking and payment processes. Technology constraints inherent in SOA typically enforce technology standardization that would limit our ability to choose optimal tools for specific services, reducing our competitive advantage. Furthermore, formal governance processes required by SOA would slow our iterative development approach, which is essential for rapid market adaptation and feature delivery.
+
+We rejected SOA as overly complex for our requirements, with heavyweight infrastructure unsuitable for our agile development needs and startup-oriented operational constraints.
+
+#### Microservices Architecture (Selected)
+
+Microservices architecture decomposes the platform into small, independent services that communicate through lightweight protocols such as HTTP/REST and messaging. This architectural approach demonstrates exceptional alignment with our platform requirements, providing the flexibility and scalability essential for our multi-stakeholder environment.
+
+The architecture enables independent scalability where critical services like search and payments can scale independently based on their specific demand patterns, optimizing resource utilization and cost efficiency. Technology diversity becomes possible as each service can utilize optimal technology stacks, such as specialized search engines for the discovery service and dedicated payment processing libraries for financial transactions. Service failures are contained through fault isolation, maintaining overall platform availability even when individual components experience issues. Development teams gain autonomy to work independently on different services, significantly accelerating development cycles and enabling parallel feature delivery. Deployment flexibility allows services to be deployed independently, reducing deployment risks and enabling continuous delivery practices essential for competitive market responsiveness.
+
+Our microservices architecture provides comprehensive support for critical quality attributes. Reliability is enhanced through circuit breakers and bulkhead patterns that prevent cascading failures across service boundaries. Scalability is achieved through horizontal scaling of individual services based on load, allowing optimal resource allocation. Maintainability benefits from clear service boundaries and well-defined responsibilities, facilitating easier updates and bug fixes. Security is strengthened through service-level security policies and API gateway-based authentication, providing granular access control. Performance optimization occurs through specialized service implementations and targeted caching strategies.
+
+While microservices introduce challenges, we have developed specific mitigation strategies. Distributed system complexity is addressed through comprehensive monitoring, distributed tracing, and service mesh technologies that provide visibility and control. Data consistency across services is managed through saga patterns and eventual consistency models that maintain data integrity without tight coupling. Network latency is minimized through strategic service co-location and efficient communication protocols that optimize inter-service communication.
+
+#### Event-Driven Architecture Evaluation
+
+Event-driven architecture utilizes asynchronous event processing for service communication and state changes, offering compelling benefits for certain aspects of our platform. Rather than adopting this as a standalone architectural style, we evaluated its potential as a complementary pattern within our microservices framework.
+
+Event-driven patterns enhance our microservices architecture for specific use cases where asynchronous processing provides clear advantages. The approach proves particularly valuable for notification systems, being ideal for booking confirmations, status updates, and provider notifications that don't require immediate synchronous responses. Event streams enable real-time analytics and business intelligence capabilities, supporting data-driven decision making and platform optimization. However, we determined that adopting event-driven architecture as a pattern within our microservices architecture rather than a standalone architectural style provides the optimal balance of benefits without introducing unnecessary complexity to our core service interactions.
+
+#### Final Architectural Decision
+
+Our analysis conclusively supports microservices architecture as the optimal choice for our Professional Home Services Platform. This decision aligns with our quality attributes (scalability, reliability, maintainability), supports our multi-stakeholder requirements, and enables the technological flexibility necessary for competitive differentiation.
+
 The platform is designed as a microservice-based system connecting homeowners with verified service providers offering cleaning, maintenance, gardening, and specialized home services. Key microservices include:
 
 - **User Management:** Handles user registration, authentication, profile management.
@@ -129,6 +197,41 @@ The platform is designed as a microservice-based system connecting homeowners wi
 - **Search:** Matches users with relevant providers based on criteria.
 
 An API Gateway acts as the single entry point, routing requests to these services, enabling modular development, independent deployment, and selective scalability. The architecture ensures fault isolation for reliability and better maintainability.
+
+### Microservice Patterns Analysis and Selection
+
+The implementation of our microservices architecture requires careful selection of appropriate patterns to address distributed system challenges while maintaining the platform's quality attributes. We evaluated and implemented several key microservice patterns.
+
+#### Finalised Patterns
+
+**API Gateway Pattern** serves as a single entry point that routes client requests to appropriate microservices while handling cross-cutting concerns. This pattern is essential for our multi-client platform supporting both web and mobile interfaces, providing unified access while implementing authentication, rate limiting, and request routing capabilities. The API Gateway simplifies client implementations by providing a single endpoint, centralizes authentication and authorization using JWT tokens, enables request/response transformation and protocol translation, and provides a monitoring and analytics collection point. We implement this pattern using Spring Cloud Gateway with JWT-based authentication and service discovery integration.
+
+**Database per Service Pattern** ensures that each microservice owns and manages its own database schema and data, which is critical for maintaining service independence and enabling different data storage strategies per service. This approach provides significant benefits including service autonomy where teams can optimize data models for specific service requirements, technology diversity allowing the payment service to use different database optimizations than the search service, fault isolation ensuring database issues in one service don't impact others, and independent scaling where services can scale their data storage based on specific load patterns. Each service maintains its own schema within Supabase, with clear data ownership boundaries that prevent tight coupling.
+
+**Circuit Breaker Pattern** prevents cascading failures by monitoring service calls and "opening" the circuit when failure thresholds are exceeded. This pattern is essential for maintaining platform availability when individual services experience issues, ensuring that payment service failures don't prevent users from browsing providers. The pattern enhances user experience through graceful degradation instead of complete service unavailability and maintains system stability by preventing resource exhaustion from repeated failed calls. We implement this using the Resilience4j library integrated across service communication points with configurable failure thresholds and recovery strategies.
+
+**Saga Pattern** manages distributed transactions across multiple services through a sequence of local transactions, which is critical for complex workflows like booking and payment processing that span multiple services. This pattern ensures data consistency across booking, payment, and notification services while maintaining consistent state. Key benefits include:
+- Compensating actions providing automatic rollback mechanisms for failed multi-service transactions
+- Service independence that avoids distributed transaction locks that would tightly couple services
+- Choreography-based saga implementation for booking flows with compensating transactions for failure scenarios
+
+
+#### Patterns Evaluated but Not Selected
+
+**CQRS (Command Query Responsibility Segregation)** was evaluated for its potential to optimize search performance and booking operations by separating read and write models. However, we decided not to implement this pattern for our MVP due to several considerations. The added complexity would outweigh the benefits for our current scale, and our current read/write patterns don't justify the segregation overhead. Additionally, CQRS can be implemented incrementally as specific services require optimization, making it a suitable future enhancement rather than an initial requirement. We may implement this pattern for the search service if complex analytics requirements emerge as the platform scales.
+
+**Event Sourcing** was considered for its ability to store all state changes as events, providing comprehensive audit trails and enabling temporal queries. Despite these compelling benefits, we decided not to implement event sourcing due to several practical constraints. The significant development complexity would impact our MVP timeline, and our current audit requirements are adequately satisfied by traditional logging approaches. The storage and replay complexity associated with event sourcing exceeds our current business needs and operational capabilities. However, event sourcing could prove valuable for payment audit trails and provider activity monitoring as the platform matures and regulatory requirements become more stringent.
+
+#### Pattern Integration and Synergies
+
+Our selected patterns work synergistically to address platform requirements:
+
+- **API Gateway + Service Discovery**: Enables dynamic routing and centralized management
+- **Circuit Breaker + Database per Service**: Provides fault isolation at both service and data levels
+- **Saga + Circuit Breaker**: Ensures distributed transaction consistency while maintaining fault tolerance
+- **Database per Service + Service Discovery**: Enables independent service evolution and deployment
+
+The pattern selection balances implementation complexity with platform requirements, prioritizing reliability, scalability, and maintainability while maintaining development velocity for our MVP timeline.
 
 The above is visualized along with initial expected use cases for each module/service.
 ![img.png](img.png)
@@ -555,6 +658,10 @@ Now comes the most important part, testing the security standards of the system
 ---
 
 ---
+
+
+# Declaration of the use of AI
+We are using LLMs (Claude, ChatGPT) for prototyping code, conducting code reviews and verifying the grammar of the report. 
 
 
 ## References:
