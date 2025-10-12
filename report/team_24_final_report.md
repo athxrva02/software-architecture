@@ -565,17 +565,8 @@ and admins can only access resources appropriate to their roles.
 
 ## Testing Strategies and Parameters
 
-There are various conceptual modules in our system,
-The boundary for all these modules is determined by the cohesion of the various elements towards a singular objective within the system.
-Therefore,
-It is paramount for us (The Developers) to ensure that each and every module functions properly in isolation
-(Unit Testing) and also when coupled together with other modules
-(Integration Testing).
-Integration Testing is done to ensure that the functions that require the involvement of more than one module are carried out properly.
-and unit tests are done to ensure that the code within a module
-is **almost always completely responsible** for the operations taking place within the module?
-(High Cohesion) and that these elements work as intended.
-These testing strategies are highly important to build a reliable system.
+There are various conceptual modules in our system, as explained in the previous sections. The boundary for all these modules is determined by the cohesion of the various elements towards a singular objective within the system. Therefore, It is paramount for us (The Developers) to ensure that each and every module functions properly in isolation (Unit Testing) and also when coupled together with other modules (Integration Testing). Integration Testing is done to ensure that the functions that require the involvement of more than one module are carried out properly, and unit tests are done to ensure that the code within a module
+is **almost always completely responsible** for the operations taking place within the module (High Cohesion) and that these elements work as intended. These testing strategies are highly important to verify the **Key-Attributes** of the system.
 
 ---
 
@@ -832,8 +823,43 @@ Now comes the most important part, testing the security standards of the system
 
 ---
 
+Now that we have a testing strategy ready, we can verify that the system has **most, if not all of the** key attributes mentioned in the earlier section. While our ultimate goal is to ensure that the system has all the mentioned key attributes, we cannot gurantee the same, as there could be trade-offs when acheiving a specific attribute, which could hamper the adherence to a different attribute (i.e, Verification of the Security attribute might hamper the verification of the performance attribute, as data is processed further in the form of hashing, before it is stored.). Therefore, as developers we need to prioritize among the attributes and ensure that the high-priority ones are primarily satisfied. A table for attribute priority and inter-dependent trade-offs are as follows:
+
+| Attribute           | Priority | Trade-offs                                                                                       | Inter-dependent Attributes                 |
+| ------------------- | -------- | -------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
+| **Reliability**     | High     | May add latency due to retries/fallbacks.                                                                | Availability, Performance, Maintainability |
+| **Scalability**     | High     | Distributed scaling may lead to **eventual consistency** and increased coordination.                     | Flexibility, Performance, Reliability      |
+| **Availability**    | High     | Multi-region infra increases cost and ops burden.                                                        | Reliability, Scalability, Security         |
+| **Security**        | High     | Strong security can impact usability and latency (e.g., encryption, MFA).                                | Usability, Availability, Maintainability   |
+| **Maintainability** | High     | Over-abstraction or over-modularization can slow down performance.                                       | Flexibility, Testability, Reliability      |
+| **Usability**       | High     | Simplifying user flows can conflict with security (e.g., login friction).                                | Security, Performance                      |
+| **Performance**     | High     | Speed optimization may compromise reliability (e.g., avoiding retries), and make testing harder.         | Usability, Scalability                     |
+| **Flexibility**     | Medium   | Increased **infra and orchestration complexity**; requires good service boundaries and CI/CD discipline. | Maintainability, Scalability               |
+| **Testability**     | Medium   | Mocks/logging can slow down runtime and increase test maintenance cost.                                  | Maintainability, Performance               |
+
+The ultimate goal is to try and achieve all the above attributes, while keeping the trade-offs to a minimum. The comprehensive testing strategies described above would actually help us to find the right combination.
+
 ---
 
+## Documenting Technical Risks and Technical Debt (For Future Reusability)
+
+While the previously mentioned testing strategies would aid us with the development of a robust system, testing alone won't be sufficient to identify deeper design-level risks or long-term maintainability issues. As this system is developed as a short-term academic outcome, a full-fledged description regarding the technical debt would be inconsequential, but in case we or someone else wished to revisit, redeploy or extend the system, this section would help them to get a clear view regarding the potential risks and debts, which would be extremely beneficial for future reusability. Now we will outline a few key areas where technical risks or design trade-offs are likely to occur.
+
+### Third-Party Interfaces and Integration Risks
+
+As we integrate with external services such as Supabase. We will need to be aware of their instability, rate-limits and API changes. Though these services are extremely convinient for development, they can cause problems if they behave differently or become unavailable in the future. Without proper fallback logic, this could cause the entire system to fail. We aim to identify such risks and document them for future reference
+
+### Architectural Trade-offs
+
+Some of the architectural decisions we make might introduce tight coupling between the modules, insufficient abstraction, or even uneven distribution of responsibilities across the modules. While these decisions aid us in implementing the core features quickly, they can become a source of rigidity, when the situation for a future change occurs. Identifying these trade-offs would help provide clarity during future refactoring.
+
+### Code-Level Complexity and Maintainability
+
+Since the code-base is shared, there is a chance for the occurances of naming inconsistencies, repetitive logic. These are especially detrimental when it comes to interdependent modules, as functions with the same name might perform different operations depending upon the module in which it was imported from. To reduce this risk, we plan to keep the functions concise, and follow consistent naming conventions. We also plan on including brief comments in places where the intent of the following line of code might not be immediately clear.
+
+---
+
+---
 
 # Declaration of the use of AI
 We are using LLMs (Claude, ChatGPT) for prototyping code, conducting code reviews and verifying the grammar of the report. 
