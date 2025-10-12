@@ -203,6 +203,93 @@ For the above problem and suggested Professional Home Services Platform, the fol
 9. Scaling to newer cities would involve introducing a mobile application and adding better responsive ui with multiple language support (Roadmapping for the future with feasible goals).
 
 ---
+## 4. Solution Strategy
+
+The solution strategy for the Professional Home Services Platform is centered on a microservice-based architecture that offers modularity, scalability, and maintainability. The system connects customers with verified service providers through a digital platform capable of handling booking, payment, review, and notification workflows.  
+
+During the architectural evaluation phase, multiple styles were compared. A monolithic design was initially considered for its simplicity, easier development setup, and minimal operational overhead, which is particularly suitable for MVPs. However, it was deemed unsuitable for long-term scalability and independent feature evolution. The microservices approach, on the other hand, provides flexibility to scale services such as *search* and *payments* independently, promotes fault isolation, and supports parallel development across teams. This aligns better with the platform’s core quality attributes: scalability, reliability, and maintainability.  
+
+The system employs Spring Boot microservices, each responsible for a distinct domain such as *User Management*, *Provider Management*, *Booking and Scheduling*, *Payments*, *Notifications*, *Reviews*, and *Search*. These services communicate through RESTful APIs, orchestrated via a central API Gateway that enforces authentication and routes requests. Each microservice owns its database schema in Supabase, ensuring loose coupling and data autonomy.  
+
+Security and privacy are key strategic goals. Authentication is handled using JWT/OAuth2, ensuring role-based access control for customers, providers, and admins. All sensitive data is encrypted both in transit (TLS) and at rest, ensuring GDPR compliance and user trust. The architecture also leverages Resilience4j for implementing retry, timeout, and circuit breaker patterns, which prevents cascading failures across microservices.  
+
+Observability is another core design pillar. The solution integrates OpenTelemetry and Prometheus for distributed tracing and metric collection, along with Grafana dashboards to visualize health, latency, and performance metrics. This supports proactive monitoring and fast issue resolution.  
+
+The system is containerized using Docker and orchestrated via Kubernetes, which supports horizontal scaling and automated deployment through CI/CD pipelines. This prepares the system for future integration with internal developer platforms (IDPs) to standardize deployments and accelerate delivery.  
+
+In summary, the chosen architecture balances simplicity for initial deployment with flexibility for future expansion. It supports independent evolution of services, efficient fault handling, and seamless scalability, ensuring the platform remains future-proof as user traffic and feature complexity grow.
+
+![Wardley Map of Platform Components](./Finch-Report-Wardley-Map.png)
+
+
+---
+
+## 5. Building Block View
+
+The building block view provides a structural decomposition of the system into its main components and describes how they interact to deliver the platform’s functionality. The platform follows a layered, service-oriented design**, with each microservice responsible for a well-defined business domain.
+
+At the top level, the API Gateway acts as the single point of entry, managing routing, authentication, and load balancing. It ensures that requests are directed to the appropriate service while maintaining consistent security and logging policies.  
+
+The **User Management Service** handles registration, authentication, and user role assignments (admin, customer, provider). It also manages session tokens and user data retrieval.  
+
+The **Service Provider Management Service** manages provider verification, document uploads, and availability schedules. It enforces status transitions between verified and active states.  
+
+The **Booking and Scheduling Service** is at the core of the platform’s workflow, responsible for managing bookings, resolving scheduling conflicts, and maintaining service availability. It coordinates with both the Payment Service for pre-payments and refunds and the **Notification Service** for real-time updates.  
+
+The **Payment Service** processes transactions securely using third-party gateways such as iDEAL and card networks. It maintains transaction logs and ensures atomicity through compensating transactions when failures occur.  
+
+The **Notification Service** handles user alerts via email, SMS, or push notifications. It supports fallback logic to ensure message delivery even when one channel fails.  
+
+The **Reviews and Ratings Service** collects and manages feedback after job completion. This contributes to trust and transparency for future customers.  
+
+Finally, the **Search Service** powers discovery using indexed queries and filtering logic to match users with providers based on proximity and rating.  
+
+These services communicate through well-defined REST APIs and maintain individual Supabase schemas to ensure **bounded contexts**. Each microservice can be independently deployed and scaled, minimizing inter-service dependencies.  
+
+At the infrastructure layer, **logging, observability, and security** are crosscutting concerns applied uniformly across all modules. A **containerized deployment** model using Docker and Kubernetes ensures elasticity and enables blue-green deployments.  
+
+A tabular view summarizes the components:
+
+| **Service** | **Responsibility** | **Key Technology** |
+|--------------|--------------------|--------------------|
+| User | Authentication and Role Management | Spring Boot, Supabase |
+| Provider | Verification and Availability | Spring Boot, Supabase |
+| Booking | Scheduling and Conflict Resolution | Spring Boot, REST |
+| Payment | Transactions and Refunds | Supabase, iDEAL API |
+| Reviews | Ratings and Feedback | Spring Boot |
+| Notification | Messaging and Alerts | Kafka or SMTP |
+| Search | Discovery and Filtering | Supabase, SQL or Indexing |
+
+This modular design ensures high cohesion within services, loose coupling between them, and flexibility for future feature extensions or scaling.
+
+---
+
+## 6. Runtime View
+
+The runtime view illustrates how the system behaves during execution, focusing on how microservices interact to realize the main user scenarios. The system supports multiple workflows such as booking, subscription management, and provider onboarding, all orchestrated through asynchronous and synchronous interactions between services.  
+
+A typical flow begins with a customer logging in through the User Management Service. Authentication tokens are issued by the API Gateway using JWT. The customer then searches for a required service through the Search Service, which queries provider data and ranks results based on proximity, ratings, and availability.  
+
+Once a provider is selected, the Booking Service manages slot reservation, checks availability from the Provider Service, and generates a booking confirmation. The Payment Service is invoked for secure transactions, integrating with external payment gateways such as iDEAL. When the payment is confirmed, the Notification Service sends alerts to both customer and provider.  
+
+During this runtime flow, system qualities such as usability and performance are ensured by maintaining short response times and smooth transitions between stages. Reliability is reinforced by circuit breakers and retry mechanisms that prevent partial failures from affecting the end-user experience.  
+
+The Admin runtime flow differs slightly, as admins access the Provider Service to verify documents and update provider status. They can also use back-office interfaces to manage disputes or support tickets. Notifications and emails are automatically triggered upon status changes or issue resolutions.  
+
+To enhance observability, runtime data from each microservice is traced through OpenTelemetry and visualized using Grafana dashboards. Metrics such as request latency, throughput, and error rates are monitored continuously.  
+
+The positive flow duration, a key metric derived from integration testing, measures the time from booking initiation to confirmation, providing insights into real-world responsiveness.  
+
+Each runtime scenario is designed to reflect a specific quality goal. For example:  
+- **Booking flow → Usability** (fast and intuitive flow)  
+- **Payment flow → Security and Reliability**  
+- **Notifications → Availability**  
+- **Admin operations → Maintainability and Flexibility**  
+
+In future iterations, the system may adopt event-driven communication using Kafka to reduce coupling and improve asynchronous updates.  
+
+Overall, the runtime view demonstrates how modular services collaborate seamlessly through well-defined interfaces, ensuring the platform remains reliable, performant, and user-friendly even under scaling loads.
+
 
 ## Initial Concept Architecture
 
