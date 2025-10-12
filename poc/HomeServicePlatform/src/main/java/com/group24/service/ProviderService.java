@@ -2,11 +2,14 @@ package com.group24.service;
 
 import com.group24.dto.ProviderDTO;
 import com.group24.dto.ServiceDTO;
+import com.group24.dto.VerificationRequestDTO;
 import com.group24.entity.Providers;
 import com.group24.entity.Services;
 import com.group24.enums.UserType;
+import com.group24.exceptions.CustomException;
 import com.group24.service.AuthService;
 import com.group24.repository.UserRepository;
+import com.group24.service.verifications.core.VerificationService;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import com.group24.dto.UserRegisterDTO;
 import com.group24.enums.ProviderStatus;
@@ -28,14 +31,21 @@ public class ProviderService {
     private final  ServiceRepository serviceRepository;
     private final PasswordEncoder passwordEncoder;
     private final UserRepository userRepository;
-    public ProviderService(ProviderRepository providerRepository, ServiceRepository serviceRepository, UserRepository userRepository,PasswordEncoder passwordEncoder) {
+    private final VerificationService verificationService;
+    public ProviderService(ProviderRepository providerRepository, ServiceRepository serviceRepository,
+                           UserRepository userRepository,PasswordEncoder passwordEncoder, VerificationService verificationService) {
         this.providerRepository = providerRepository;
         this.serviceRepository = serviceRepository;
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
+        this.verificationService = verificationService;
     }
     public void saveProvider(ProviderDTO dto) {
-
+        //Verify
+        List<String> errors = verificationService.verify(convertToVerificationDTO(dto));
+        if (!errors.isEmpty()) {
+            throw new CustomException("Verification Failed: " + errors);
+        }
         UserRegisterDTO providerRegDTO = new UserRegisterDTO();
         providerRegDTO.setEmail(dto.getEmail());
         providerRegDTO.setPassword(dto.getPassword());
@@ -74,6 +84,18 @@ public class ProviderService {
         serviceRepository.saveAll(servicesList);
 
     }
+
+    private VerificationRequestDTO convertToVerificationDTO(ProviderDTO dto) {
+        VerificationRequestDTO verificationRequestDTO = new VerificationRequestDTO();
+        verificationRequestDTO.setIban(dto.getIban());
+        verificationRequestDTO.setPostcode(dto.getPostCode());
+        verificationRequestDTO.setHouseNumber(dto.getUnitNo());
+        verificationRequestDTO.setLegal_identifier(dto.getLegalIdentifier());
+        verificationRequestDTO.setChamberOfCommerce(dto.getCoc());
+        verificationRequestDTO.setHouseNumberSuffix(dto.getStreetName());
+        return verificationRequestDTO;
+    }
+
     public List<Providers> getAllUsers() {
         //createDummyProvider();
         return providerRepository.findAll();
