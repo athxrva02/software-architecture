@@ -89,7 +89,7 @@ These boundaries arise from technology selections, organizational resources, ext
 Acknowledging them early ensures that subsequent architectural decisions remain feasible and compliant with stakeholder expectations established in the section above.
 
 ## Technical Constraints
-The system's architecture and engineering approach are shaped by early technology choices and functional requirements derived from the platform's core benefits—matching, booking, verification, payment, and feedback. The justification for the architecture will be covered separately in the "Initial Concept Architecture" section
+The system's architecture and engineering approach are shaped by early technology choices and functional requirements derived from the platform's core benefits like matching, booking, verification, payment, and feedback. The justification for the architecture will be covered separately in the "Initial Concept Architecture" section
 
  - **Architecture Pattern**: The solution will follow a microservices-based architecture implemented with Spring Boot (backend) and React (frontend). This enforces modularity and scalability but restricts flexibility to adopt alternative frameworks mid-development.
  - **Database & Infrastructure**: The system will use Supabase (PostgreSQL) for persistent storage and Docker / Kubernetes for deployment. These ensure portability and elasticity but increase DevOps complexity.
@@ -193,7 +193,7 @@ Usually, while analysing the problem and context, there is always a chance that 
 
 For the above problem and suggested Professional Home Services Platform, the following helps to capture the problem and storyline more crisply:
 1. Professional Home Services Platform would be a place where users can discover and book trusted and verified service providers for jobs like plumbing, electric work, salon treatment, cleaning, etc. (Vision and the main driving stakeholder)
-2. A key part of the platform is its search and discovery feature, where customer can describe their problem or needs, and they can be connected to a number of different service providers ranked based on their proximity to the customer (Architecture driven by usability attribute).
+2. A key part of the platform is its search and discovery feature, where customer can describe their problem or needs, and they can be connected to a number of different service providers ranked based on their city to the customer (Architecture driven by usability attribute).
 3. Once a service is booked, the customer can interact with the provider in addition to both parties getting regular relevant notifications and real time status updates. Finally, the customer can give relevant feedback and rate the service they received (Scenarios as articulating function. Newer function emerges from subfunctions)
 4. The platform also incorporates real-time tracking through location services and external payment gateways for a smoother experience for both the service providers and customers (Knowing external dependencies and setting clear boundaries for the system's scope)
 5. To maintain trust, the platform verifies service provider profiles and conducts thorough background checks before adding a new profile (Security and privacy quality attribute).
