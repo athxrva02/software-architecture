@@ -242,7 +242,7 @@ The **Notification Service** handles user alerts via email, SMS, or push notific
 
 The **Reviews and Ratings Service** collects and manages feedback after job completion. This contributes to trust and transparency for future customers.
 
-Finally, the **Search Service** powers discovery using indexed queries and filtering logic to match users with providers based on proximity and rating.
+Finally, the **Search Service** powers discovery using indexed queries and filtering logic to match users with providers based on price and rating.
 
 These services communicate through well-defined REST APIs and maintain individual Supabase schemas to ensure **bounded contexts**. Each microservice can be independently deployed and scaled, minimizing inter-service dependencies.
 
