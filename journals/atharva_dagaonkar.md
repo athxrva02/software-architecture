@@ -12,3 +12,8 @@ Getting into core development this week. Completed the Payment Service APIs and 
 
 # Week 5
 Worked on Ratings and Verification Service this week. Explored the Adapter pattern and some ideas for third party verification APIs. Reviewed many MRs and wrote a few util classes for code reusability.
+
+# Week 6
+Worked on Booking service and finished verification service. Implemented Kakfa and event driven architecture along with configuration for Booking Service. Worked on changing report to arc42 format and wrote about architectural alternatives to current selected design. 
+
+
