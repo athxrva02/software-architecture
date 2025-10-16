@@ -202,51 +202,56 @@ Deployment View Diagram
 | **Flexibility**     | Required for market adaptation. Can be supported by loosely coupled service architecture enabling independent evolution of business capabilities and integration of new service domains.                |
 | **Testability**     | Essential for quality assurance. Can be enabled by clear separation of concerns, explicit service interfaces, isolated bounded contexts, and observable system behavior through defined contracts.      |
 
-### How Key Attributes Were Derived
+### Attribute Derivation
 
-The attributes arise naturally from the platform's context:
-busy users demand high **availability**, **usability**, and **reliability**;
-multiple providers and transactions require **scalability** and **security**;
-expanding service scope and regions needs **flexibility** and ease of **maintenance**.
+These quality attributes emerge directly from the platform's operational context and stakeholder requirements.
+Busy users seeking home services on demand require high availability for 24/7 access,
+usability for efficient booking flows, and reliability ensuring their bookings complete successfully.
+The multi-sided marketplace model involving numerous providers and financial transactions necessitates scalability to accommodate growth and security to protect sensitive data.
+Geographic and service category expansion requires flexibility in the architecture and maintainability to sustain long-term evolution without accumulating technical debt.
 
 
 ---
 
 ## Quality Attribute Tradeoffs
 
-Quality attributes often conflict with each other,
-requiring careful architectural decisions to balance competing requirements.
-The following tradeoffs must be considered for the Home Service Platform:
+Quality attributes frequently conflict, creating tension points where improving one attribute degrades another. Bass et al. [1] characterize these tradeoffs as fundamental to architectural decision-making, requiring deliberate analysis to balance competing requirements. The platform faces several critical tradeoffs that shape architectural choices.
 
 ### Security vs. Performance
-**Tradeoff:** Enhanced security measures such as comprehensive authentication, authorization checks, and data protection mechanisms introduce processing overhead that can increase response latency and reduce throughput.
 
-**Potential Approach:** A tiered security model should be adopted where different service boundaries receive proportionate security controls. Public-facing read operations (e.g., provider search) should be designed with minimal authentication barriers to optimize performance, while transactional operations (bookings, payments) must enforce strict authentication and authorization at service boundaries. Verification workflows should be architecturally separated as asynchronous processes to prevent blocking user-facing workflows, maintaining responsiveness while ensuring security compliance.
+Comprehensive security measures including authentication, authorization checks, and data protection mechanisms introduce processing overhead that increases response latency and reduces throughput [25]. Each security layer adds computational cost and network round-trips that accumulate across distributed service calls.
+
+A tiered security model addresses this tradeoff by applying proportionate controls based on risk. Public-facing read operations such as provider search operate with minimal authentication barriers to optimize performance, while transactional operations involving bookings and payments enforce strict authentication and authorization at service boundaries. Verification workflows execute asynchronously, separated architecturally from user-facing request paths to maintain responsiveness while ensuring security compliance. This approach recognizes that different operations carry different risk profiles and adjusts security overhead accordingly.
 
 ### Scalability vs. Consistency
-**Tradeoff:** Horizontal scaling of distributed services introduces challenges in maintaining strong consistency guarantees, particularly for transactional workflows involving multiple bounded contexts.
 
-**Potential Approach:** The architecture should offer dual processing models: a synchronous orchestration pattern for operations requiring immediate consistency, and an event-driven choreography pattern for operations tolerant of eventual consistency. Critical transactional workflows should maintain consistency within single service boundaries, while cross-service coordination may accept eventual consistency to enable independent scaling. Conflict resolution should be designed into the booking domain through optimistic concurrency control patterns.
+Horizontal scaling of distributed services complicates maintaining strong consistency guarantees, particularly for transactional workflows spanning multiple bounded contexts [14]. The CAP theorem [26] establishes that distributed systems must choose between consistency and availability during network partitions, with scalability often requiring eventual consistency models.
+
+The architecture provides dual processing models addressing different consistency requirements. Synchronous orchestration serves operations requiring immediate consistency, while event-driven choreography handles operations tolerant of eventual consistency. Critical transactional workflows maintain consistency within single service boundaries where ACID guarantees apply naturally. Cross-service coordination accepts eventual consistency to enable independent scaling. The booking domain incorporates conflict resolution through optimistic concurrency control patterns, detecting and resolving conflicts when they occur rather than preventing them through locking.
 
 ### Availability vs. Security
-**Tradeoff:** Stringent security policies (strict authentication gates, aggressive anomaly detection, restrictive access controls) can inadvertently block legitimate access and reduce overall system availability.
 
-**Potential Approach:** Graduated security zones should be implemented based on criticality and exposure. Core service boundaries should be designed with defense-in-depth principles but calibrated to minimize false rejection of legitimate requests. Geographic distribution and redundancy patterns should prioritize availability, while security controls must be architecturally positioned at appropriate boundaries rather than uniformly applied across all services.
+Stringent security policies including strict authentication gates, aggressive anomaly detection, and restrictive access controls can inadvertently block legitimate access and reduce system availability [25]. Security measures that protect against threats simultaneously create friction that impacts user experience and system accessibility.
+
+Graduated security zones implement defense-in-depth principles calibrated to minimize false rejection of legitimate requests. Geographic distribution and redundancy patterns prioritize availability, while security controls position at appropriate boundaries rather than applying uniformly across all services. This recognizes that different services require different security postures based on their exposure and the sensitivity of data they handle.
 
 ### Flexibility vs. Performance
-**Tradeoff:** Service-oriented architectures provide deployment independence and technology heterogeneity but introduce network boundaries, serialization overhead, and coordination complexity that can impact end-to-end performance.
 
-**Potential Approach:** Services should be bounded according to domain-driven design principles to minimize inter-service communication requirements. The architecture should distinguish between synchronous request-response patterns for user-facing operations requiring immediate feedback and asynchronous messaging patterns for background processes. Strategic caching layers should be positioned at gateway and service boundaries to reduce redundant cross-boundary calls while maintaining data freshness requirements.
+Service-oriented architectures provide deployment independence and technology heterogeneity while introducing network boundaries, serialization overhead, and coordination complexity that impact end-to-end performance [3]. Each service boundary adds latency and complexity compared to monolithic in-process calls.
+
+Services bound according to domain-driven design principles minimize inter-service communication requirements [11]. The architecture distinguishes between synchronous request-response patterns for user-facing operations requiring immediate feedback and asynchronous messaging for background processes. Strategic caching at gateway and service boundaries reduces redundant cross-boundary calls while maintaining acceptable data freshness.
 
 ### Maintainability vs. Performance
-**Tradeoff:** Architectural patterns that prioritize separation of concerns, abstraction layers, and loose coupling introduce indirection that can impact performance compared to more direct, tightly-coupled implementations.
 
-**Potential Approach:** The architecture should accept measured performance costs in favor of long-term maintainability. Services should follow clear layered architecture patterns with distinct separation between external interfaces, business logic, and data access concerns. Abstraction points should be introduced strategically at variation points (e.g., pluggable booking processing strategies) rather than prematurely throughout the system. The architecture should prioritize understandability and modifiability, recognizing that system evolution costs typically dominate over marginal runtime performance differences.
+Architectural patterns prioritizing separation of concerns, abstraction layers, and loose coupling introduce indirection that impacts performance compared to direct, tightly-coupled implementations [27]. The tradeoff between clean architecture and raw performance has been well-documented in software engineering literature.
+
+The architecture accepts measured performance costs favoring long-term maintainability. Services follow layered architecture patterns with distinct separation between external interfaces, business logic, and data access concerns. Abstraction points appear strategically at variation points such as pluggable booking processing strategies rather than prematurely throughout the system. System evolution costs typically dominate marginal runtime performance differences over the platform lifecycle.
 
 ### Usability vs. Security
-**Tradeoff:** Security requirements such as strong authentication, frequent re-validation, and multistep authorization can create friction in user workflows and degrade overall user experience.
 
-**Potential Approach:** Progressive security patterns should be employed where initial interactions have reduced barriers, with additional security controls introduced contextually based on operation sensitivity. Provider onboarding should be architecturally designed as a multi-stage process where account creation is separated from verification, allowing immediate platform access while background checks complete asynchronously. Session management should be designed to balance security token validity with user convenience, avoiding excessive re-authentication cycles.
+Security requirements including strong authentication, frequent re-validation, and multistep authorization create friction in user workflows that degrades user experience [25]. Each security checkpoint adds steps and latency to user interactions.
+
+Progressive security patterns employ reduced barriers for initial interactions, with additional controls introduced contextually based on operation sensitivity. Provider onboarding separates account creation from verification as a multi-stage process, allowing immediate platform access while background checks complete asynchronously. Session management balances security token validity with user convenience, avoiding excessive re-authentication cycles that frustrate users.
 
 ---
 
@@ -328,13 +333,13 @@ The central bus architecture contradicts the platform's independent scalability 
 
 ### Alternative 3: Microservices Hybrid Architecture (Selected)
 
-Microservices architecture decomposes the platform into small, independently deployable services organized around business capabilities, communicating through lightweight protocols with decentralized governance [3][4]. Each service owns its data, deployment pipeline, and technology choices, aligning with bounded contexts from domain-driven design [11]: User Management, Provider Management, Booking, Payment, Search, Notification, and Rating domains.
+Microservices architecture decomposes the platform into small, independently deployable services organized around business capabilities, communicating through lightweight protocols with decentralized governance [3] [4]. Each service owns its data, deployment pipeline, and technology choices, aligning with bounded contexts from domain-driven design [11]: User Management, Provider Management, Booking, Payment, Search, Notification, and Rating domains.
 
 The architecture enables independent scaling, fault isolation, and parallel team development. Search services scale horizontally during demand spikes without affecting payment infrastructure. Service boundaries prevent cascading failures—notification issues don't impact booking or payment workflows. Technology choices optimize per domain: search prioritizes caching and read performance, while payment emphasizes consistency and audit trails.
 
 However, microservices introduce distributed system complexity requiring sophisticated observability, service discovery, and coordination patterns. Data consistency requires saga patterns rather than simple ACID transactions, and network communication introduces latency requiring careful API design.
 
-For the Home Service Platform, the microservices hybrid approach addresses heterogeneous workflow requirements. Critically, the booking service is designed with configurable processing modes: synchronous orchestration for immediate consistency where booking, payment, and slot reservation coordinate directly; or asynchronous event-driven mode where requests process through event streams for higher throughput with eventual consistency. This configuration-driven flexibility allows adaptation to varying load and consistency requirements without architectural redesign, demonstrating designing for variability at critical decision points.
+For the Home Service Platform, the microservices hybrid approach addresses heterogeneous workflow requirements. Critically, the booking service is designed with configurable processing modes: synchronous orchestration for immediate consistency where booking, payment, and slot reservation coordinate directly; or asynchronous event-driven mode where requests process through event streams for higher throughput with eventual consistency. This configuration-driven flexibility allows adaptation to vary load and consistency requirements without architectural redesign, demonstrating designing for variability at critical decision points.
 
 ### Alternative 4: Modular Monolith
 
@@ -354,7 +359,7 @@ Richardson [4] identifies independent scaling as the primary driver for microser
 
 The hybrid nature addresses varying workflow requirements. The booking service operates in two configurable modes: synchronous orchestration for immediate consistency where booking, payment, and slot reservation coordinate directly; or asynchronous event-driven mode publishing requests to event streams for higher throughput with eventual consistency. This configuration-driven flexibility acknowledges the consistency-throughput tradeoff Garcia-Molina and Salem [12] identify as fundamental to distributed systems, allowing optimization for immediate feedback during normal operations while shifting to higher-throughput processing during peak demand without architectural redesign.
 
-The platform accepts operational complexity through investment in observability patterns—distributed tracing, centralized logging, and metrics aggregation—justified by architectural benefits in scalability, reliability, and team autonomy [4][6]. The architecture aligns with domain-driven design bounded contexts [11]: User Management, Provider Management, Booking, Payment, Search, Notification, and Rating domains evolve independently while coordinating through well-defined interfaces.
+The platform accepts operational complexity through investment in observability patterns—distributed tracing, centralized logging, and metrics aggregation—justified by architectural benefits in scalability, reliability, and team autonomy [4] [6]. The architecture aligns with domain-driven design bounded contexts [11]: User Management, Provider Management, Booking, Payment, Search, Notification, and Rating domains evolve independently while coordinating through well-defined interfaces.
 
 ---
 
@@ -377,13 +382,13 @@ The data management strategy must balance:
 
 The shared database pattern has all services access a unified database schema with shared tables [7]. This offers operational simplicity with ACID transactions spanning service domains, straightforward cross-service queries through database joins, and simpler initial development. The single database infrastructure provides unified backup and management.
 
-However, this creates fundamental coupling undermining microservices autonomy. Database-level coupling prevents independent service evolution—Payment cannot refactor schemas without coordinating with all services querying payment tables. The database becomes a scaling bottleneck preventing domain-specific optimization, and the pattern violates bounded context principles [11] where domains should own their data models.
+However, this creates fundamental coupling undermining microservices' autonomy. Database-level coupling prevents independent service evolution—Payment cannot refactor schemas without coordinating with all services querying payment tables. The database becomes a scaling bottleneck preventing domain-specific optimization, and the pattern violates bounded context principles [11] where domains should own their data models.
 
 For the Home Service Platform, this creates the coupling microservices aim to eliminate. Payment schema changes would require coordinating with search deployments, and the database bottleneck means search traffic spikes contend with payment processing for resources.
 
 ### Alternative 2: Database per Service (Selected)
 
-Each microservice owns an exclusive database schema, with cross-service data access only through service APIs [4][8]. This delivers complete service autonomy—Payment can restructure schemas without impacting Booking or Search. Independent scaling enables domain-specific optimization: search deploys read replicas and caching for high-throughput reads while payment prioritizes consistency and audit trails. Technology diversity allows optimal storage per domain, and fault isolation prevents database failures from cascading. The pattern aligns with bounded context principles [11].
+Each microservice owns an exclusive database schema, with cross-service data access only through service APIs [4] [8]. This delivers complete service autonomy—Payment can restructure schemas without impacting Booking or Search. Independent scaling enables domain-specific optimization: search deploys read replicas and caching for high-throughput reads while payment prioritizes consistency and audit trails. Technology diversity allows optimal storage per domain, and fault isolation prevents database failures from cascading. The pattern aligns with bounded context principles [11].
 
 However, distributed data requires sophisticated patterns. Data consistency needs saga patterns rather than simple ACID transactions. Cross-service queries require API composition introducing latency versus database joins. Data duplication may be necessary for performance, and eventual consistency adds application complexity. Multiple databases increase operational overhead.
 
@@ -393,7 +398,7 @@ For the Home Service Platform, this supports independent evolution. Payment requ
 
 This pattern maintains a single database instance with table-level ownership where services have exclusive tables but share infrastructure [9]. This offers partial service autonomy, simpler operations than fully separate databases, and technically feasible cross-service queries for analytics. Shared infrastructure reduces operational burden.
 
-However, the shared infrastructure undermines both autonomy and simplicity. Database upgrades affect all services simultaneously, and the instance remains a scaling bottleneck—search load impacts payment performance. The soft boundary creates temptation to bypass APIs through direct table access, gradually eroding service boundaries. Fault isolation is incomplete, and unclear ownership leads to boundary violations over time.
+However, the shared infrastructure undermines both autonomy and simplicity. Database upgrades affect all services simultaneously, and the instance remains a scaling bottleneck—search load impacts payment performance. The soft boundary creates a temptation to bypass APIs through direct table access, gradually eroding service boundaries. Fault isolation is incomplete, and unclear ownership leads to boundary violations over time.
 
 For the Home Service Platform, this provides neither full autonomy for independent evolution nor simplicity of unified databases.
 
@@ -405,7 +410,7 @@ Database per service is selected for alignment with microservices autonomy and h
 
 The decision aligns with Evans' domain-driven design principles [11] where data ownership follows bounded contexts. Each service owns its domain data completely, matching business capability boundaries. Independent scaling addresses platform requirements: payment requires consistency and audit trails with predictable volumes; search prioritizes read performance and caching with bursty traffic. Separate databases enable domain-specific optimization—search deploys read replicas while payment maintains write-optimized storage.
 
-The architecture addresses distributed data tradeoffs through deliberate patterns. The saga pattern [12] handles multi-service workflows like booking spanning Booking, Payment, and Notification services. Event-driven choreography handles eventual consistency workflows. API composition coordinates real-time aggregation, CQRS separates read/write models for reporting, and data replication into analytics stores handles cross-service joins.
+The architecture addresses distributed data tradeoffs through deliberate patterns. The saga pattern [12] handles multiservice workflows like booking spanning Booking, Payment, and Notification services. Event-driven choreography handles eventual consistency workflows. API composition coordinates real-time aggregation, CQRS separates read/write models for reporting, and data replication into analytics stores handles cross-service joins.
 
 Operational complexity is addressed through infrastructure automation and standardized patterns, justified by benefits in service autonomy, independent scaling, and fault isolation supporting critical quality attributes.
 
@@ -415,7 +420,7 @@ Operational complexity is addressed through infrastructure automation and standa
 
 ### Context and Motivation
 
-Multi-service workflows—such as booking creation spanning Booking, Payment, and Notification services—require consistency guarantees without resorting to distributed ACID transactions, which violate service autonomy and create tight coupling [12]. The architectural challenge lies in maintaining logical consistency across service boundaries while preserving the independence and fault isolation that justify microservices adoption. The solution must balance data consistency maintaining coherent state across services, service autonomy preserving independent deployability, failure handling gracefully managing partial failures, operational visibility enabling monitoring and debugging, and performance minimizing coordination overhead.
+Multiservice workflows—such as booking creation spanning Booking, Payment, and Notification services—require consistency guarantees without resorting to distributed ACID transactions, which violate service autonomy and create tight coupling [12]. The architectural challenge lies in maintaining logical consistency across service boundaries while preserving the independence and fault isolation that justify microservices adoption. The solution must balance data consistency, maintaining coherent state across services, service autonomy preserving independent deployability, failure handling gracefully managing partial failures, operational visibility enabling monitoring and debugging, and performance minimizing coordination overhead.
 
 ### Alternatives and Selection
 
@@ -444,94 +449,56 @@ Experiments with graphical representation
 
 # References
 
-## Software Architecture Literature
-
 [1] Bass, L., Clements, P., & Kazman, R. (2021). *Software Architecture in Practice* (4th ed.). Addison-Wesley Professional. ISBN: 978-0136886099.
-- Foundational text on software architecture patterns, quality attributes, and architectural styles. Defines architectural decision-making frameworks and quality attribute scenarios used throughout our analysis.
 
 [2] Erl, T. (2005). *Service-Oriented Architecture: Concepts, Technology, and Design*. Prentice Hall. ISBN: 978-0131858589.
-- Comprehensive coverage of SOA principles, ESB patterns, and service-oriented design. Referenced for SOA architectural alternative evaluation.
 
 [3] Newman, S. (2021). *Building Microservices: Designing Fine-Grained Systems* (2nd ed.). O'Reilly Media. ISBN: 978-1492034025.
-- Industry-standard reference for microservices architecture patterns, decomposition strategies, and operational considerations. Key source for microservices design principles.
 
 [4] Richardson, C. (2018). *Microservices Patterns: With Examples in Java*. Manning Publications. ISBN: 978-1617294549.
-- Detailed catalog of microservices patterns including database per service, saga pattern, API gateway, and service decomposition strategies. Primary reference for pattern selection decisions.
 
 [5] Khorikov, V. (2020). *Unit Testing Principles, Practices, and Patterns*. Manning Publications. ISBN: 978-1617296277.
-- Covers modular monolith architecture as evolutionary approach, referenced in architectural style evaluation.
 
 [6] Lewis, J., & Fowler, M. (2014). "Microservices: A Definition of This New Architectural Term." *martinfowler.com*. Retrieved from https://martinfowler.com/articles/microservices.html
-- Seminal article defining microservices characteristics and principles. Referenced for operational complexity considerations.
-
-## Data Management and Distributed Systems
 
 [7] Helland, P. (2007). "Life Beyond Distributed Transactions: An Apostate's Opinion." *CIDR 2007*. Proceedings of the 3rd Biennial Conference on Innovative Data Systems Research (CIDR).
-- Analysis of distributed transaction challenges and eventual consistency models. Referenced for shared database antipattern discussion.
 
 [8] Fowler, M., & Lewis, J. (2016). "Database per Service Pattern." *microservices.io*. Retrieved from https://microservices.io/patterns/data/database-per-service.html
-- Documentation of database per service pattern with tradeoff analysis. Referenced for data management strategy decision.
 
 [9] Vernon, V. (2013). *Implementing Domain-Driven Design*. Addison-Wesley Professional. ISBN: 978-0321834577.
-- Bounded contexts and aggregate patterns relevant to data management decisions.
 
 [10] Young, G. (2010). "CQRS and Event Sourcing." *GOTO Conference*. Event sourcing architectural pattern description.
-- Event sourcing pattern analysis referenced in data management alternatives.
 
 [11] Evans, E. (2003). *Domain-Driven Design: Tackling Complexity in the Heart of Software*. Addison-Wesley Professional. ISBN: 978-0321125215.
-- Foundational work on bounded contexts, aggregates, and domain modeling. Referenced for service boundary definition and data ownership principles.
 
 [12] Garcia-Molina, H., & Salem, K. (1987). "Sagas." *ACM SIGMOD Record*, 16(3), 249-259. https://doi.org/10.1145/38714.38742
-- Original academic paper introducing saga pattern for long-lived transactions. Referenced for distributed transaction management approach.
 
 [13] Gray, J. (1978). "Notes on Data Base Operating Systems." In *Operating Systems: An Advanced Course* (pp. 393-481). Springer. https://doi.org/10.1007/3-540-08755-9_9
-- Classic paper on two-phase commit protocol. Referenced for 2PC alternative evaluation.
 
 [14] Vogels, W. (2009). "Eventually Consistent." *Communications of the ACM*, 52(1), 40-44. https://doi.org/10.1145/1435417.1435432
-- Analysis of eventual consistency models in distributed systems. Referenced for consistency tradeoff discussions.
-
-## Industry Patterns and Best Practices
 
 [15] Nygard, M. T. (2018). *Release It!: Design and Deploy Production-Ready Software* (2nd ed.). Pragmatic Bookshelf. ISBN: 978-1680502398.
-- Circuit breaker, bulkhead, and stability patterns. Referenced for resilience pattern selection.
 
 [16] Burns, B., & Oppenheimer, D. (2016). "Design Patterns for Container-based Distributed Systems." *8th USENIX Workshop on Hot Topics in Cloud Computing (HotCloud 16)*.
-- Sidecar, ambassador, and adapter patterns for containerized microservices.
 
 [17] Hohpe, G., & Woolf, B. (2003). *Enterprise Integration Patterns*. Addison-Wesley Professional. ISBN: 978-0321200686.
-- Messaging patterns, saga choreography, and event-driven architecture foundations.
-
-## Open Source and Technology Evaluation
 
 [18] The Linux Foundation. (2021). "Guide to Enterprise Open Source." Retrieved from https://www.linuxfoundation.org/resources/open-source-guides
-- Open source selection criteria, license compliance, and risk management strategies referenced in component evaluation section.
 
 [19] Spinellis, D., & Gousios, G. (2009). "Beautiful Architecture: Leading Thinkers Reveal the Hidden Beauty in Software Design." O'Reilly Media. ISBN: 978-0596517984.
-- Analysis of architecture tradeoffs and decision-making processes.
-
----
-
-## Home Service Platform Market Analysis
 
 [20] TaskRabbit. (2024). *Platform Overview and Service Model*. Retrieved from https://www.taskrabbit.com
-- Platform analysis for existing solutions evaluation.
 
 [21] Thumbtack. (2024). *Service Provider Marketplace Analysis*. Retrieved from https://www.thumbtack.com
-- Competitor analysis for market gap identification.
 
 [22] Angi Inc. (2024). *HomeAdvisor and Angi Platform Documentation*. Retrieved from https://www.angi.com
-- Established platform analysis for problem space understanding.
-
----
-
-## Standards and Observability
 
 [23] OpenTelemetry Project. (2024). *OpenTelemetry Specification*. Cloud Native Computing Foundation. Retrieved from https://opentelemetry.io/docs/
-- Observability instrumentation standards referenced in component selection.
 
 [24] Prometheus Authors. (2024). *Prometheus Documentation*. Cloud Native Computing Foundation. Retrieved from https://prometheus.io/docs/
-- Metrics collection and alerting patterns for microservices monitoring.
 
----
+[25] McGraw, G. (2006). *Software Security: Building Security In*. Addison-Wesley Professional. ISBN: 978-0321356705.
 
-**Note on Citation Style:** This report uses a numbered reference system with full bibliographic information. Academic sources follow standard citation formats (author, year, title, publisher, DOI where applicable). Industry sources and technical documentation include URLs for accessibility while maintaining academic rigor through peer-reviewed sources for architectural principles.
+[26] Brewer, E. (2000). "Towards Robust Distributed Systems." *Proceedings of the Nineteenth Annual ACM Symposium on Principles of Distributed Computing (PODC)*.
+
+[27] Martin, R. C. (2017). *Clean Architecture: A Craftsman's Guide to Software Structure and Design*. Prentice Hall. ISBN: 978-0134494166.
