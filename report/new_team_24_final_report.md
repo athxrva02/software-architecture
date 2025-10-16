@@ -187,11 +187,193 @@ Overview and cloud dependency
 Deployment View Diagram
 
 # Quality
+
 ## Quality Requirements
-## Tradeoffs
+
+| Quality Attribute   | Importance and Available Architectural Approaches                                                                                                                                                       |
+|---------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| **Reliability**     | Critical for trust in bookings and payments. Can be achieved through service boundary isolation with bulkhead patterns, preventing failure propagation across domains.                                  |
+| **Scalability**     | Essential for growth. Can be enabled by decomposition into independently deployable services aligned with business capabilities, allowing selective scaling based on demand patterns.                   |
+| **Availability**    | Required for 24/7 operation. Can be supported through geographic redundancy architecture, stateless service design, and elimination of single points of failure.                                        |
+| **Security**        | Fundamental for user trust and regulatory compliance. Can be implemented through defense-in-depth strategy with security controls at service boundaries and graduated authentication requirements.      |
+| **Maintainability** | Necessary for sustainable evolution. Can be facilitated by clear service boundaries, layered architecture within services, and explicit interface contracts between components.                         |
+| **Usability**       | Critical for adoption. Can be influenced by architectural decisions that minimize workflow latency, such as asynchronous processing for non-critical paths and responsive service composition.          |
+| **Performance**     | Important for user satisfaction. Can be addressed through strategic caching layer placement, asynchronous processing patterns for background operations, and service boundary optimization.             |
+| **Flexibility**     | Required for market adaptation. Can be supported by loosely coupled service architecture enabling independent evolution of business capabilities and integration of new service domains.                |
+| **Testability**     | Essential for quality assurance. Can be enabled by clear separation of concerns, explicit service interfaces, isolated bounded contexts, and observable system behavior through defined contracts.      |
+
+### How Key Attributes Were Derived
+
+The attributes arise naturally from the platform's context:
+busy users demand high **availability**, **usability**, and **reliability**;
+multiple providers and transactions require **scalability** and **security**;
+expanding service scope and regions needs **flexibility** and ease of **maintenance**.
+
+
+---
+
+## Quality Attribute Tradeoffs
+
+Quality attributes often conflict with each other,
+requiring careful architectural decisions to balance competing requirements.
+The following tradeoffs must be considered for the Home Service Platform:
+
+### Security vs. Performance
+**Tradeoff:** Enhanced security measures such as comprehensive authentication, authorization checks, and data protection mechanisms introduce processing overhead that can increase response latency and reduce throughput.
+
+**Potential Approach:** A tiered security model should be adopted where different service boundaries receive proportionate security controls. Public-facing read operations (e.g., provider search) should be designed with minimal authentication barriers to optimize performance, while transactional operations (bookings, payments) must enforce strict authentication and authorization at service boundaries. Verification workflows should be architecturally separated as asynchronous processes to prevent blocking user-facing workflows, maintaining responsiveness while ensuring security compliance.
+
+### Scalability vs. Consistency
+**Tradeoff:** Horizontal scaling of distributed services introduces challenges in maintaining strong consistency guarantees, particularly for transactional workflows involving multiple bounded contexts.
+
+**Potential Approach:** The architecture should offer dual processing models: a synchronous orchestration pattern for operations requiring immediate consistency, and an event-driven choreography pattern for operations tolerant of eventual consistency. Critical transactional workflows should maintain consistency within single service boundaries, while cross-service coordination may accept eventual consistency to enable independent scaling. Conflict resolution should be designed into the booking domain through optimistic concurrency control patterns.
+
+### Availability vs. Security
+**Tradeoff:** Stringent security policies (strict authentication gates, aggressive anomaly detection, restrictive access controls) can inadvertently block legitimate access and reduce overall system availability.
+
+**Potential Approach:** Graduated security zones should be implemented based on criticality and exposure. Core service boundaries should be designed with defense-in-depth principles but calibrated to minimize false rejection of legitimate requests. Geographic distribution and redundancy patterns should prioritize availability, while security controls must be architecturally positioned at appropriate boundaries rather than uniformly applied across all services.
+
+### Flexibility vs. Performance
+**Tradeoff:** Service-oriented architectures provide deployment independence and technology heterogeneity but introduce network boundaries, serialization overhead, and coordination complexity that can impact end-to-end performance.
+
+**Potential Approach:** Services should be bounded according to domain-driven design principles to minimize inter-service communication requirements. The architecture should distinguish between synchronous request-response patterns for user-facing operations requiring immediate feedback and asynchronous messaging patterns for background processes. Strategic caching layers should be positioned at gateway and service boundaries to reduce redundant cross-boundary calls while maintaining data freshness requirements.
+
+### Maintainability vs. Performance
+**Tradeoff:** Architectural patterns that prioritize separation of concerns, abstraction layers, and loose coupling introduce indirection that can impact performance compared to more direct, tightly-coupled implementations.
+
+**Potential Approach:** The architecture should accept measured performance costs in favor of long-term maintainability. Services should follow clear layered architecture patterns with distinct separation between external interfaces, business logic, and data access concerns. Abstraction points should be introduced strategically at variation points (e.g., pluggable booking processing strategies) rather than prematurely throughout the system. The architecture should prioritize understandability and modifiability, recognizing that system evolution costs typically dominate over marginal runtime performance differences.
+
+### Usability vs. Security
+**Tradeoff:** Security requirements such as strong authentication, frequent re-validation, and multistep authorization can create friction in user workflows and degrade overall user experience.
+
+**Potential Approach:** Progressive security patterns should be employed where initial interactions have reduced barriers, with additional security controls introduced contextually based on operation sensitivity. Provider onboarding should be architecturally designed as a multi-stage process where account creation is separated from verification, allowing immediate platform access while background checks complete asynchronously. Session management should be designed to balance security token validity with user convenience, avoiding excessive re-authentication cycles.
+
+---
+
+## Key Quality Attributes for Stakeholders
+
+Different stakeholders prioritize different quality attributes based on their interaction with the platform:
+
+### Customers (End Users)
+- **Usability** (Critical): Simple, intuitive booking flow with minimal steps from search to confirmation
+- **Availability** (Critical): 24/7 platform access, especially for urgent home service needs
+- **Performance** (High): Fast search results (<2s), quick booking confirmation, responsive interface
+- **Security** (High): Confidence that payment information and personal data are protected
+- **Reliability** (High): Trust that bookings won't be lost, notifications will arrive, and providers are vetted
+
+### Service Providers
+- **Availability** (Critical): Dependable access to job postings and customer bookings without downtime
+- **Usability** (Critical): Easy-to-use dashboard for managing availability, accepting jobs, and communicating
+- **Reliability** (High): Accurate payment processing and timely fund transfers
+- **Performance** (Medium): Responsive notification system for new booking opportunities
+- **Security** (Medium): Protection of identity verification documents and financial information
+
+### Platform Owner/Business
+- **Scalability** (Critical): Ability to onboard more users and providers without infrastructure overhaul
+- **Maintainability** (Critical): Low cost of adding features, fixing bugs, and adapting to market changes
+- **Flexibility** (Critical): Quick expansion to new service categories and geographic regions
+- **Security** (High): Protection from fraud, data breaches, and regulatory compliance failures
+- **Performance** (High): User satisfaction and conversion rates depend on response times
+- **Testability** (High): Ability to validate features quickly and catch issues before production
+
+### Operations/DevOps Team
+- **Maintainability** (Critical): Clear service boundaries, good documentation, understandable codebase
+- **Testability** (Critical): Automated tests, monitoring, and debugging capabilities
+- **Reliability** (High): Fault isolation prevents cascading failures requiring urgent intervention
+- **Performance** (Medium): Observable metrics and profiling tools to identify bottlenecks
+- **Scalability** (Medium): Infrastructure that scales predictably without manual intervention
+
+### Regulatory/Compliance
+- **Security** (Critical): Data protection, encryption, and access controls meet legal requirements
+- **Reliability** (Critical): Audit trails, data retention, and system logs for compliance verification
+- **Availability** (High): Records must be accessible for audits and investigations
+- **Testability** (Medium): Demonstrable verification processes for provider background checks
+
+---
 
 # Architectural Decisions
-Types of architectures considered
+# 9. Architecture Decisions
+
+The selected architecture and technology stack directly address the platform's business goals, quality attributes, and usage scenarios. The following implications outline how these decisions shape the design and operation of the system.
+
+---
+
+## Allow independent evolution of services and isolate failures
+
+### Architectural Implication
+The system is implemented as multiple Spring Boot microservices (User, Provider, Booking, Payments, Reviews, Notifications, Search), each with its own codebase and Supabase schema. This ensures clear ownership of data and logic for each service.
+
+### Impact
+- Changes in one service do not require redeploying others, reducing downtime.
+- High-traffic services (like Search) can scale independently.
+- Improves reliability since issues are isolated to the affected service.
+
+
+---
+
+## Monitor and diagnose the system effectively
+
+### Architectural Implication
+Centralized logging, distributed tracing (OpenTelemetry/Jaeger), and metrics dashboards (Prometheus/Grafana) provide full observability across microservices.
+
+### Impact
+- Enables quick root-cause analysis and proactive alerting.
+- Helps optimize performance and maintain reliability.
+- Reduces operational complexity for the DevOps team.
+
+---
+
+## Handle high traffic and scale critical services efficiently
+
+### Architectural Implication
+Services like Search and Notifications are designed to scale horizontally using containerization (Docker) and orchestration (Kubernetes). This allows resources to expand or shrink automatically based on load without affecting other services.
+
+### Impact
+- Maintains consistent performance during demand spikes, such as seasonal cleaning service bookings.
+- Prevents resource wastage by scaling only the services under load.
+- Ensures user experience remains smooth even under high traffic.
+
+---
+
+## Maintain high availability and prevent cascading failures
+
+### Architectural Implication
+Inter-service communication uses patterns such as circuit breakers, retries, and timeouts (e.g., via Resilience4j ) to ensure that failures in one service do not affect others.
+
+### Impact
+- Keeps core functions like booking and payments available even when auxiliary services fail.
+- Improves overall system reliability and user trust.
+- Isolates faults to prevent system-wide outages.
+
+---
+
+## Ensure data integrity across distributed services
+
+### Architectural Implication
+Each microservice owns its schema in Supabase, and complex workflows such as bookings and payments are coordinated using saga patterns or compensating transactions to maintain consistency across services.
+
+### Impact
+- Prevents tight coupling between services.
+- Maintains data integrity across distributed workflows.
+- Facilitates independent evolution of services without risking inconsistencies.
+
+
+---
+
+## Protect user data and comply with regulations
+
+### Architectural Implication
+Authentication and authorization are handled at the API Gateway using JWT/OAuth2.
+All sensitive data is encrypted at rest on Supabase and in transit using TLS.
+Role-based access control (RBAC) ensures that homeowners, providers,
+and admins can only access resources appropriate to their roles.
+
+### Impact
+- Meets regulatory requirements such as GDPR and PCI-DSS for payments.
+- Build user trust by ensuring secure handling of sensitive information.
+- Centralizes security policies for easier management and maintenance.
+
+---
 
 # Proof of Concept
 ## Goals
