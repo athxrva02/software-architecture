@@ -27,7 +27,7 @@ While designing the system to ensure that it satisfies the intended core workflo
 | Concept             | Description                                                                                                     |
 | ------------------- | --------------------------------------------------------------------------------------------------------------- |
 | **Customer**        | A person or entity seeking to book a home service.                                                              |
-| **Provider**        | A verified service provider offering expertise in specific home services.                                                |
+| **Provider**        | A verified service provider offering expertise in specific home services.                                       |
 | **Service**         | A specific type of task offered on the platform (e.g., Plumbing, Cleaning, Electrical Repair).                  |
 | **Service Request** | A customer's request for a specific service, including location, timing, and description.                       |
 | **Booking**         | A confirmed agreement between a customer and provider for service delivery.                                     |
