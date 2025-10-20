@@ -267,15 +267,252 @@ Now that we have set the foundations, we can now construct a roadmap for the bui
 
 
 # System View
-C4 Views with diagrams
 
-# Runtime View
-Scenario based
-Sequence Diagram
+The **System View** provides a structured perspective of the *Home Service Platform*, illustrating how the system components interact with each other and with external actors. 
+
+This view aligns with the **C4 model** by Simon Brown, which presents the system at multiple levels of abstraction:
+
+- **Context**
+- **Container**
+- **Component**
+- **Code**
+
+This structured approach helps both technical and non-technical stakeholders understand the architecture, responsibilities, and interactions across the platform.
+
+## 1. Context View
+
+### **Purpose**
+The **Context Diagram** represents the highest-level view of the system, showing the *Home Service Platform* as a single box and its interactions with external actors.  
+This view focuses on **who** uses the system and **what** it exchanges with the environment.
+
+### **Description**
+The *Home Service Platform* interacts with the following external actors:
+
+- **Customers**: Browse and book services, make payments, and receive notifications.  
+- **Service Providers**: Register, define services and availability, accept bookings, and receive payments.  
+- **Payment Gateway**: External service responsible for processing payments.
+- **Platform Administrator**: Manages providers, reviews disputes and monitors platform operations  
+- **Third-Party Notification Services**: Handle SMS, email, or push notifications.
+### **Diagram**
+![Context Diagram](Context-Diagram.png)
+
+## 2. Container View
+
+### **Purpose**
+The Container Diagram zooms into the system to show the major containers (applications, services, databases) inside the *Home Service Platform* and how they interact.  
+Containers are independently deployable units responsible for specific domains.
+
+### **Description**
+The *Home Service Platform* is implemented as a microservices architecture** with the following main containers:
+
+- **Verification Service**: Manages customer registration, profile, search, and reviews.  
+- **Provider Service**: Manages provider onboarding, profile, availability, and services offered.  
+- **Booking Service**: Handles bookings, rescheduling, and cancellations. Coordinates with Payment and Notification Services.  
+- **Payment Service**: Processes payments securely via the external Payment Gateway.  
+- **Notification Service**: Sends emails, push notifications, or SMS messages for system events.  
+- **Rating Service**: Stores and aggregates customer ratings and feedback.  
+- **Search Service**: Supports searching for services and providers, optimized with caching.  
+- **Database per Service**: Each service owns its own database for autonomy (e.g., *CustomerDB*, *ProviderDB*, *BookingDB*, *PaymentDB*, *RatingDB*).  
+- **Event Bus / Message Queue**: Facilitates asynchronous communication and saga orchestration.
+
+### **Diagram**
+![Container Diagram](Container-Diagram.png)
+
+## 3. Component View
+
+### **Purpose**
+The Component Diagram zooms further into each container to show internal modules or components and their interactions.  
+This view helps developers understand the internal structure of each service and how responsibilities are divided within it.
+
+### **Example: Booking Service Components**
+- **Booking API**: Exposes endpoints for creating, updating, and canceling bookings.  
+- **Booking Processor**: Handles business logic, including synchronous or asynchronous booking workflows.  
+- **Saga Orchestrator**: Coordinates distributed transactions across Booking, Payment, and Notification Services.  
+- **Booking Repository**: Data access layer connecting to *BookingDB*.  
+- **Notification Publisher**: Publishes events to the Notification Service and Event Bus.
+
+### **Diagram**
+
+## 4. Code View
+While the C4 model includes a "low-level code view". Simon Brown himself said that this view often becomes too detailed for practical modeling and should be generated directly from the codebase. We focus on providing a high-level overview of the code structure of individual microservices rather than detailing class-level elements such as specific methods or attributes.  
+Each service in the system follows a layered architecture to ensure a clear separation of concerns, improving maintainability and scalability.
+
+### **Layers**
+- **Controllers**: Act as the presentation layer, handling incoming client requests. They communicate with the external world through **Data Transfer Objects (DTOs)**.  
+- **Services**: Contain the core **business logic** of the system. This layer processes data according to domain rules, coordinates with other services, and bridges the gap between Controllers and Repositories.  
+- **Repositories**: Inspired by **Domain-Driven Design (DDD)** tactical patterns, Repositories handle data persistence. They interact with the database using an **Object-Relational Mapping (ORM)** tool, abstracting database operations and allowing developers to work with **entities** instead of raw SQL queries.
+
+Additionally, **DTOs** are validated before reaching the Controllers to ensure that incoming request data is accurate.  
+If validation or any other operation fails, a **global exception handler** captures the issue and returns a structured, meaningful error response to the client.
+
+### **Figure 10: Structure of Microservices**
+![Microservices structure](Microservice.png)
+
+# 5. Runtime View
+
+### **Purpose**
+The **Runtime View** captures the **dynamic behavior** of the *Home Service Platform* by illustrating how the system’s components interact during execution.  
+While the **System View** focuses on *what exists* (the static architecture), the Runtime View explains *how it works* — including communication flows, control logic, and message exchanges that occur during typical use cases.
+
+This view highlights interaction sequences between services during critical runtime scenarios such as:
+
+- **Service booking and payment**  
+- **Provider onboarding and verification**  
+- **Notification delivery**  
+- **User feedback and rating propagation**
+
+---
+
+### **Scenario 1: Booking Creation Workflow**
+
+#### **Description**
+This scenario demonstrates the end-to-end flow when a customer searches for a provider and completes a booking.  
+It involves multiple microservices — **Customer**, **Search**, **Booking**, **Payment**, and **Notification**.  
+
+The Booking Service acts as the orchestrator, coordinating distributed transactions using the Saga pattern to maintain consistency without blocking other operations.
+
+#### **Sequence of Steps**
+1. The **Customer** initiates a booking request through the frontend.  
+2. The **Booking Service API** validates the input and invokes the **Saga Orchestrator**.  
+3. The **Saga Orchestrator** performs the following steps:  
+   - Requests **Payment Authorization** from the **Payment Service**.  
+   - Reserves the **Provider Slot** via the **Provider Service**.  
+   - Persists the booking status in **BookingDB**.  
+4. Upon successful completion, it commits the transaction and emits a **BookingConfirmed** event via the **Event Bus**.  
+5. The **Notification Service** consumes the event and sends confirmations to both the customer and the provider.  
+6. If any step fails, **compensating actions** (e.g., refund, slot release) are triggered automatically by the Saga Orchestrator.
+
+#### **Diagram**
+![Booking Workflow](Booking-Workflow.png)
+
+### **Scenario 2: Provider Onboarding Workflow**
+
+#### **Description**
+When a new provider joins the platform, the system performs **asynchronous background checks** to balance **security** with **usability**.  
+The provider is granted **immediate access** to the dashboard while verification continues in the background.
+
+#### **Sequence of Steps**
+1. The **Provider** submits a registration form.  
+2. The **Provider Service** stores the provider data and publishes a **ProviderRegistered** event.  
+3. The **Verification Service** (either an internal subcomponent or an external process) consumes the event and performs necessary checks.  
+4. Once verification is complete, the service updates the provider status and emits a **ProviderVerified** event.  
+5. The **Notification Service** sends a confirmation message to the provider.
+
+#### **Diagram**
+![Provider Onboarding Sequence](Provider-Onboarding.png)
+
 
 # Deployment View
-Overview and cloud dependency
-Deployment View Diagram
+
+## Overview
+
+The **Deployment View** describes how the Home Services Platform is physically deployed across infrastructure environments.  
+It shows how containers, services, and data stores are mapped to their runtime environments and how communication occurs between them.
+
+The platform adopts a **cloud-native, containerized microservices deployment** using **Docker** and **Kubernetes**.  
+Each service runs within an isolated pod and scales independently, ensuring fault tolerance, observability, and maintainability across environments.
+
+---
+
+## 1. Deployment Architecture
+
+### Core Environment
+
+The system operates inside a Kubernetes cluster divided into two primary namespaces:
+
+* **Application Namespace** — Hosts frontend, backend, and event-streaming workloads.  
+* **Monitoring Namespace** — Contains observability components such as Prometheus and Grafana.
+
+Each major platform component runs as an independent Kubernetes Pod, exposed through ClusterIP Services for internal routing.  
+External user traffic enters through an NGINX Ingress Controller, which balances load and routes requests appropriately.
+
+### External Dependencies
+
+The system integrates several managed services outside the Kubernetes cluster:
+
+* **PostgreSQL / Supabase** — Cloud-hosted relational database for transactional data.  
+* **Stripe API** and **iDEAL API** — External payment gateways for secure transaction processing.  
+* **Docker Hub / Amazon ECR** — Container registry for storing and distributing build artifacts.
+
+---
+
+#### **Diagram**
+![Deployment View](Deployment-View.jpeg)
+
+
+---
+
+## 2. Component Deployment Mapping
+
+| Layer                 | Component                | Deployment Unit               | Technology / Runtime | Description                                                                      |
+| --------------------- | ------------------------ | ----------------------------- | -------------------- | -------------------------------------------------------------------------------- |
+| **Client Layer**      | Web Browser              | External                      | —                    | Entry point for customer and provider interactions with the platform.            |
+| **Ingress Layer**     | NGINX Ingress Controller | Kubernetes Pod (LoadBalancer) | NGINX                | Manages HTTPS routing and load balancing for frontend and backend traffic.       |
+| **Frontend Layer**    | Vite Frontend Container  | Pod (node:18-alpine)          | Node.js, Vite        | Serves React UI and communicates with backend via REST/HTTPS.                    |
+| **Backend Layer**     | Spring Boot Container    | Pod (openjdk:21-jdk-slim)     | Java Spring Boot     | Hosts API endpoints, business logic, and data repositories.                      |
+| **Database Layer**    | PostgreSQL / Supabase    | Managed external service      | PostgreSQL 16        | Stores core transactional data (users, bookings, payments).                      |
+| **Event Layer**       | Kafka + Zookeeper        | StatefulSet (Cluster)         | Apache Kafka 3.x     | Handles event-driven communication for booking, payment, and notification flows. |
+| **External Services** | Stripe, iDEAL            | External APIs                 | HTTPS/REST           | Manage financial transactions and secure payment flows.                          |
+| **Monitoring Layer**  | Prometheus + Grafana     | Pods in Monitoring Namespace  | Prometheus, Grafana  | Collects, aggregates, and visualizes platform metrics.                           |
+| **Registry Layer**    | Docker Hub / ECR         | External                      | Docker Registry      | Stores and versions container images used for deployments.                       |
+
+---
+
+## 3. Deployment Topology
+
+### Network Flow
+
+1. **Client Interaction**
+   * End users access the web application via browser over HTTPS.  
+   * Requests are routed to the NGINX Ingress Controller** within the cluster.
+
+2. **Ingress and Service Routing**
+   * The ingress routes frontend and backend traffic to their respective ClusterIP Services.  
+   * Internal service discovery is managed via Kubernetes DNS.
+
+3. **Frontend Deployment**
+   * Runs as a Vite container serving React-based static assets.  
+   * Communicates with the backend API over HTTPS.
+
+4. **Backend Deployment**
+   * The Spring Boot container exposes the API layer, service logic, and persistence layer.  
+   * Interacts with:
+     * PostgreSQL / Supabase for persistence  
+     * Kafka for asynchronous events  
+     * External Payment APIs for real transaction handling
+
+5. **Event Streaming and Persistence**
+   * Kafka and Zookeeper run as a StatefulSet, providing durable messaging and consumer groups for asynchronous workflows.
+
+6. **Monitoring and Observability**
+   * Prometheus*scrapes metrics from all containers and services via Kubernetes endpoints.  
+   * Grafana visualizes metrics through performance and health dashboards.
+
+---
+
+## 4. Infrastructure and Scaling
+
+| Capability                | Mechanism                                          | Description                                                               |
+| ------------------------- | -------------------------------------------------- | ------------------------------------------------------------------------- |
+| **Scalability**           | Horizontal Pod Autoscaling (HPA)                   | Automatically scales frontend and backend pods based on resource metrics. |
+| **Availability**          | Load balancing & pod replication                   | Ensures continued service availability during node or pod failures.       |
+| **Resilience**            | Self-healing & rolling updates                     | Kubernetes restarts failing pods and deploys updates without downtime.    |
+| **Security**              | HTTPS, secrets management, RBAC                    | Secure communication, credential isolation, and controlled permissions.   |
+| **Deployment Automation** | CI/CD pipelines with Docker + Kubernetes manifests | Enables reproducible, versioned deployments across environments.          |
+| **Observability**         | Prometheus and Grafana stack                       | Enables continuous health monitoring and alerting.                        |
+
+---
+
+## 5. Deployment Characteristics
+
+| Quality Attribute   | Deployment Mechanism                   | Outcome                                                  |
+| ------------------- | -------------------------------------- | -------------------------------------------------------- |
+| **Reliability**     | Pod replication & stateless design     | Eliminates single points of failure.                     |
+| **Scalability**     | Independent service pods               | Supports load-based scaling for high-traffic components. |
+| **Security**        | TLS termination, isolated namespaces   | Protects data in transit and limits exposure.            |
+| **Maintainability** | Declarative configuration in manifests | Simplifies environment replication and rollback.         |
+| **Observability**   | Metrics scraping and visualization     | Supports proactive detection of performance issues.      |
+
 
 # Quality
 
@@ -304,9 +541,7 @@ Geographic and service category expansion requires flexibility in the architectu
 
 ---
 
-## Quality Attribute Tradeoffs
-
-Quality attributes frequently conflict, creating tension points where improving one attribute degrades another. Bass et al. [1] characterize these tradeoffs as fundamental to architectural decision-making, requiring deliberate analysis to balance competing requirements. The platform faces several critical tradeoffs that shape architectural choices.
+## Quality Attribute TradeoffsQuality attributes frequently conflict, creating tension points where improving one attribute degrades another. Bass et al. [1] characterize these tradeoffs as fundamental to architectural decision-making, requiring deliberate analysis to balance competing requirements. The platform faces several critical tradeoffs that shape architectural choices.
 
 ### Security vs. Performance
 
@@ -386,7 +621,6 @@ Different stakeholders prioritize different quality attributes based on their in
 - **Testability** (Medium): Demonstrable verification processes for provider background checks
 
 ---
-
 # Architectural Decisions
 
 The architectural decisions documented here emerge from the quality attribute requirements and stakeholder priorities established in preceding sections. These decisions follow a deliberate progression: first selecting the overall architectural style that provides the structural foundation, then determining how services manage their data within that structure, and finally establishing how those services coordinate across boundaries when workflows span multiple components. Each decision builds on previous choices, creating an internally consistent architecture that addresses the platform's heterogeneous requirements.
@@ -532,7 +766,6 @@ This approach delivers critical advantages for customer-facing platforms. The or
 The platform applies orchestration to consistency-critical workflows where visibility and clear error handling are essential—booking creation and provider verification require centralized coordination to support operational requirements and stakeholder expectations. The architecture reserves choreography for eventual-consistency-tolerant workflows where maximum autonomy is preferred—analytics updates, audit logging, and certain notification delivery scenarios use event-driven choreography, allowing those workflows to scale independently without centralized coordination overhead. This hybrid approach recognizes that different workflows have fundamentally different consistency and visibility requirements, applying orchestration where benefits justify coordination overhead and choreography where autonomy and scalability matter most.
 
 ---
-
 # Proof of Concept
 
 The architectural decisions established in preceding sections require empirical validation through implementation. This proof of concept translates those decisions into executable code, demonstrating feasibility while exposing practical tradeoffs that theory cannot reveal.
