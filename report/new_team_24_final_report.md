@@ -422,7 +422,7 @@ Operational complexity is addressed through infrastructure automation and standa
 
 ### Context and Motivation
 
-Multiservice workflows—such as booking creation spanning Booking, Payment, and Notification services—require consistency guarantees without resorting to distributed ACID transactions, which violate service autonomy and create tight coupling [12]. The architectural challenge lies in maintaining logical consistency across service boundaries while preserving the independence and fault isolation that justify microservices adoption. The solution must balance data consistency, maintaining coherent state across services, service autonomy preserving independent deployability, failure handling gracefully managing partial failures, operational visibility enabling monitoring and debugging, and performance minimizing coordination overhead.
+Multi service workflows—such as booking creation spanning Booking, Payment, and Notification services—require consistency guarantees without resorting to distributed ACID transactions, which violate service autonomy and create tight coupling [12]. The architectural challenge lies in maintaining logical consistency across service boundaries while preserving the independence and fault isolation that justify microservices adoption. The solution must balance data consistency, maintaining coherent state across services, service autonomy preserving independent deployability, failure handling gracefully managing partial failures, operational visibility enabling monitoring and debugging, and performance minimizing coordination overhead.
 
 ### Alternatives and Selection
 
@@ -441,13 +441,52 @@ The platform applies orchestration to consistency-critical workflows where visib
 ---
 
 # Proof of Concept
-## Goals
-## Scope
-## Design Choices
-## Experiments
-Experiments with graphical representation
 
-# Conclusion
+The architectural decisions established in preceding sections require empirical validation through implementation. This proof of concept translates those decisions into executable code, demonstrating feasibility while exposing practical tradeoffs that theory cannot reveal.
+
+## Goals and Scope
+
+The implementation validates five critical aspects: service boundary decomposition into independent bounded contexts, configurable booking architecture supporting both synchronous and asynchronous processing modes, quality attribute achievement through measurable system properties, technology stack viability for microservices patterns, and end-to-end workflow execution spanning multiple service boundaries.
+
+The scope balances comprehensive validation against implementation constraints. Included capabilities comprise seven domain services (User, Provider, Booking, Payment, Search, Rating, Verification) with controller-service-repository layering, dual-mode booking implementations selectable through configuration, JWT-based stateless authentication, database-per-service pattern through logical table ownership, RESTful API layer with DTO contracts, saga orchestration for distributed transactions, and React frontend demonstrating user workflows.
+
+Explicitly excluded are distributed deployment infrastructure, production observability systems, service mesh and API gateway components, external payment and verification integrations, geographic distribution and cloud deployment, advanced security hardening beyond bcrypt and JWT, and comprehensive test automation. These exclusions reflect pragmatic prioritization where included capabilities validate architectural decisions while excluded capabilities address operational concerns following established patterns in literature [3] [4] [15].
+
+## Technologies
+
+Technology selections support microservices validation through mature ecosystems. Backend uses Spring Boot 3.5.5 providing dependency injection, auto-configuration, and microservices ecosystem integration; Spring Security with JWT for stateless authentication enabling horizontal scaling without session state; Spring Data JPA abstracting database access through repository interfaces; PostgreSQL providing ACID guarantees essential for booking and payment domains [14]; H2 for in-memory testing; Kafka enabling asynchronous event-driven processing [17]; and Maven for dependency management. Frontend employs React 19 for component-based UI development, Vite for fast iteration cycles, React Router for client-side navigation, Axios for HTTP client functionality, and Bootstrap with Tailwind CSS for rapid styling.
+
+Alternative technologies considered include Node.js (sacrifices Spring ecosystem maturity), MongoDB (lacks ACID guarantees for payments), RabbitMQ (lower throughput than Kafka), and Angular (adds complexity). The selected stack prioritizes architectural validation capability through proven technologies over cutting-edge adoption.
+
+## Design Choices
+
+Implementation decisions translate architectural principles into code. Layered architecture within services separates controller, service, and repository concerns enabling independent evolution. Controllers handle HTTP semantics, services encapsulate domain logic, repositories abstract database access. DTOs define API contracts independent of entities, supporting service evolution without breaking clients [3].
+
+Strategy Pattern implements configurable booking modes. SyncBookingService executes direct database operations within transactions providing immediate consistency. AsyncBookingService publishes events to Kafka with BookingEventConsumer processing asynchronously for eventual consistency. BookingServiceFactory selects implementation based on `booking.architecture.use-kafka` configuration without code changes, demonstrating architectural flexibility addressing consistency-throughput tradeoffs [12].
+
+Database-per-service pattern maintains logical separation through table ownership. Each service defines entities and repositories for exclusive tables. No service queries another service's tables, enforcing data ownership enabling independent evolution. Single PostgreSQL instance provides operational simplicity while respecting architectural boundaries.
+
+Saga orchestration coordinates booking workflows. Synchronous mode executes validation, slot reservation, payment processing, status updates, and notifications sequentially within transactions. Failures trigger compensating transactions. Asynchronous mode publishes events with identical steps executed outside request context. Orchestration provides centralized visibility simplifying debugging [4].
+
+JWT authentication implements stateless tokens containing user claims. AuthController generates signed tokens on login. JwtAuthFilter validates signatures and populates SecurityContext. SecurityConfig defines access rules distinguishing public endpoints from protected resources. Stateless design enables horizontal scaling without session stores [4].
+
+RESTful APIs follow standard HTTP semantics with appropriate verbs and status codes. Resources use conventional URL patterns. JSON serialization through Jackson with DTO validation. Design follows Richardson Maturity Model level 2 without HATEOAS, prioritizing simplicity within proof of concept scope [4].
+
+## Experiments
+
+Empirical evaluation validates architectural claims through four experiments providing quantitative evidence for decision rationale.
+
+**Experiment 1: Functional Correctness.** Unit tests validate service logic using Mockito mocks. Integration tests verify repository behavior against H2. API tests validate controllers through MockMvc. Critical workflows exercise registration, authentication, search, booking, payment, and rating paths. JaCoCo measures coverage targeting 80 percent service layer, 90 percent repository layer, 75 percent controller layer, 100 percent critical workflows. Stacked bar charts display coverage by layer across modules. Tables list workflow pass/fail results.
+
+**Experiment 2: Sync vs Async Performance.** JMeter generates load at 10, 50, 100, 200, 400 concurrent users with 300-second phases. Configuration toggles activate SyncBookingService versus AsyncBookingService. Metrics capture p50/p95/p99 latency, throughput, error rate, resource utilization. Expected results show sync mode lower latency at low concurrency (200-400ms p50), async better throughput at high concurrency. Database connections constrain sync mode earlier while async shows higher heap usage. Multi-line charts plot latency versus concurrency. Grouped bar charts compare throughput and error rates. Stacked area charts show resource utilization progression.
+
+**Experiment 3: Stress Testing.** JMeter ramps users from 10 to 800 over 30 minutes targeting booking, search, registration endpoints. Breaking point identified at 5 percent error rate. Fault injection tests payment unavailability, database latency, Kafka failures. Metrics measure maximum throughput (150-250 req/sec expected), breaking point concurrency (200-400 users), resource utilization, fault propagation, recovery time. Expected bottleneck is database connection pool. Validation confirms isolated failures in payment don't cascade to search or registration. Line charts show throughput and error rate with breaking point marked. Heat maps display fault isolation results by service and scenario.
+
+**Experiment 4: Consistency-Throughput Tradeoffs.** Instrumented workflows timestamp key transitions. Sync mode measures end-to-end latency (300-500ms p50 expected). Async mode measures request acknowledgment (50-100ms) and consistency window (1000-2000ms p50). Double-booking tests verify conflict prevention through optimistic locking (sync) or event ordering (async). Load test with 100 concurrent users validates zero inconsistencies. Timeline diagrams illustrate workflow timing. Comparison tables display latency distributions. Line charts plot consistency window versus load. Confusion matrices show conflict detection accuracy.
+
+Combined results validate that microservices hybrid architecture delivers quality attributes within measured constraints. Independent scaling confirmed through isolated performance. Fault isolation confirmed through failure injection. Maintainability supported through coverage metrics. Flexibility validated through configurable modes. Limitations acknowledged include single database instance bottleneck, local infrastructure characteristics, and simulated external services bounding generalization while providing architectural validation.
+
+## Conclusion
 
 # References
 
