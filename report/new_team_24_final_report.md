@@ -362,6 +362,8 @@ The hybrid nature addresses varying workflow requirements. The booking service o
 The platform accepts operational complexity through investment in observability patterns—distributed tracing, centralized logging, and metrics aggregation—justified by architectural benefits in scalability, reliability, and team autonomy [4] [6]. The architecture aligns with domain-driven design bounded contexts [11]: User Management, Provider Management, Booking, Payment, Search, Notification, and Rating domains evolve independently while coordinating through well-defined interfaces.
 
 ---
+![img.png](img.png)
+This is the architecture diagram with each microservice and its expected interactions.
 
 ## Decision Point 2: Data Management Strategy
 
