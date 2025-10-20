@@ -5,11 +5,11 @@ The urban service marketplace has grown rapidly in recent years, with an increas
 
 These challenges reflect a coordination gap between demand and supply in the urban gig economy. While multiple solutions exist, most remain limited in scope, poorly localized, or heavily biased toward a specific user group. The lack of transparency in pricing, the absence of verified service quality, and inconsistent availability collectively hinder user trust and sustained engagement. The result is a service ecosystem where both customers and professionals experience friction in discovery, engagement, and transaction.
 
-In this comprehensive report we will first go through the Problem Analysis (I) followed by the Context and Scope Analysis (II) to get a general overview of the status-quo and what moving parts the problem involves.
-Once the core issues that need to be addressed are well established the report delves deeper into Domain Analysis (III) and the start of section which details important components that an ideal solution should have: (IV) Solution Strategy, (V) System View, (VI) Runtime View, (VII) Deployment View, (VIII) Quality.
-Finally, we discuss the best architectural decisions that the solution should have (IX) along with how a model solution was constructed in the Proof-of-Concept (PoC) (X).
+In this comprehensive report we will first go through the Problem Analysis followed by the Context and Scope Analysis to get a general overview of the status-quo and what moving parts the problem involves.
+Once the core issues that need to be addressed are well established the report delves deeper into Domain Analysis and the start of section which details important components that an ideal solution should have: Solution Strategy, System View, Runtime View, Deployment View, Quality.
+Finally, we discuss the best architectural decisions that the solution should have along with how a model solution was constructed in the Proof-of-Concept (PoC).
 
-# I. Problem Analysis
+# Problem Analysis
 This part of the report focuses on the analysis of the problem which includes the key challenges that the problem introduces, the current existing systems and their shortcomings, purpose and objectives, the analysis of all stakeholders and the expected solution quality goals.
 
 ## Key Challenges
@@ -40,7 +40,6 @@ Platforms such as Marktplaats in the Netherlands or Craigslist in other regions 
 
 Specialized service-aggregator platforms such as Werkspot, Thumbtack, or UrbanClap (now Urban Company) provide more structured matchmaking between customers and providers. These systems typically enable quotation requests, limited provider vetting, and in-app payments. While they represent a significant improvement over static directories, their verification depth and transparency remain uneven, particularly across smaller markets. Independent evaluations by the European Consumer Organisation indicate persistent issues with unverified reviews, opaque surge pricing, and incomplete provider licensing data [10]. Technically, many of these aggregators rely on centralized monolithic architectures, constraining scalability and fault isolation when user traffic spikes.
 
-## Purpose and Objectives
 
 ## Stakeholder Analysis
 The platform ecosystem involves multiple stakeholder groups whose needs directly shape its architecture, functional priorities, and quality goals. Understanding these stakeholders is essential for aligning technical design with business value.
@@ -67,7 +66,7 @@ The quality goals of the platform emerge directly from the earlier analysis of c
 - Adaptability and Maintainability - Because service expectations and market conditions evolve, the system should be easy to update and extend. It must accommodate new service categories, policies, or business rules without major re-engineering, ensuring longevity and relevance [22].
 - Compliance and Accountability - Regulatory bodies expect clear evidence that digital platforms handle data and labour relations responsibly. The system must maintain auditable records, respect data-protection principles, and provide mechanisms for oversight and dispute resolution [23].
 
-# II. Context and Scope Analysis
+# Context and Scope Analysis
 The Finch platform operates within a complex environment where consumers, small service providers, and regulators interact but remain weakly connected. The intent of a solution system should be to establish structured visibility and trust in an otherwise divided home-services market. This section describes the different contexts in which the system is positioned, the boundaries that define its responsibility, and the scope of its intended functions.
 
 ## Operational Context
@@ -111,7 +110,7 @@ A number of external risk factors cna be identified when taking into account the
 
 The solution domain deals with connecting individuals (customers) that require the help of qualified professionals such as: plumbers, electricians, handymen etc, to provide them at-home services, it benefits both the customer and the provider as the customer gets their problem sorted out and the provider can get a wider reach through the system. Our solution therefore, must effectively act as an intermediary which must facilitate discovery, scheduling, communication and payment between the parties.
 
-## Core Domain Concepts/Elements
+## Core Domain Concepts and Elements
 
 While designing the system to ensure that it satisfies the intended core workflows of our system which is:service discovery, booking, communication, and fulfillment. We must first have a foundation to build on top of. This is why it is important to identify the core concepts of our domain, as these act as structural elements guiding the entire building process of our system. The core domain concepts of our system are as follows:
 
@@ -253,7 +252,7 @@ The platform will process time-sensitive, real-world data. If a booking fails to
 
 ## Revenue Model
 
-The plaform currently enables providers to set their own per-hour rates for the services, ensuring flexible and transparent pricing for the customers, and the initial registration for both providers and the customers is free of cost for now.
+The platform currently enables providers to set their own per-hour rates for the services, ensuring flexible and transparent pricing for the customers, and the initial registration for both providers and the customers is free of cost for now.
 
 Apart from this, we also have plans to introduce subscription plans for both providers and customers. Providers can benefit from priority listing and enhanced visibility through promotional ads, while customers may access perks such as priority booking, exclusive discounts, or early access to new features. This subscription model would help generate the revenue to sustain our platform.
 
@@ -279,7 +278,7 @@ This view aligns with the **C4 model** by Simon Brown, which presents the system
 
 This structured approach helps both technical and non-technical stakeholders understand the architecture, responsibilities, and interactions across the platform.
 
-## 1. Context View
+## Context View
 
 ### **Purpose**
 The **Context Diagram** represents the highest-level view of the system, showing the *Home Service Platform* as a single box and its interactions with external actors.  
@@ -296,7 +295,7 @@ The *Home Service Platform* interacts with the following external actors:
 ### **Diagram**
 ![Context Diagram](Context-Diagram.png)
 
-## 2. Container View
+## Container View
 
 ### **Purpose**
 The Container Diagram zooms into the system to show the major containers (applications, services, databases) inside the *Home Service Platform* and how they interact.  
@@ -318,7 +317,7 @@ The *Home Service Platform* is implemented as a microservices architecture** wit
 ### **Diagram**
 ![Container Diagram](Container-Diagram.png)
 
-## 3. Component View
+## Component View
 
 ### **Purpose**
 The Component Diagram zooms further into each container to show internal modules or components and their interactions.  
@@ -333,7 +332,7 @@ This view helps developers understand the internal structure of each service and
 
 ### **Diagram**
 
-## 4. Code View
+## Code View
 While the C4 model includes a "low-level code view". Simon Brown himself said that this view often becomes too detailed for practical modeling and should be generated directly from the codebase. We focus on providing a high-level overview of the code structure of individual microservices rather than detailing class-level elements such as specific methods or attributes.  
 Each service in the system follows a layered architecture to ensure a clear separation of concerns, improving maintainability and scalability.
 
@@ -348,7 +347,7 @@ If validation or any other operation fails, a **global exception handler** captu
 ### **Figure 10: Structure of Microservices**
 ![Microservices structure](Microservice.png)
 
-# 5. Runtime View
+# Runtime View
 
 ### **Purpose**
 The **Runtime View** captures the **dynamic behavior** of the *Home Service Platform* by illustrating how the system’s components interact during execution.  
@@ -382,8 +381,9 @@ The Booking Service acts as the orchestrator, coordinating distributed transacti
 5. The **Notification Service** consumes the event and sends confirmations to both the customer and the provider.  
 6. If any step fails, **compensating actions** (e.g., refund, slot release) are triggered automatically by the Saga Orchestrator.
 
-#### **Diagram**
-![Booking Workflow](Booking-Workflow.png)
+[//]: # (#### **Diagram**)
+
+[//]: # (![Booking Workflow]&#40;Booking-Workflow.png&#41;)
 
 ### **Scenario 2: Provider Onboarding Workflow**
 
@@ -398,8 +398,9 @@ The provider is granted **immediate access** to the dashboard while verification
 4. Once verification is complete, the service updates the provider status and emits a **ProviderVerified** event.  
 5. The **Notification Service** sends a confirmation message to the provider.
 
-#### **Diagram**
-![Provider Onboarding Sequence](Provider-Onboarding.png)
+[//]: # (#### **Diagram**)
+
+[//]: # (![Provider Onboarding Sequence]&#40;Provider-Onboarding.png&#41;)
 
 
 # Deployment View
@@ -414,7 +415,7 @@ Each service runs within an isolated pod and scales independently, ensuring faul
 
 ---
 
-## 1. Deployment Architecture
+## Deployment Architecture
 
 ### Core Environment
 
@@ -442,7 +443,7 @@ The system integrates several managed services outside the Kubernetes cluster:
 
 ---
 
-## 2. Component Deployment Mapping
+## Component Deployment Mapping
 
 | Layer                 | Component                | Deployment Unit               | Technology / Runtime | Description                                                                      |
 | --------------------- | ------------------------ | ----------------------------- | -------------------- | -------------------------------------------------------------------------------- |
@@ -458,7 +459,7 @@ The system integrates several managed services outside the Kubernetes cluster:
 
 ---
 
-## 3. Deployment Topology
+## Deployment Topology
 
 ### Network Flow
 
@@ -490,20 +491,29 @@ The system integrates several managed services outside the Kubernetes cluster:
 
 ---
 
-## 4. Infrastructure and Scaling
+[//]: # (## Infrastructure and Scaling)
 
-| Capability                | Mechanism                                          | Description                                                               |
-| ------------------------- | -------------------------------------------------- | ------------------------------------------------------------------------- |
-| **Scalability**           | Horizontal Pod Autoscaling (HPA)                   | Automatically scales frontend and backend pods based on resource metrics. |
-| **Availability**          | Load balancing & pod replication                   | Ensures continued service availability during node or pod failures.       |
-| **Resilience**            | Self-healing & rolling updates                     | Kubernetes restarts failing pods and deploys updates without downtime.    |
-| **Security**              | HTTPS, secrets management, RBAC                    | Secure communication, credential isolation, and controlled permissions.   |
-| **Deployment Automation** | CI/CD pipelines with Docker + Kubernetes manifests | Enables reproducible, versioned deployments across environments.          |
-| **Observability**         | Prometheus and Grafana stack                       | Enables continuous health monitoring and alerting.                        |
+[//]: # ()
+[//]: # (| Capability                | Mechanism                                          | Description                                                               |)
 
----
+[//]: # (| ------------------------- | -------------------------------------------------- | ------------------------------------------------------------------------- |)
 
-## 5. Deployment Characteristics
+[//]: # (| **Scalability**           | Horizontal Pod Autoscaling &#40;HPA&#41;                   | Automatically scales frontend and backend pods based on resource metrics. |)
+
+[//]: # (| **Availability**          | Load balancing & pod replication                   | Ensures continued service availability during node or pod failures.       |)
+
+[//]: # (| **Resilience**            | Self-healing & rolling updates                     | Kubernetes restarts failing pods and deploys updates without downtime.    |)
+
+[//]: # (| **Security**              | HTTPS, secrets management, RBAC                    | Secure communication, credential isolation, and controlled permissions.   |)
+
+[//]: # (| **Deployment Automation** | CI/CD pipelines with Docker + Kubernetes manifests | Enables reproducible, versioned deployments across environments.          |)
+
+[//]: # (| **Observability**         | Prometheus and Grafana stack                       | Enables continuous health monitoring and alerting.                        |)
+
+[//]: # ()
+[//]: # (---)
+
+## Deployment Characteristics
 
 | Quality Attribute   | Deployment Mechanism                   | Outcome                                                  |
 | ------------------- | -------------------------------------- | -------------------------------------------------------- |
@@ -517,6 +527,7 @@ The system integrates several managed services outside the Kubernetes cluster:
 # Quality
 
 ## Quality Requirements
+The main expected quality requirements of the Home Service booking system are discussed below.
 
 | Quality Attribute   | Importance and Available Architectural Approaches                                                                                                                                                       |
 |---------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -541,7 +552,8 @@ Geographic and service category expansion requires flexibility in the architectu
 
 ---
 
-## Quality Attribute TradeoffsQuality attributes frequently conflict, creating tension points where improving one attribute degrades another. Bass et al. [1] characterize these tradeoffs as fundamental to architectural decision-making, requiring deliberate analysis to balance competing requirements. The platform faces several critical tradeoffs that shape architectural choices.
+## Quality Attribute Tradeoffs
+Quality attributes frequently conflict, creating tension points where improving one attribute degrades another. Bass et al. [1] characterize these tradeoffs as fundamental to architectural decision-making, requiring deliberate analysis to balance competing requirements. The platform faces several critical tradeoffs that shape architectural choices.
 
 ### Security vs. Performance
 
@@ -754,6 +766,11 @@ Multi service workflows—such as booking creation spanning Booking, Payment, an
 ### Alternatives and Selection
 
 **Two-Phase Commit (2PC)** represents the traditional approach where a coordinator ensures all participating services commit or rollback atomically through prepare and commit phases [13]. While 2PC provides strong ACID guarantees familiar from monolithic database transactions, it introduces blocking locks that tightly couple services during transaction execution. The coordinator becomes a single point of failure—if it crashes between phases, services remain blocked holding locks and reducing availability. For the Home Service Platform, 2PC would hold distributed locks across Booking, Payment, and Notification services during critical user-facing booking operations, creating exactly the cascading availability issues and tight coupling that microservices architecture aims to prevent. A failure in Notification service would block Payment processing, violating fault isolation requirements essential for revenue protection.
+
+---
+![Provider Sequence Diagram](Provider-Onboarding.png)
+Provider Onboarding Sequence Diagram.
+---
 
 **Saga Pattern - Orchestration (Selected)** addresses distributed transaction needs through a central orchestrator coordinating sequential service steps with compensating transactions providing rollback semantics without distributed locks [12]. Garcia-Molina and Salem's seminal work [12] demonstrates that sagas provide sufficient consistency guarantees for business transactions while avoiding the blocking behavior and tight coupling of traditional distributed transactions. The orchestrator manages workflow state, invoking each service step sequentially and tracking completion. If any step fails, the orchestrator executes compensating transactions for previously completed steps in reverse order, maintaining logical consistency through application-level rollback.
 
