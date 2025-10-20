@@ -10,7 +10,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/auth")
@@ -23,21 +25,27 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-public ResponseEntity<String> login(@RequestBody UserLoginDTO userLoginDTO) {
-    try {
-        if (authService.validateUser(userLoginDTO.getEmailAddress(), userLoginDTO.getPassword())) {
-            // Return token with 200 OK
-            return ResponseEntity.ok(JwtUtil.generateToken(userLoginDTO.getEmailAddress()));
-        } else {
-            //  Return 401 Unauthorized if validation fails
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Invalid credentials");
+    public ResponseEntity<Map<String, Object>> login(@RequestBody UserLoginDTO request) {
+        Map<String, Object> response = new HashMap<>();
+
+        // Validate user credentials
+        boolean valid = authService.validateUser(request.getEmailAddress(), request.getPassword());
+        if (!valid) {
+            response.put("error", "Invalid credentials");
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(response);
         }
-    } catch (Exception e) {
-        log.error(e.getMessage());
-        // ⚠️ Return 500 Internal Server Error for unexpected issues
-        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Login Failed");
+
+        // Fetch user details and generate token
+        var user = authService.getUserByEmail(request.getEmailAddress());
+        String jwt = JwtUtil.generateToken(user.getEmail());
+
+        response.put("token", jwt);
+        response.put("userId", user.getId());
+        response.put("email", user.getEmail());
+        response.put("userType", user.getUserType().toString());
+
+        return ResponseEntity.ok(response);
     }
-}
 
 
     @PostMapping("/register")

@@ -9,7 +9,7 @@ function RegisterForm() {
         phone: "",
         city: "",
         password: "",
-        userType: "CUSTOMER",
+        userType: "",
     });
 
     const [message, setMessage] = useState("");
@@ -30,7 +30,7 @@ function RegisterForm() {
 
             if (response.ok) {
                 const token = await response.text(); // backend returns token
-                sessionStorage.setItem("token", token); // store token
+                localStorage.setItem("token", token); // store token
                 setMessage("Account created successfully!");
 
                 // redirect to home

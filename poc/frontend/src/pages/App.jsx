@@ -4,8 +4,11 @@ import Home from "./Home.jsx";
 import Login from "./Login.jsx";
 import Booking from "./Booking.jsx"
 import ProviderFrom from "./ProviderForm.jsx"
-import 'bootstrap/dist/css/bootstrap.min.css';
+import DashboardUser from "./DashboardUser.jsx";
+import DashboardProvider from "./DashboardProvider.jsx";
 import Search from "./Search";
+
+import 'bootstrap/dist/css/bootstrap.min.css';
 import 'bootstrap-icons/font/bootstrap-icons.css';
 import Payment from "./Payment.jsx";
 
@@ -39,6 +42,23 @@ function App() {
         <Route path="/provider-registration" element={<ProviderFrom/>} />
         <Route path="/booking" element={<Booking/>} />
         <Route path="/payment" element={<Payment/>}/>
+        <Route path="/provider" element={<ProviderFrom/>} />
+          <Route
+              path="/dashboard/user"
+              element={
+                  <PrivateRoute>
+                      <DashboardUser />
+                  </PrivateRoute>
+              }
+          />
+          <Route
+              path="/dashboard/provider"
+              element={
+                  <PrivateRoute>
+                      <DashboardProvider />
+                  </PrivateRoute>
+              }
+          />
         <Route path="*" element={<Navigate to="/" />} />
       </Routes>
     </Router>
