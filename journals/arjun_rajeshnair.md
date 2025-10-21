@@ -8,3 +8,9 @@ Third week consisted of preparing the finch report, where I was in charge of pre
 
 # Week 4
 In the fourth week, we had the opportunity to meet with Team 14 where we were asked to present a ppt discussing our progress. Afterwards, we got the opportunity to have a feedback session where each teams asked questions and their doubts regarding the other teams project. In the team meeting, we decided it was time to start coding up the project. I started working on react to build the login and home page and made decent progress.
+
+# Week 5
+In the fifth week, I completed working on the front-end, where i coded the login and Home page. And i finished connecting all the backend APIs to the front-end so that they can work smoothly to provide the best user experience. reviewed and made comments on several MRs.
+
+# Week 6
+In the sixth week, I started working on the search feature, for which I had to do some research as we cant directly use vector embeddings of openai(because of cost), I figured out a way to accurately search providers citywise with rating and price as filters. reviewed and made comments on several MRs.
