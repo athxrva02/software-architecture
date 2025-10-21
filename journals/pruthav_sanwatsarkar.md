@@ -24,3 +24,8 @@ Additionally also planning to wrap POC loose ends with User and Provider Managem
 ## Week 6: 
 Spent initial half on deciding updates for the heron report. Worked on updating the heron report and adding required content for the first 3 sections of the report.
 Created 2 new diagrams and added them as well.
+
+
+## Week 7:
+After we received feedback on the Heron Report, had to work on updating the report headers and content to a satisfactory point.
+Also spent considerable amount of time on the peer review. In the last few days started planning final user and provider dashboard details.
