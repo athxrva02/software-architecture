@@ -42,8 +42,8 @@ public class AuthService {
         var userType = dto.getUserType();
         switch (userType) {
             case "ADMIN" -> user.setUserType(UserType.ADMIN);
-            case "USER" -> user.setUserType(UserType.CUSTOMER);
             case "PROFESSIONAL" -> user.setUserType(UserType.PROFESSIONAL);
+            default -> user.setUserType(UserType.CUSTOMER);
         }
 
         userRepository.save(user);
