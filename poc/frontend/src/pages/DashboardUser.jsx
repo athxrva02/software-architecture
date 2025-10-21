@@ -35,7 +35,7 @@ export default function DashboardUser() {
     }
 
     const totalBookings = bookings.length;
-    const totalPayments = bookings.reduce((sum, b) => sum + (b.amount || 0), 0);
+    const totalPayments = bookings.reduce((sum, b) => sum + (b.price || 0), 0);
 
     return (
         <DashboardLayout title="My Dashboard">

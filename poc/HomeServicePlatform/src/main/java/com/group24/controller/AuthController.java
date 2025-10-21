@@ -27,24 +27,39 @@ public class AuthController {
     @PostMapping("/login")
     public ResponseEntity<Map<String, Object>> login(@RequestBody UserLoginDTO request) {
         Map<String, Object> response = new HashMap<>();
+        try {
+            // Basic input validation (400 Bad Request)
+            if (request == null ||
+                    request.getEmailAddress() == null || request.getEmailAddress().isBlank() ||
+                    request.getPassword() == null || request.getPassword().isBlank()) {
+                response.put("error", "Email and password are required");
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
+            }
 
-        // Validate user credentials
-        boolean valid = authService.validateUser(request.getEmailAddress(), request.getPassword());
-        if (!valid) {
-            response.put("error", "Invalid credentials");
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(response);
+            // Validate user credentials (401 Unauthorized)
+            boolean valid = authService.validateUser(request.getEmailAddress(), request.getPassword());
+            if (!valid) {
+                response.put("error", "Invalid credentials");
+                return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(response);
+            }
+
+            // Fetch user details and generate token (200 OK)
+            var user = authService.getUserByEmail(request.getEmailAddress());
+            String jwt = JwtUtil.generateToken(user.getEmail());
+
+            response.put("token", jwt);
+            response.put("userId", user.getId());
+            response.put("email", user.getEmail());
+            response.put("userType", user.getUserType().toString());
+
+            return ResponseEntity.ok(response);
+
+        } catch (Exception ex) {
+            // Unexpected error (500 Internal Server Error)
+         log.error("Login failed for {}", request != null ? request.getEmailAddress() : "(null)", ex);
+            response.put("error", "Internal server error");
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
         }
-
-        // Fetch user details and generate token
-        var user = authService.getUserByEmail(request.getEmailAddress());
-        String jwt = JwtUtil.generateToken(user.getEmail());
-
-        response.put("token", jwt);
-        response.put("userId", user.getId());
-        response.put("email", user.getEmail());
-        response.put("userType", user.getUserType().toString());
-
-        return ResponseEntity.ok(response);
     }
 
 

@@ -10,4 +10,5 @@ import java.util.Optional;
 public interface ProviderRepository extends JpaRepository<Providers, String> {
     Boolean existsByEmail(String email);
     Optional<Providers> findByEmail(String email);
+    Optional<Providers> findNameByProviderID(String providerID);
 }

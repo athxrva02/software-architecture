@@ -34,9 +34,14 @@ export default function DashboardProvider() {
         );
     }
 
-    const active = jobs.filter((j) => j.status !== "Completed").length;
-    const completed = jobs.filter((j) => j.status === "Completed").length;
-    const earnings = jobs.reduce((sum, j) => sum + (j.amount || 0), 0);
+    const isCompleted = (s) => String(s || "").toLowerCase() === "completed";
+
+    const active = (jobs || []).filter(j => !isCompleted(j.status)).length;
+    const completed = (jobs || []).filter(j => isCompleted(j.status)).length;
+
+    const earnings = (jobs || [])
+        .filter(j => isCompleted(j.status))
+        .reduce((sum, j) => sum + Number(j.price ?? j.amount ?? 0), 0);
 
     return (
         <DashboardLayout title="Provider Dashboard">

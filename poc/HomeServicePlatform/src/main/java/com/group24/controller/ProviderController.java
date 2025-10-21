@@ -12,6 +12,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 
 @RestController
@@ -60,7 +61,12 @@ public class ProviderController {
             return null;
         }
     }
-}
 
+    @GetMapping("/{id}/name")
+    public ResponseEntity<Map<String, String>> getProviderName(@PathVariable String id) {
+        String name = providerService.getDisplayNameById(id);
+        return ResponseEntity.ok(Map.of("id", id, "name", name));
+    }
+}
 
 
