@@ -16,4 +16,5 @@ Worked on Ratings and Verification Service this week. Explored the Adapter patte
 # Week 6
 Worked on Booking service and finished verification service. Implemented Kakfa and event driven architecture along with configuration for Booking Service. Worked on changing report to arc42 format and wrote about architectural alternatives to current selected design. 
 
-
+# Week 7
+Worked on the report, made changes as per the TA feedback. Wrote UTs and configured the stress tests environment using Gattling.
