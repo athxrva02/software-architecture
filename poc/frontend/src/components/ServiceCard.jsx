@@ -1,7 +1,12 @@
 import React from "react";
+import { useNavigate } from "react-router-dom";
 import { Card, Button } from "react-bootstrap";
 
 export default function ServiceCard({ provider }) {
+  const navigate = useNavigate();
+  const handleBooking = ()=>{
+    navigate("/booking",{state:{provider}});
+  }
   return (
     <Card className="mb-3 shadow-sm">
       {provider.profilePicUrl && (
@@ -16,7 +21,7 @@ export default function ServiceCard({ provider }) {
         </Card.Text>
         <Button 
           variant="primary"
-          onClick={() => alert(`Booking ${provider.name} for ${provider.serviceType}`)}
+          onClick={handleBooking}
         >
           Book Now
         </Button>
