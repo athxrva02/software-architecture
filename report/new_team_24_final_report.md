@@ -835,6 +835,17 @@ The scope balances comprehensive validation against implementation constraints. 
 
 Explicitly excluded are distributed deployment infrastructure, production observability systems, service mesh and API gateway components, external payment and verification integrations, geographic distribution and cloud deployment, advanced security hardening beyond bcrypt and JWT, and comprehensive test automation. These exclusions reflect pragmatic prioritization where included capabilities validate architectural decisions while excluded capabilities address operational concerns following established patterns in literature [3] [4] [15].
 
+### Dockerization
+To ensure reproducible validation and eliminate environment-specific configuration drift,
+the implementation employs containerization through Docker.
+This approach addresses several validation requirements:
+consistent execution environments across diverse hardware configurations,
+dependency isolation preventing version conflicts between host systems and application requirements,
+and simplified onboarding enabling evaluators to replicate experimental conditions without manual dependency installation [16]. The Docker deployment configuration includes container orchestration through Docker Compose,
+enabling coordinated startup of backend services, frontend application,
+and Kafka messaging infrastructure with defined networking and dependency relationships.
+Volume mounting supports development workflows through hot-reload capabilities where source code changes reflect immediately without container rebuilds.
+This containerized approach validates that the microservices architecture operates correctly in isolated runtime environments approximating production deployment patterns while maintaining development efficiency through rapid iteration cycles.
 ## Technologies
 
 Technology selections support microservices validation through mature ecosystems. Backend uses Spring Boot 3.5.5 providing dependency injection, auto-configuration, and microservices ecosystem integration; Spring Security with JWT for stateless authentication enabling horizontal scaling without session state; Spring Data JPA abstracting database access through repository interfaces; PostgreSQL providing ACID guarantees essential for booking and payment domains [14]; H2 for in-memory testing; Kafka enabling asynchronous event-driven processing [17]; and Maven for dependency management. Frontend employs React 19 for component-based UI development, Vite for fast iteration cycles, React Router for client-side navigation, Axios for HTTP client functionality, and Bootstrap with Tailwind CSS for rapid styling.
