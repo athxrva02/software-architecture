@@ -6,7 +6,7 @@ The urban service marketplace has grown rapidly in recent years, with an increas
 These challenges reflect a coordination gap between demand and supply in the urban gig economy. While multiple solutions exist, most remain limited in scope, poorly localized, or heavily biased toward a specific user group. The lack of transparency in pricing, the absence of verified service quality, and inconsistent availability collectively hinder user trust and sustained engagement. The result is a service ecosystem where both customers and professionals experience friction in discovery, engagement, and transaction.
 
 In this comprehensive report we will first go through the Problem Analysis followed by the Context and Scope Analysis to get a general overview of the status-quo and what moving parts the problem involves.
-Once the core issues that need to be addressed are well established the report delves deeper into Domain Analysis and the start of section which details important components that an ideal solution should have: Solution Strategy, System View, Runtime View, Deployment View, Quality.
+Once the core issues that need to be addressed are well established, the report delves deeper into Domain Analysis and the start of section which details important components that an ideal solution should have: Solution Strategy, System View, Runtime View, Deployment View, Quality.
 Finally, we discuss the best architectural decisions that the solution should have along with how a model solution was constructed in the Proof-of-Concept (PoC).
 
 # Problem Analysis
@@ -439,7 +439,17 @@ The system integrates several managed services outside the Kubernetes cluster:
 * **Stripe API** and **iDEAL API** — External payment gateways for secure transaction processing.  
 * **Docker Hub / Amazon ECR** — Container registry for storing and distributing build artifacts.
 
+### Open Source Components
 
+The deployment architecture leverages a comprehensive stack of open source technologies that provide enterprise-grade capabilities while minimizing vendor lock-in and licensing costs. At the orchestration layer, **Kubernetes** manages container lifecycle, automatic scaling, and self-healing capabilities, establishing itself as the de facto standard for cloud-native deployments [18]. **Docker** provides the containerization runtime, ensuring consistent execution environments across development and production.
+
+Infrastructure components include **NGINX** as the ingress controller, offering battle-tested load balancing and TLS termination with minimal resource overhead. The backend relies on **Spring Boot** and its extensive ecosystem of libraries for dependency injection, security, and data access patterns. **PostgreSQL** serves as the primary data store, providing ACID compliance and mature replication capabilities essential for transactional workloads.
+
+Event streaming utilizes **Apache Kafka** with **Zookeeper**, enabling fault-tolerant asynchronous communication patterns across service boundaries. Observability depends on the **Prometheus** metrics collection system paired with **Grafana** for visualization, both widely adopted in cloud-native environments [23] [24].
+
+The frontend employs **React** and **Vite**, representing modern open source tooling for component-based UI development. This deliberate selection of established open source projects balances innovation velocity with operational maturity, leveraging active communities for security patches, feature evolution, and knowledge resources [18] [19]. The architecture acknowledges the sustainability advantages of building on broadly adopted open source foundations rather than proprietary alternatives.
+
+---
 
 #### **Diagram**
 ![Deployment View](Deployment-View.jpeg)
