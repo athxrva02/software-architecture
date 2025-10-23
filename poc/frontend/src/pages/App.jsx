@@ -7,6 +7,7 @@ import ProviderFrom from "./ProviderForm.jsx"
 import 'bootstrap/dist/css/bootstrap.min.css';
 import Search from "./Search";
 import 'bootstrap-icons/font/bootstrap-icons.css';
+import Payment from "./Payment.jsx";
 
 
 // Private Route wrapper
@@ -37,6 +38,7 @@ function App() {
         <Route path="/search" element={<Search/>} />
         <Route path="/provider-registration" element={<ProviderFrom/>} />
         <Route path="/booking" element={<Booking/>} />
+        <Route path="/payment" element={<Payment/>}/>
         <Route path="*" element={<Navigate to="/" />} />
       </Routes>
     </Router>
