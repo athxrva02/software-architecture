@@ -20,11 +20,13 @@ public class PaymentServiceImpl implements PaymentService {
 
     @Override
     public String pay(PaymentRequestDTO payment) {
-        return paymentRepository.save(
-                new Payments("", Timestamp.valueOf(LocalDateTime.now()),
-                        payment.getFromAccount(), payment.getToAccount(),
-                        payment.getAmount(), payment.getProvider())
-                ).getId();
+        Payments saved = paymentRepository.save(
+    new Payments(null, Timestamp.valueOf(LocalDateTime.now()),
+        payment.getFromAccount(), payment.getToAccount(),
+        payment.getAmount(), payment.getProvider())
+);
+return saved.getId();
+
     }
 
     @Override

@@ -14,7 +14,7 @@ public class SecurityConfig {
         return http
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/auth/register", "/auth/login", "/auth/check-health","providers/search","/provider/details","/provider/all-users","/provider/all-services","/provider/clear").permitAll()
+                        .requestMatchers("/auth/register", "/auth/login", "/auth/check-health","providers/search","/provider/details","/provider/all-users","/provider/all-services","/provider/clear","/pay").permitAll()
                         .anyRequest().authenticated()
                 )
                 .addFilterBefore(new JwtAuthFilter(), UsernamePasswordAuthenticationFilter.class)
