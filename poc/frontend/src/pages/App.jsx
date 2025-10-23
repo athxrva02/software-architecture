@@ -15,7 +15,7 @@ import Payment from "./Payment.jsx";
 
 // Private Route wrapper
 function PrivateRoute({ children }) {
-    const isAuthenticated = sessionStorage.getItem("token");
+    const isAuthenticated = localStorage.getItem("token");
     return isAuthenticated ? children : <Navigate to="/" />;
   }
 

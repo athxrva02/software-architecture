@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useNavigate, useLocation } from "react-router-dom";
+import { useNavigate, useLocation, Link } from "react-router-dom";
 import {
   Container, Row, Col, Form, Button, Carousel,
   Navbar, Nav, Dropdown, DropdownButton, InputGroup, Spinner
@@ -8,13 +8,20 @@ import cleaning from "../img/cleaningai.jpg";
 import plumber from "../img/plumber ai.jpg";
 import roof from "../img/roof guy ai.jpg";
 
+export function getDashboardPath() {
+    const token = localStorage.getItem("token");
+    if (!token) return "/login";
+
+    const type = (localStorage.getItem("userType") || "CUSTOMER").toUpperCase();
+    return type === "PROVIDER" ? "/dashboard/provider" : "/dashboard/user";
+}
 
 export default function Home() {
   const navigate = useNavigate();
   const location = useLocation();
 
-  const [authenticated, setAuthenticated] = useState(sessionStorage.getItem("authenticated") === "true");
-  const [username, setUsername] = useState(sessionStorage.getItem("username") || "Guest");
+  const [authenticated, setAuthenticated] = useState(localStorage.getItem("authenticated") === "true");
+  const [username, setUsername] = useState(localStorage.getItem("username") || "Guest");
 
   const [selectedCity, setSelectedCity] = useState("Select City");
   const [query, setQuery] = useState("");
@@ -38,7 +45,7 @@ export default function Home() {
   const orderOptions = ["asc","desc"];
 
   const handleLogout = () => {
-    sessionStorage.clear();
+    localStorage.clear();
     setAuthenticated(false);
     setUsername("Guest");
     navigate("/");
@@ -59,6 +66,11 @@ export default function Home() {
     }, 500);
   };
 
+
+    const handleDashboard = (e) => {
+        navigate(getDashboardPath());
+    };
+
   return (
     <>
       {/* Navbar */}
@@ -69,8 +81,9 @@ export default function Home() {
           <Navbar.Collapse id="main-navbar-nav">
             <Nav className="me-auto">
               <Nav.Link href="/search">Find Services</Nav.Link>
-              <Nav.Link href="/provider-registration">Work For Us</Nav.Link>
-              <Nav.Link href="/about-us">About Us</Nav.Link>
+                <Nav.Link href="/provider-registration">Work For Us</Nav.Link>
+                <Nav.Link href="/about-us">About Us</Nav.Link>
+                <Nav.Link as={Link} to={getDashboardPath()}>Dashboard</Nav.Link>
             </Nav>
             <Nav>
               {authenticated ? (

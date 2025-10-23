@@ -28,7 +28,6 @@ export default function JobsTable({ jobs }) {
                 </thead>
                 <tbody>
                 {(jobs || []).map((job) => {
-                    // Robust field mapping (supports BookingResponse-style objects)
                     const id = job.bookingId ?? job.id;
                     const customer =
                         job.customerName ?? job.userName ?? job.customer ?? job.userId ?? "—";

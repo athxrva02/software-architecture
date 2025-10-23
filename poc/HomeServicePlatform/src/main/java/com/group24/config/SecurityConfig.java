@@ -29,7 +29,6 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         return http
-                .cors(cors -> cors.configurationSource(corsConfigurationSource()))
                 .csrf(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/auth/register", "/auth/login", "/auth/check-health","providers/search","/provider/details","/provider/all-users","/provider/all-services","/provider/clear", "/dashboard/user", "/dashboard/provider", "/booking", "provider/*/name","/pay").permitAll()

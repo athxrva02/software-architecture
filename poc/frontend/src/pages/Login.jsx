@@ -22,21 +22,23 @@ export default function Login() {
             if (!response.ok) throw new Error("Invalid credentials");
 
             const data = await response.json();
-
-            // ✅ Save numeric ID from backend, not email
+            console.log(response);
             localStorage.setItem("token", data.token);
             localStorage.setItem("authenticated", "true");
-            localStorage.setItem("username", data.email);      // for display
-            localStorage.setItem("userId", String(data.userId)); // numeric id as string
+            localStorage.setItem("username", data.email);
+            localStorage.setItem("userId", String(data.userId));
 
-            // Optional: store role
-            localStorage.setItem("userType", data.role || "CUSTOMER");
 
-            // Redirect
-            if ((data.role || "").toUpperCase() === "PROVIDER") {
-                navigate("/dashboard/provider");
+            localStorage.setItem("userType", data.userType || data.role || "CUSTOMER");
+
+
+            const role = (data.userType || data.role || "").toUpperCase();
+            const isProvider = role === "PROVIDER" || role === "PROFESSIONAL";
+
+            if (isProvider) {
+                window.location.href = "/dashboard/provider";
             } else {
-                navigate("/home");
+                window.location.href = "/home";
             }
         } catch (err) {
             setError("Invalid Email ID or password");

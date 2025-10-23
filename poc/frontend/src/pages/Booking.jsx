@@ -16,8 +16,8 @@ export default function Booking() {
   }
 
   const handlePayNow = () => {
-     const token = sessionStorage.getItem("token");
-     const isAuthenticated = sessionStorage.getItem("authenticated");
+     const token = localStorage.getItem("token");
+     const isAuthenticated = localStorage.getItem("authenticated");
 
   if (!token || isAuthenticated !== "true") {
     navigate("/login");
