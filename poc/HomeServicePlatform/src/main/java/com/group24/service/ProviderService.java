@@ -153,6 +153,35 @@ public class ProviderService {
         providerRepository.deleteAll();
     }
 
+    public String getDisplayNameById(String id) {
+        final String fallback = "Provider" + (id != null && !id.isBlank() ? " " + id : "");
+
+        try {
+            if (id == null || id.isBlank()) {
+                return "Provider";
+            }
+
+            var maybe = providerRepository.findNameByProviderID(id);
+            if (maybe.isPresent()) {
+                var p = maybe.get();
+                var name = p.getName();
+                if (name != null && !name.isBlank()) {
+                    return name;
+                }
+            }
+
+            return providerRepository.findById(id)
+                    .map(p -> {
+                        String name = p.getName();
+                        return (name != null && !name.isBlank()) ? name : fallback;
+                    })
+                    .orElse(fallback);
+
+        } catch (Exception ex) {
+            return fallback;
+        }
+    }
+
 
 
 }

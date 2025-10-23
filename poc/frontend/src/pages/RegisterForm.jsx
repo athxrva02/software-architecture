@@ -9,7 +9,7 @@ function RegisterForm() {
         phone: "",
         city: "",
         password: "",
-        userType: "CUSTOMER",
+        userType: "",
     });
 
     const [message, setMessage] = useState("");
@@ -30,11 +30,41 @@ function RegisterForm() {
 
             if (response.ok) {
                 const token = await response.text(); // backend returns token
-                sessionStorage.setItem("token", token); // store token
+                localStorage.setItem("token", token); // store token
                 setMessage("Account created successfully!");
 
-                // redirect to home
-                window.location.href = "/home";
+                const loginRes = await fetch("http://localhost:8080/auth/login", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        // backend expects 'emailAddress' in the login DTO
+                        emailAddress: form.email,
+                        password: form.password,
+                    }),
+                });
+
+                if (!loginRes.ok) {
+                    setMessage("Registered, but auto-login failed. Please log in manually.");
+                    return;
+                }
+
+                const data = await loginRes.json();
+
+                localStorage.setItem("token", data.token);
+                localStorage.setItem("authenticated", "true");
+                localStorage.setItem("username", data.email);
+                localStorage.setItem("userId", String(data.userId));
+                localStorage.setItem("userType", data.userType || data.role || "CUSTOMER");
+
+                setMessage("Account created! Logging you in…");
+
+                const role = (data.userType || data.role || "").toUpperCase();
+                if (role === "PROFESSIONAL") {
+                    window.location.href = "/dashboard/provider";
+                } else {
+                    window.location.href = "/home";
+                }
+
             } else {
                 setMessage("Registration failed. Please try again.");
             }
@@ -112,7 +142,7 @@ function RegisterForm() {
                         onChange={handleChange}
                     >
                         <option value="CUSTOMER">Customer</option>
-                        <option value="SERVICE_PROVIDER">Service Provider</option>
+                        <option value="PROFESSIONAL">Service Provider</option>
                         <option value="ADMIN">Admin</option>
                     </select>
 

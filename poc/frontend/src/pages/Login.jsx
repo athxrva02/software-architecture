@@ -18,25 +18,32 @@ export default function Login() {
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ emailAddress, password }),
             });
-            if(response.ok){
-                console.log("Successful login")
-            }
-            if (!response.ok) {
-                throw new Error("Invalid credentials");
-            }
 
-            const token = await response.text();
-            sessionStorage.setItem("token", token);
-            sessionStorage.setItem("authenticated", "true");
-            sessionStorage.setItem("username", emailAddress);
+            if (!response.ok) throw new Error("Invalid credentials");
 
-            setError("");
-            navigate("/", { state: { username: emailAddress, showWelcome: true } });
+            const data = await response.json();
+            console.log(response);
+            localStorage.setItem("token", data.token);
+            localStorage.setItem("authenticated", "true");
+            localStorage.setItem("username", data.email);
+            localStorage.setItem("userId", String(data.userId));
+
+
+            localStorage.setItem("userType", data.userType || data.role || "CUSTOMER");
+
+
+            const role = (data.userType || data.role || "").toUpperCase();
+            const isProvider = role === "PROVIDER" || role === "PROFESSIONAL";
+
+            if (isProvider) {
+                window.location.href = "/dashboard/provider";
+            } else {
+                window.location.href = "/home";
+            }
         } catch (err) {
             setError("Invalid Email ID or password");
         }
     };
-
     return (
         <>
         {/* Navbar */}

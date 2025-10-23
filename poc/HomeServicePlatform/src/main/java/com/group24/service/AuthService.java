@@ -39,7 +39,12 @@ public class AuthService {
         user.setCity(dto.getCity());
         user.setPassword(passwordEncoder.encode(dto.getPassword()));
         user.setCreatedAt(Timestamp.from(Instant.now()));
-        user.setUserType(UserType.CUSTOMER);
+        var userType = dto.getUserType();
+        switch (userType) {
+            case "ADMIN" -> user.setUserType(UserType.ADMIN);
+            case "PROFESSIONAL" -> user.setUserType(UserType.PROFESSIONAL);
+            default -> user.setUserType(UserType.CUSTOMER);
+        }
 
         userRepository.save(user);
         return true;
@@ -77,5 +82,10 @@ public class AuthService {
         user.setUserType(type);
         user.setCreatedAt(createdAt);
         return user;
+    }
+
+    public Users getUserByEmail(String emailAddress) {
+        return userRepository.findByEmail(emailAddress)
+                .orElseThrow(() -> new RuntimeException("User not found"));
     }
 }
