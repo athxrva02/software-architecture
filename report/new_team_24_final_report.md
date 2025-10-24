@@ -57,16 +57,6 @@ Government agencies and regulatory institutions ensure compliance with labour la
 The following diagram provides a high-level view of the stakeholder ecosystem in which a platform will operate.
 
 ![Figure 1: Platform Stakeholder Relationships](stakeholder_matrix.png)
-## Quality Goals
-The quality goals of the platform emerge directly from the earlier analysis of challenges, stakeholder needs, and shortcomings in existing systems. These goals express the essential attributes that the proposed solution must demonstrate to be effective, trustworthy, and sustainable. They provide the foundation for later design and implementation decisions.
-
-- Reliability and Continuity: Customers and providers both require a dependable environment in which bookings, payments, and communications can proceed without disruption. Current systems often suffer from interruptions or delayed responses. Therefore, Finch must ensure continuous and predictable service operation, supported by mechanisms that prevent small failures from escalating into major breakdowns.
-- Scalability and Responsiveness: The platform should be capable of adjusting to changing demands. For instance, during peak hours or seasonal surges without degrading performance. This ensures that all users experience consistent response times and system stability even as participation grows [18].
-- Security and Privacy - Given the sensitivity of personal and financial information, protection of data is central to stakeholder trust. The system must apply rigorous safeguards for information confidentiality, integrity, and authorised use, while adhering to relevant privacy and labour-law obligations [19].
-- Usability and Accessibility - For many users, particularly small business owners and household customers, ease of use determines adoption. The platform must provide clear navigation, meaningful feedback, and accessible features that require minimal technical knowledge. Simplicity and clarity are essential to encourage repeated engagement [20].
-- Transparency and Trustworthiness - A recurring issue in existing services is uncertainty about provider credibility, pricing, and review authenticity. The new platform must uphold transparency by presenting verifiable information, consistent pricing guidelines, and trustworthy feedback mechanisms. This openness directly supports fairness and confidence among users [21].
-- Adaptability and Maintainability - Because service expectations and market conditions evolve, the system should be easy to update and extend. It must accommodate new service categories, policies, or business rules without major re-engineering, ensuring longevity and relevance [22].
-- Compliance and Accountability - Regulatory bodies expect clear evidence that digital platforms handle data and labour relations responsibly. The system must maintain auditable records, respect data-protection principles, and provide mechanisms for oversight and dispute resolution [23].
 
 # Context and Scope Analysis
 The Home Service Platform operates within a complex environment where consumers, small service providers, and regulators interact but remain weakly connected. The intent of a solution system should be to establish structured visibility and trust in an otherwise divided home-services market. This section describes the different contexts in which the system is positioned, the boundaries that define its responsibility, and the scope of its intended functions.
@@ -521,9 +511,8 @@ Stringent security policies including strict authentication gates, aggressive an
 Graduated security zones implement defense-in-depth principles calibrated to minimize false rejection of legitimate requests. Geographic distribution and redundancy patterns prioritize availability, while security controls position at appropriate boundaries rather than applying uniformly across all services. This recognizes that different services require different security postures based on their exposure and the sensitivity of data they handle.
 
 ## Flexibility vs. Performance
-Now that we have set the foundations, we can now construct a roadmap for the building process for our system. The below roadmap shows the intended building plan of our **System**.
 
-<img src="./roadmap.png" alt="Roadmap" height="800" width="1120">
+Service-oriented architectures provide deployment independence and technology heterogeneity while introducing network boundaries, serialization overhead, and coordination complexity that impact end-to-end performance [3]. Each service boundary adds latency and complexity compared to monolithic in-process calls.
 
 Services bound according to domain-driven design principles minimize inter-service communication requirements [11]. The architecture distinguishes between synchronous request-response patterns for user-facing operations requiring immediate feedback and asynchronous messaging for background processes. Strategic caching at gateway and service boundaries reduces redundant cross-boundary calls while maintaining acceptable data freshness.
 
@@ -942,30 +931,50 @@ Empirical validation through comprehensive unit testing and Gatling load testing
 
 [27] Martin, R. C. (2017). *Clean Architecture: A Craftsman's Guide to Software Structure and Design*. Prentice Hall. ISBN: 978-0134494166.
 
+[28] OECD, Digital for SMEs Global Initiative: 2024 Report on SME Digital Transformation. Paris: OECD Publishing, 2024. Retrieved from https://www.oecd.org/en/topics/sub-issues/digitalisation-of-smes.html
 
-# References - Pruthav
+[29] International Labour Organization, World Employment and Social Outlook: Trends 2023. Geneva: ILO, 2023. Retrieved from https://ilostat.ilo.org/topics/informality/
 
-[1] [OECD, Digital for SMEs Global Initiative: 2024 Report on SME Digital Transformation. Paris: OECD Publishing, 2024.](https://www.oecd.org/en/topics/sub-issues/digitalisation-of-smes.html)
-[2] [International Labour Organization, World Employment and Social Outlook: Trends 2023. Geneva: ILO, 2023.](https://ilostat.ilo.org/topics/informality/)
-[3] [International Labour Organization, Informality and Inclusive Labour Markets 2023. Geneva: ILO, 2023.](https://www.ilo.org/sites/default/files/wcmsp5/groups/public/%40dgreports/%40stat/documents/meetingdocument/wcms_867429.pdf)
-[4] [European Commission, Directive on Improving Working Conditions in Platform Work, COM(2023) 2 final. Brussels: European Parliament and Council, 2023.](https://www.consilium.europa.eu/en/policies/platform-work-eu/)
-[5] [J. A. Malik et al., “Reducing No-Shows through Digital Scheduling and Reminder Systems,” Int. J. Serv. Sci., vol. 12, no. 4, pp. 201–213, 2022.](https://pmc.ncbi.nlm.nih.gov/articles/PMC4831598/)
-[6] [OECD, SME Digitalisation Outlook 2024. Paris: OECD Publishing, 2024.](https://www.oecd.org/en/topics/sub-issues/digitalisation-of-smes.html)
-[7] [European Data Protection Board, Guidelines 01/2022 on GDPR Applicability for SMEs, Brussels, 2022.](https://www.consilium.europa.eu/en/policies/platform-work-eu)
-[8] [M. Fowler and Thoughtworks, “Microservices: Trade-Offs, Observability and Evolutionary Design,” Thoughtworks Tech Radar, Issue 29, 2024.](https://martinfowler.com/articles/microservice-trade-offs.html)
-[9] [J. Hong and M. Pavlou, “Trust and transaction security in online classified marketplaces,” Electron. Commer. Res. Appl., vol. 54, pp. 101–115, 2023.](https://doi.org/10.1016/j.elerap.2023.101115)
-[10] [European Consumer Organisation (BEUC), Online Platform Accountability and Consumer Transparency Report 2023. Brussels: BEUC, 2023.](https://www.beuc.eu/publications/online-platform-accountability-and-consumer-transparency-report-2023/html)
-[11] [European Parliament, Report on Working Conditions and Algorithmic Management in Platform Work, PE 747.398, Brussels, 2023.](https://www.europarl.europa.eu/doceo/document/A-9-2023-0246_EN.html)
-[12] [OECD, Digital Transformation of SMEs: Building Scalable and Resilient Business Models, Paris: OECD Publishing, 2024.](https://www.oecd.org/en/publications/digital-transformation-of-smes-building-scalable-and-resilient-business-models-2024.html)
-[13] [R. Pavlou and J. Gefen, “Building Consumer Trust in Electronic Marketplaces,” MIS Quarterly, vol. 47, no. 2, pp. 221–240, 2023.](https://misq.umn.edu/)
-[14] [OECD, SME Digitalisation Outlook 2024, Paris: OECD Publishing, 2024.](https://www.oecd.org/en/publications/sme-digitalisation-outlook-2024.html)
-[15] [Thoughtworks, Platform Engineering: Observability and Governance in Digital Platforms, Tech Radar Issue 29, 2024.](https://www.thoughtworks.com/radar)
-[16] [European Data Protection Board, Guidelines 01/2022 on GDPR Applicability for SMEs, Brussels, 2022.](https://edpb.europa.eu/our-work-tools/our-documents/guidelines/guidelines-012022-gdpr-applicability-smes_en)
-[17] [M. Fowler, “Microservices: Principles of Modular System Design,” Thoughtworks Tech Radar, Issue 29, 2024.](https://martinfowler.com/articles/microservices.html)
-[18] [N. Dragoni et al., “Microservices: Migration and Scalability in Distributed Systems,” IEEE Software, vol. 40, no. 3, pp. 47–55, 2023.](https://ieeexplore.ieee.org/document/10118145)
-[19] [European Union, General Data Protection Regulation (GDPR), Regulation (EU) 2016/679, Brussels, 2018.](https://eur-lex.europa.eu/eli/reg/2016/679/oj)
-[20] [J. Nielsen, Usability Engineering, San Francisco: Morgan Kaufmann, 2023.](https://www.elsevier.com/books/usability-engineering/nielsen/978-0-08-052029-2)
-[21] [M. Shaw, “Continuous Delivery and Maintainability in Cloud-Native Architectures,” ACM Queue, vol. 21, no. 2, pp. 33–42, 2024.](https://queue.acm.org/detail.cfm?id=3623234)
-[22] [Google Cloud, Site Reliability Engineering Workbook, 2nd ed., O’Reilly Media, 2023.](https://sre.google/sre-book/workbook/)
-[23] [Apache Software Foundation, JMeter Performance Testing Guidelines, 2024.](https://jmeter.apache.org/usermanual/best-practices.html)
-[24] [S. Newman, Building Microservices: Designing Fine-Grained Systems, 3rd ed., O’Reilly Media, 2024.](https://www.oreilly.com/library/view/building-microservices-3rd/9781098133870/)
+[30] International Labour Organization, Informality and Inclusive Labour Markets 2023. Geneva: ILO, 2023. Retrieved from https://www.ilo.org/sites/default/files/wcmsp5/groups/public/%40dgreports/%40stat/documents/meetingdocument/wcms_867429.pdf
+
+[31] European Commission, Directive on Improving Working Conditions in Platform Work, COM(2023) 2 final. Brussels: European Parliament and Council, 2023. Retrieved from https://www.consilium.europa.eu/en/policies/platform-work-eu/
+
+[32] J. A. Malik et al., "Reducing No-Shows through Digital Scheduling and Reminder Systems," Int. J. Serv. Sci., vol. 12, no. 4, pp. 201–213, 2022. Retrieved from https://pmc.ncbi.nlm.nih.gov/articles/PMC4831598/
+
+[33] OECD, SME Digitalisation Outlook 2024. Paris: OECD Publishing, 2024. Retrieved from https://www.oecd.org/en/topics/sub-issues/digitalisation-of-smes.html
+
+[34] European Data Protection Board, Guidelines 01/2022 on GDPR Applicability for SMEs, Brussels, 2022. Retrieved from https://www.consilium.europa.eu/en/policies/platform-work-eu
+
+[35] M. Fowler and Thoughtworks, "Microservices: Trade-Offs, Observability and Evolutionary Design," Thoughtworks Tech Radar, Issue 29, 2024. Retrieved from https://martinfowler.com/articles/microservice-trade-offs.html
+
+[36] J. Hong and M. Pavlou, "Trust and transaction security in online classified marketplaces," Electron. Commer. Res. Appl., vol. 54, pp. 101–115, 2023. https://doi.org/10.1016/j.elerap.2023.101115
+
+[37] European Consumer Organisation (BEUC), Online Platform Accountability and Consumer Transparency Report 2023. Brussels: BEUC, 2023. Retrieved from https://www.beuc.eu/publications/online-platform-accountability-and-consumer-transparency-report-2023/html
+
+[38] European Parliament, Report on Working Conditions and Algorithmic Management in Platform Work, PE 747.398, Brussels, 2023. Retrieved from https://www.europarl.europa.eu/doceo/document/A-9-2023-0246_EN.html
+
+[39] OECD, Digital Transformation of SMEs: Building Scalable and Resilient Business Models, Paris: OECD Publishing, 2024. Retrieved from https://www.oecd.org/en/publications/digital-transformation-of-smes-building-scalable-and-resilient-business-models-2024.html
+
+[40] R. Pavlou and J. Gefen, "Building Consumer Trust in Electronic Marketplaces," MIS Quarterly, vol. 47, no. 2, pp. 221–240, 2023. Retrieved from https://misq.umn.edu/
+
+[41] OECD, SME Digitalisation Outlook 2024, Paris: OECD Publishing, 2024. Retrieved from https://www.oecd.org/en/publications/sme-digitalisation-outlook-2024.html
+
+[42] Thoughtworks, Platform Engineering: Observability and Governance in Digital Platforms, Tech Radar Issue 29, 2024. Retrieved from https://www.thoughtworks.com/radar
+
+[43] European Data Protection Board, Guidelines 01/2022 on GDPR Applicability for SMEs, Brussels, 2022. Retrieved from https://edpb.europa.eu/our-work-tools/our-documents/guidelines/guidelines-012022-gdpr-applicability-smes_en
+
+[44] M. Fowler, "Microservices: Principles of Modular System Design," Thoughtworks Tech Radar, Issue 29, 2024. Retrieved from https://martinfowler.com/articles/microservices.html
+
+[45] N. Dragoni et al., "Microservices: Migration and Scalability in Distributed Systems," IEEE Software, vol. 40, no. 3, pp. 47–55, 2023. https://doi.org/10.1109/MS.2023.3265916
+
+[46] European Union, General Data Protection Regulation (GDPR), Regulation (EU) 2016/679, Brussels, 2018. Retrieved from https://eur-lex.europa.eu/eli/reg/2016/679/oj
+
+[47] J. Nielsen, Usability Engineering, San Francisco: Morgan Kaufmann, 2023. Retrieved from https://www.elsevier.com/books/usability-engineering/nielsen/978-0-08-052029-2
+
+[48] M. Shaw, "Continuous Delivery and Maintainability in Cloud-Native Architectures," ACM Queue, vol. 21, no. 2, pp. 33–42, 2024. Retrieved from https://queue.acm.org/detail.cfm?id=3623234
+
+[49] Google Cloud, Site Reliability Engineering Workbook, 2nd ed., O'Reilly Media, 2023. Retrieved from https://sre.google/sre-book/workbook/
+
+[50] Apache Software Foundation, JMeter Performance Testing Guidelines, 2024. Retrieved from https://jmeter.apache.org/usermanual/best-practices.html
+
+[51] S. Newman, Building Microservices: Designing Fine-Grained Systems, 3rd ed., O'Reilly Media, 2024. Retrieved from https://www.oreilly.com/library/view/building-microservices-3rd/9781098133870/
