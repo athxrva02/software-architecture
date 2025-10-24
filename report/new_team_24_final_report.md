@@ -435,6 +435,30 @@ The system integrates several managed services outside the Kubernetes cluster:
 * **Stripe API** and **iDEAL API** — External payment gateways for secure transaction processing.  
 * **Docker Hub / Amazon ECR** — Container registry for storing and distributing build artifacts.
 
+### Cloud dependency
+Home Service platform's deployment heavily relies on a cloud-native infrastructure that introduce both operational advantages and external dependencies.
+
+1. Cloud Infrastructure provider
+The Kubernetes cluster, container registry and monitoring services are hosted within a public cloud environment. These platforms offer features like automatic node scaling, load balancing and managed networking which makes sure the system can handle workload fluctuations. Multiregion deployment and cross-provider backups are therefore recommended to mitigate downtime risk.
+
+2. Managed Databases and Storage
+Services such as PostgreSQL provides various built in services(failover, backups). They offload maintenance responsibilites but bind the system to providers config policies and maintenance windows.
+
+3. External Service Migrations
+Payment gateways (Stripe, iDEAL), identity verification APIs, and communication APIs are all externally hosted SaaS components. Their APIs introduce dependency on network connectivity, versioning stability, and rate limits. To minimize disruption, the platform maintains retry policies, local queuing, and circuit breaker patterns
+
+4. Monitoring and observability stack
+Prometheus and Grafana runs inside the monitoring namespace and requires persistend cloud storage and Kubernetes API availability. To improve resilience in the long term, metrics snapshots and analytics are periodically saved into a cloud bucket for recovery and compliance auditing 
+
+5. Cloud Dependency Risks and Mitigation
+
+| **Risk Type** | **Description** | **Mitigation Strategy** |
+|----------------|-----------------|--------------------------|
+| **Vendor Lock-in** | Reliance on specific cloud APIs or managed services | Adopt open standards (Kubernetes, Terraform, OpenTelemetry) |
+| **Outage Risk** | Regional or global downtime at provider level | Multi-region failover, redundant replicas |
+| **Cost Volatility** | Dynamic scaling and data egress fees | Cost monitoring via cloud budgets and alerting |
+| **Data Residency** | Jurisdictional compliance for EU users (GDPR) | Use EU-based regions and encryption at rest |
+| **API Deprecation** | Changes in external SaaS APIs | Maintain versioned integration adapters |
 ---
 
 #### **Diagram**
