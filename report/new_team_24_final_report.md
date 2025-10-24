@@ -208,6 +208,10 @@ Tracks financial transactions related to services booked on the platform. This i
 ### Notification Context
 Handles all the communication triggered by the events across the platform. Whether it is a booking confirmation, a payment receipt, or a reminder, this context ensures that the users of the system receive timely and relevant updates through relevant channels, is also responsible for the reliable delivery of the notifications through fallback mechanisms.
 
+The following figure represents the mapping of the bounded contexts to provide more clarity.
+
+<img src="./bounded_context.png" alt="Context Map" height="800" width="800">
+
 # Solution Strategy
 Solution strategy directly draws from the concepts established in **Domain Analysis** and translates those concepts into broader solution-level goals. Though this section is named as "Solution Strategy" it doesn't explicitly focus on the implementation details but rather focuses on high-level platform goals that define how the system should behave, what it must support, and what outcomes it must reliably deliver for both users and operators.
 
@@ -260,9 +264,9 @@ Though the platform currently doesn't take any direct cuts from the transactions
 
 ## Roadmap
 
-Now that we have set the foundations, we can now construct a roadmap for the building process for our system. The below roadmap shows the intended building plan of our **Proof of Concept (POC)**.
+Now that we have set the foundations, we can now construct a roadmap for the building process for our system. The below roadmap shows the intended building plan of our **System**.
 
-![Roadmap](./roadmap.png)
+<img src="./roadmap.png" alt="Roadmap" height="800" width="1120">
 
 
 # System View
