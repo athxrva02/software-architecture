@@ -14,3 +14,6 @@ In the fifth week, I completed working on the front-end, where i coded the login
 
 # Week 6
 In the sixth week, I started working on the search feature, for which I had to do some research as we cant directly use vector embeddings of openai(because of cost), I figured out a way to accurately search providers citywise with rating and price as filters. reviewed and made comments on several MRs.
+
+# Week 7
+After receiving feedback from the TA regarding our report, I was busy with integrating the recommended changes which included making numerous diagrams. I also spent considerable amount of time in the peer review giving my best to assess other's report work.
