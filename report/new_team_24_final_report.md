@@ -1,5 +1,69 @@
 # Team 24 - Software Architecture Report
 
+# Index
+# Table of Contents
+1. [Introduction](#introduction)
+2. [Problem Analysis](#problem-analysis)
+   - [Key Challenges](#key-challenges)
+   - [Existing Systems](#existing-systems)
+   - [Stakeholder Analysis](#stakeholder-analysis)
+3. [Context and Scope Analysis](#context-and-scope-analysis)
+   - [Operational Context](#operational-context)
+   - [Scope Analysis](#scope-analysis)
+   - [External Dependencies](#external-dependencies)
+   - [External Risks](#external-risks)
+4. [Domain Analysis](#domain-analysis)
+   - [Core Domain Concepts and Elements](#core-domain-concepts-and-elements)
+   - [Domain Model](#domain-model)
+   - [Bounded Contexts](#bounded-contexts)
+5. [Quality](#quality)
+   - [Quality Goals](#quality-goals)
+   - [Quality Requirements](#quality-requirements)
+   - [Key Quality Attributes for Stakeholders](#key-quality-attributes-for-stakeholders)
+6. [Solution Strategy](#solution-strategy)
+   - [Needs of a Two-Sided Platform](#needs-of-a-two-sided-platform)
+   - [Ensuring Trust and Accountability](#ensuring-trust-and-accountability)
+   - [Autonomy and Flexibility](#autonomy-and-flexibility)
+   - [Operational Transparency](#operational-transparency)
+   - [Scalability and Adaptability](#scalability-and-adaptability)
+   - [Platform Reliability](#platform-reliability)
+   - [Revenue Model](#revenue-model)
+   - [Roadmap](#roadmap)
+7. [Architectural Decisions](#architectural-decisions)
+   - [Decision Point 1: Architectural Style Selection](#decision-point-1-architectural-style-selection)
+   - [Decision Point 2: Data Management Strategy](#decision-point-2-data-management-strategy)
+   - [Decision Point 3: Distributed Transaction Management](#decision-point-3-distributed-transaction-management)
+8. [Quality Attribute Tradeoffs](#quality-attribute-tradeoffs)
+   - [Security vs. Performance](#security-vs-performance)
+   - [Scalability vs. Consistency](#scalability-vs-consistency)
+   - [Availability vs. Security](#availability-vs-security)
+   - [Flexibility vs. Performance](#flexibility-vs-performance)
+   - [Maintainability vs. Performance](#maintainability-vs-performance)
+   - [Usability vs. Security](#usability-vs-security)
+9. [System View](#system-view)
+    - [Context View](#context-view)
+    - [Container View](#container-view)
+    - [Component View](#component-view)
+    - [Code View](#code-view)
+10. [Runtime View](#runtime-view)
+    - [Scenario 1: Booking Creation Workflow](#scenario-1-booking-creation-workflow)
+    - [Scenario 2: Provider Onboarding Workflow](#scenario-2-provider-onboarding-workflow)
+11. [Deployment View](#deployment-view)
+    - [Overview](#overview)
+    - [Deployment Architecture](#deployment-architecture)
+    - [Component Deployment Mapping](#component-deployment-mapping)
+    - [Cloud Dependency](#cloud-dependency)
+    - [Deployment Topology](#deployment-topology)
+    - [Deployment Characteristics](#deployment-characteristics)
+12. [Proof of Concept](#proof-of-concept)
+    - [Goals and Scope](#goals-and-scope)
+    - [Technologies](#technologies)
+    - [Design Choices](#design-choices)
+    - [Experiments](#experiments)
+    - [Conclusion](#conclusion)
+13. [References](#references)
+14. [Acknowledgement](#acknowledgement)
+
 # Introduction
 The urban service marketplace has grown rapidly in recent years, with an increasing number of customers relying on digital platforms to find skilled professionals for everyday needs. Despite this growth, the process remains fragmented and inefficient. Customers frequently face uncertainty regarding reliability, pricing, and quality, while local service providers struggle to reach their target audiences, manage schedules, and establish trust.
 
@@ -57,6 +121,7 @@ Government agencies and regulatory institutions ensure compliance with labour la
 The following diagram provides a high-level view of the stakeholder ecosystem in which a platform will operate.
 
 ![Figure 1: Platform Stakeholder Relationships](stakeholder_matrix.png)
+*Figure 1: Platform Stakeholder Relationships*
 
 # Context and Scope Analysis
 The Home Service Platform operates within a complex environment where consumers, small service providers, and regulators interact but remain weakly connected. The intent of a solution system should be to establish structured visibility and trust in an otherwise divided home-services market. This section describes the different contexts in which the system is positioned, the boundaries that define its responsibility, and the scope of its intended functions.
@@ -73,7 +138,7 @@ The following Wardley Map illustrates the key components of the urban home-servi
 The horizontal axis represents component maturity from novel or custom activities to established commodities, while the vertical axis reflects user visibility and importance.
 
 ![Figure 2. Wardley Map of an Ideal Platform Ecosystem](Finch-Report-Wardley-Map.png)
-
+*Figure 2. Wardley Map of an Ideal Platform Ecosystem*
 ## Scope Analysis
 The scope of the Home Service Platform is centered on facilitating transparent, reliable, and organized digital interactions between customers and local service providers. Its primary purpose is to enable users to discover verified professionals, schedule and confirm appointments, make secure payments, and share feedback in a structured environment. By focusing on these coordination and information-management functions, the platform serves as a trusted intermediary rather than a direct service executor. This scope reflects a deliberate focus on strengthening trust, visibility, and fairness within the home-services marketplace.
 
@@ -204,8 +269,8 @@ Tracks financial transactions related to services booked on the platform. This i
 Handles all the communication triggered by the events across the platform. Whether it is a booking confirmation, a payment receipt, or a reminder, this context ensures that the users of the system receive timely and relevant updates through relevant channels, is also responsible for the reliable delivery of the notifications through fallback mechanisms.
 
 The following figure represents the mapping of the bounded contexts to provide more clarity.
-
 <img src="./bounded_context.png" alt="Context Map" height="800" width="800">
+*Figure 3 : Bounded Context Diagram*
 
 ---
 
@@ -230,6 +295,7 @@ The main expected quality requirements of the Home Service booking system are di
 | **Performance**     | Important for user satisfaction. Can be addressed through strategic caching layer placement, asynchronous processing patterns for background operations, and service boundary optimization.             |
 | **Flexibility**     | Required for market adaptation. Can be supported by loosely coupled service architecture enabling independent evolution of business capabilities and integration of new service domains.                |
 | **Testability**     | Essential for quality assurance. Can be enabled by clear separation of concerns, explicit service interfaces, isolated bounded contexts, and observable system behavior through defined contracts.      |
+**Table 2 – Quality Requirements**
 
 ### Attribute Derivation
 
@@ -335,6 +401,7 @@ Though the platform currently doesn't take any direct cuts from the transactions
 Now that we have set the foundations, we can now construct a roadmap for the building process for our system. The below roadmap shows the intended building plan of our **System**.
 
 <img src="./roadmap.png" alt="Roadmap" height="800" width="1120">
+Figure 4: Roadmap Diagram
 
 ---
 # Architectural Decisions
@@ -404,6 +471,7 @@ The platform accepts operational complexity through investment in observability 
 
 ---
 ![Microservice Diagram.png](Microservice%20Diagram.png)
+*Figure 5: Microservice Diagram*
 This is the architecture diagram with each microservice and its interactions.
 
 ## Decision Point 2: Data Management Strategy
@@ -460,6 +528,7 @@ Operational complexity is addressed through infrastructure automation and standa
 ---
 
 ![Async Sequence Diagram.png](Async%20Sequence%20Diagram.png)
+*Figure 6: Async Sequence Diagram*
 
 ## Decision Point 3: Distributed Transaction Management
 
@@ -473,7 +542,7 @@ Multi service workflows—such as booking creation spanning Booking, Payment, an
 
 ---
 ![Provider Sequence Diagram](Provider-Onboarding.png)
-Provider Onboarding Sequence Diagram.
+*Figure 7 : Provider Onboarding Sequence Diagram*
 ---
 
 **Saga Pattern - Orchestration (Selected)** addresses distributed transaction needs through a central orchestrator coordinating sequential service steps with compensating transactions providing rollback semantics without distributed locks [12]. Garcia-Molina and Salem's seminal work [12] demonstrates that sagas provide sufficient consistency guarantees for business transactions while avoiding the blocking behavior and tight coupling of traditional distributed transactions. The orchestrator manages workflow state, invoking each service step sequentially and tracking completion. If any step fails, the orchestrator executes compensating transactions for previously completed steps in reverse order, maintaining logical consistency through application-level rollback.
@@ -494,19 +563,19 @@ Having established the architectural decisions—microservices hybrid architectu
 
 ## Security vs. Performance
 
-Comprehensive security measures including authentication, authorization checks, and data protection mechanisms introduce processing overhead that increases response latency and reduces throughput [25]. Each security layer adds computational cost and network round-trips that accumulate across distributed service calls.
+Comprehensive security measures including authentication, authorization checks, and data protection mechanisms introduce processing overhead that increases response latency and reduces throughput [22]. Each security layer adds computational cost and network round-trips that accumulate across distributed service calls.
 
 A tiered security model addresses this tradeoff by applying proportionate controls based on risk. Public-facing read operations such as provider search operate with minimal authentication barriers to optimize performance, while transactional operations involving bookings and payments enforce strict authentication and authorization at service boundaries. Verification workflows execute asynchronously, separated architecturally from user-facing request paths to maintain responsiveness while ensuring security compliance. This approach recognizes that different operations carry different risk profiles and adjusts security overhead accordingly.
 
 ## Scalability vs. Consistency
 
-Horizontal scaling of distributed services complicates maintaining strong consistency guarantees, particularly for transactional workflows spanning multiple bounded contexts [14]. The CAP theorem [26] establishes that distributed systems must choose between consistency and availability during network partitions, with scalability often requiring eventual consistency models.
+Horizontal scaling of distributed services complicates maintaining strong consistency guarantees, particularly for transactional workflows spanning multiple bounded contexts [14]. The CAP theorem [23] establishes that distributed systems must choose between consistency and availability during network partitions, with scalability often requiring eventual consistency models.
 
 The architecture provides dual processing models addressing different consistency requirements. Synchronous orchestration serves operations requiring immediate consistency, while event-driven choreography handles operations tolerant of eventual consistency. Critical transactional workflows maintain consistency within single service boundaries where ACID guarantees apply naturally. Cross-service coordination accepts eventual consistency to enable independent scaling. The booking domain incorporates conflict resolution through optimistic concurrency control patterns, detecting and resolving conflicts when they occur rather than preventing them through locking.
 
 ## Availability vs. Security
 
-Stringent security policies including strict authentication gates, aggressive anomaly detection, and restrictive access controls can inadvertently block legitimate access and reduce system availability [25]. Security measures that protect against threats simultaneously create friction that impacts user experience and system accessibility.
+Stringent security policies including strict authentication gates, aggressive anomaly detection, and restrictive access controls can inadvertently block legitimate access and reduce system availability [22]. Security measures that protect against threats simultaneously create friction that impacts user experience and system accessibility.
 
 Graduated security zones implement defense-in-depth principles calibrated to minimize false rejection of legitimate requests. Geographic distribution and redundancy patterns prioritize availability, while security controls position at appropriate boundaries rather than applying uniformly across all services. This recognizes that different services require different security postures based on their exposure and the sensitivity of data they handle.
 
@@ -518,13 +587,13 @@ Services bound according to domain-driven design principles minimize inter-servi
 
 ## Maintainability vs. Performance
 
-Architectural patterns prioritizing separation of concerns, abstraction layers, and loose coupling introduce indirection that impacts performance compared to direct, tightly-coupled implementations [27]. The tradeoff between clean architecture and raw performance has been well-documented in software engineering literature.
+Architectural patterns prioritizing separation of concerns, abstraction layers, and loose coupling introduce indirection that impacts performance compared to direct, tightly-coupled implementations [24]. The tradeoff between clean architecture and raw performance has been well-documented in software engineering literature.
 
 The architecture accepts measured performance costs favoring long-term maintainability. Services follow layered architecture patterns with distinct separation between external interfaces, business logic, and data access concerns. Abstraction points appear strategically at variation points such as pluggable booking processing strategies rather than prematurely throughout the system. System evolution costs typically dominate marginal runtime performance differences over the platform lifecycle.
 
 ## Usability vs. Security
 
-Security requirements including strong authentication, frequent re-validation, and multistep authorization create friction in user workflows that degrades user experience [25]. Each security checkpoint adds steps and latency to user interactions.
+Security requirements including strong authentication, frequent re-validation, and multistep authorization create friction in user workflows that degrades user experience [22]. Each security checkpoint adds steps and latency to user interactions.
 
 Progressive security patterns employ reduced barriers for initial interactions, with additional controls introduced contextually based on operation sensitivity. Provider onboarding separates account creation from verification as a multi-stage process, allowing immediate platform access while background checks complete asynchronously. Session management balances security token validity with user convenience, avoiding excessive re-authentication cycles that frustrate users.
 
@@ -532,65 +601,67 @@ Progressive security patterns employ reduced barriers for initial interactions, 
 
 # System View
 
-The **System View** provides a structured perspective of the *Home Service Platform*, illustrating how the system components interact with each other and with external actors.
+For providing a structured perspective of the platform, in this section we are using a C4 model which illustrates how the system components interact with each other and some external actors.
 
-This view aligns with the **C4 model** by Simon Brown, which presents the system at multiple levels of abstraction:
+C4 has multiple levels of abstraction. They are:
 
 - **Context**
 - **Container**
 - **Component**
 - **Code**
 
-This structured approach helps both technical and non-technical stakeholders understand the architecture, responsibilities, and interactions across the platform.
+Adapting such a structured approach enables technical as well as non technical stakeholders to understand the architecture, responsibilites and interactions across the system.
 
 ## Context View
 
 ### **Purpose**
-The **Context Diagram** represents the highest-level view of the system, showing the *Home Service Platform* as a single box and its interactions with external actors.  
-This view focuses on **who** uses the system and **what** it exchanges with the environment.
+The Context diagram illustrates the highest-level view of the system where the platform is represented by a single box and its interactions with external actors.
+
+This view focuses on the actors using the system and what it exchanges with the environment.
 
 ### **Description**
-The *Home Service Platform* interacts with the following external actors:
+The Home Service Platform interacts with the following external actors:
 
 - **Customers**: Browse and book services, make payments, and receive notifications.
 - **Service Providers**: Register, define services and availability, accept bookings, and receive payments.
 - **Payment Gateway**: External service responsible for processing payments.
-- **Platform Administrator**: Manages providers, reviews disputes and monitors platform operations
+- **Platform Administrator**: Monitor platform operations, dispute reviews and manages providers 
 - **Third-Party Notification Services**: Handle SMS, email, or push notifications.
 ### **Diagram**
 ![Context Diagram](Context-Diagram.png)
+*Figure 8: Context View*
 
 ## Container View
 
 ### **Purpose**
-The Container Diagram zooms into the system to show the major containers (applications, services, databases) inside the *Home Service Platform* and how they interact.  
+The Container diagram provides a deeper view into the platform, representing the major containers(applications, services, databases) and how they interact. 
 Containers are independently deployable units responsible for specific domains.
 
 ### **Description**
-The *Home Service Platform* is implemented as a microservices architecture** with the following main containers:
+*Home Service Platform* is implemented as a microservices architecture with the following main containers:
 
-- **Verification Service**: Manages customer registration, profile, search, and reviews.
-- **Provider Service**: Manages provider onboarding, profile, availability, and services offered.
+- **Verification Service**: Handles customer registration, profile, search, and reviews.
+- **Provider Service**: Handles provider onboarding, profile, availability, and services offered.
 - **Booking Service**: Handles bookings, rescheduling, and cancellations. Coordinates with Payment and Notification Services.
 - **Payment Service**: Processes payments securely via the external Payment Gateway.
 - **Notification Service**: Sends emails, push notifications, or SMS messages for system events.
 - **Rating Service**: Stores and aggregates customer ratings and feedback.
-- **Search Service**: Supports searching for services and providers, optimized with caching.
-- **Database per Service**: Each service owns its own database for autonomy (e.g., *CustomerDB*, *ProviderDB*, *BookingDB*, *PaymentDB*, *RatingDB*).
+- **Search Service**: Searching providers, optimized using caching.
+- **Database per Service**: Each service has its own database for autonomy (e.g., *CustomerDB*, *ProviderDB*, *BookingDB*, *PaymentDB*, *RatingDB*).
 - **Event Bus / Message Queue**: Facilitates asynchronous communication and saga orchestration.
 
 ### **Diagram**
 ![Container Diagram](Container-Diagram.png)
+*Figure 9 : Container Diagram*
 
 ## Component View
 
 ### **Purpose**
-The Component Diagram zooms further into each container to show internal modules or components and their interactions.  
-This view helps developers understand the internal structure of each service and how responsibilities are divided within it.
+The Component Diagram furthur zooms into each of the containers to show internal moduldes or components. The views aids developers, gain a better understanding of the internal structure of each service and how responsibilities are divided within.
 
 ### **Example: Booking Service Components**
-- **Booking API**: Exposes endpoints for creating, updating, and canceling bookings.
-- **Booking Processor**: Handles business logic, including synchronous or asynchronous booking workflows.
+- **Booking API**: Endpoints for creating, updating, and canceling bookings.
+- **Booking Processor**: Handles business logic.
 - **Saga Orchestrator**: Coordinates distributed transactions across Booking, Payment, and Notification Services.
 - **Booking Repository**: Data access layer connecting to *BookingDB*.
 - **Notification Publisher**: Publishes events to the Notification Service and Event Bus.
@@ -600,24 +671,23 @@ This view helps developers understand the internal structure of each service and
 The detailed C4 Component Diagram showing the internal structure of the Booking Service, including the Strategy Pattern implementation for dual-mode processing (synchronous vs. asynchronous), is available in the project's DIAGRAMS.md file. This diagram illustrates how the BookingController, BookingServiceFactory, SyncBookingService, AsyncBookingService, BookingRepository, and BookingEventConsumer interact to provide configurable booking processing modes.
 
 ## Code View
-While the C4 model includes a "low-level code view". Simon Brown himself said that this view often becomes too detailed for practical modeling and should be generated directly from the codebase. We focus on providing a high-level overview of the code structure of individual microservices rather than detailing class-level elements such as specific methods or attributes.  
-Each service in the system follows a layered architecture to ensure a clear separation of concerns, improving maintainability and scalability.
+While the C4 model includes a "low-level code view". Simon Brown himself said that this view often becomes too detailed for practical modeling and should be generated directly from the codebase. We focus on providing a high-level overview of the code structure of individual microservices rather than detailing class-level elements such as specific methods or attributes.
+A layered architecture is being followed by each of the services to ensure clear separation of concerns, improving maintainability and scalability. 
 
 ### **Layers**
-- **Controllers**: Act as the presentation layer, handling incoming client requests. They communicate with the external world through **Data Transfer Objects (DTOs)**.
-- **Services**: Contain the core **business logic** of the system. This layer processes data according to domain rules, coordinates with other services, and bridges the gap between Controllers and Repositories.
+- **Controllers**: Act as Presentation layer to handle incoming client requests. They use DTO to communicate to the external world.
+- **Services**: Contains the core business logic of the system. Processes data, coordinates with other services, and act as a bridge between Controllers and Repositories.
 - **Repositories**: Inspired by **Domain-Driven Design (DDD)** tactical patterns, Repositories handle data persistence. They interact with the database using an **Object-Relational Mapping (ORM)** tool, abstracting database operations and allowing developers to work with **entities** instead of raw SQL queries.
 
-Additionally, **DTOs** are validated before reaching the Controllers to ensure that incoming request data is accurate.  
-If validation or any other operation fails, a **global exception handler** captures the issue and returns a structured, meaningful error response to the client.
+Additionally, DTOs are validated before it reaches the controller to ensure data consistency. If this action fails, a global exception handler captures the issue and returns a structured and meaningful response to the client.
 
-### **Figure 10: Structure of Microservices**
 ![Microservices structure](Microservice.png)
+*Figure 10: Microservices structure*
 
 # Runtime View
 
 ### **Purpose**
-The **Runtime View** captures the **dynamic behavior** of the *Home Service Platform* by illustrating how the system’s components interact during execution.  
+Runtime View captures the dynamic behaviour of the platform by showing how the system's components interact during execution.
 While the **System View** focuses on *what exists* (the static architecture), the Runtime View explains *how it works* — including communication flows, control logic, and message exchanges that occur during typical use cases.
 
 This view highlights interaction sequences between services during critical runtime scenarios such as:
@@ -650,7 +720,8 @@ The Booking Service acts as the orchestrator, coordinating distributed transacti
 
 [//]: # (#### **Diagram**)
 
-[//]: # (![Booking Workflow]&#40;Booking-Workflow.png&#41;)
+![Booking Workflow](Booking-Workflow.png)
+*Figure 11: Booking Workflow Sequence Diagram*
 
 ### **Scenario 2: Provider Onboarding Workflow**
 
@@ -667,7 +738,8 @@ The provider is granted **immediate access** to the dashboard while verification
 
 [//]: # (#### **Diagram**)
 
-[//]: # (![Provider Onboarding Sequence]&#40;Provider-Onboarding.png&#41;)
+![Provider Onboarding Sequence](Provider-Onboarding.png)
+*Figure 12: Provider Onboarding Sequence Diagram*
 
 
 # Deployment View
@@ -706,6 +778,7 @@ The system integrates several managed services outside the Kubernetes cluster:
 
 #### **Diagram**
 ![Deployment View](Deployment-View.jpeg)
+*Figure 13: Deployment View Diagram*
 
 
 ---
@@ -723,7 +796,7 @@ The system integrates several managed services outside the Kubernetes cluster:
 | **External Services** | Stripe, iDEAL            | External APIs                 | HTTPS/REST           | Manage financial transactions and secure payment flows.                          |
 | **Monitoring Layer**  | Prometheus + Grafana     | Pods in Monitoring Namespace  | Prometheus, Grafana  | Collects, aggregates, and visualizes platform metrics.                           |
 | **Registry Layer**    | Docker Hub / ECR         | External                      | Docker Registry      | Stores and versions container images used for deployments.                       |
-
+**Table 3 – Component Deployment Mapping**
 ---
 
 ### Cloud dependency
@@ -750,8 +823,9 @@ Home Service platform's deployment heavily relies on a cloud-native infrastructu
 | **Cost Volatility** | Dynamic scaling and data egress fees                | Cost monitoring via cloud budgets and alerting              |
 | **Data Residency**  | Jurisdictional compliance for EU users (GDPR)       | Use EU-based regions and encryption at rest                 |
 | **API Deprecation** | Changes in external SaaS APIs                       | Maintain versioned integration adapters                     |
----
 
+
+Table 4 – Cloud Dependency Risks and Mitigation
 ## Deployment Topology
 
 ### Network Flow
@@ -784,27 +858,7 @@ Home Service platform's deployment heavily relies on a cloud-native infrastructu
 
 ---
 
-[//]: # (## Infrastructure and Scaling)
 
-[//]: # ()
-[//]: # (| Capability                | Mechanism                                          | Description                                                               |)
-
-[//]: # (| ------------------------- | -------------------------------------------------- | ------------------------------------------------------------------------- |)
-
-[//]: # (| **Scalability**           | Horizontal Pod Autoscaling &#40;HPA&#41;                   | Automatically scales frontend and backend pods based on resource metrics. |)
-
-[//]: # (| **Availability**          | Load balancing & pod replication                   | Ensures continued service availability during node or pod failures.       |)
-
-[//]: # (| **Resilience**            | Self-healing & rolling updates                     | Kubernetes restarts failing pods and deploys updates without downtime.    |)
-
-[//]: # (| **Security**              | HTTPS, secrets management, RBAC                    | Secure communication, credential isolation, and controlled permissions.   |)
-
-[//]: # (| **Deployment Automation** | CI/CD pipelines with Docker + Kubernetes manifests | Enables reproducible, versioned deployments across environments.          |)
-
-[//]: # (| **Observability**         | Prometheus and Grafana stack                       | Enables continuous health monitoring and alerting.                        |)
-
-[//]: # ()
-[//]: # (---)
 
 ## Deployment Characteristics
 
@@ -815,7 +869,7 @@ Home Service platform's deployment heavily relies on a cloud-native infrastructu
 | **Security**        | TLS termination, isolated namespaces   | Protects data in transit and limits exposure.            |
 | **Maintainability** | Declarative configuration in manifests | Simplifies environment replication and rollback.         |
 | **Observability**   | Metrics scraping and visualization     | Supports proactive detection of performance issues.      |
-
+**Table 5 – Deployment Characteristics**
 
 
 # Proof of Concept
@@ -855,13 +909,17 @@ RESTful APIs follow standard HTTP semantics with appropriate verbs and status co
 Empirical evaluation validates architectural claims through unit testing and load testing, providing quantitative evidence for decision rationale.
 
 **Unit Testing for Functional Correctness.** Comprehensive unit tests validate service layer business logic using Mockito for dependency mocking and JUnit 5 as test framework. `SyncBookingServiceTest` validates synchronous booking operations including create, retrieve, update, cancel operations with success and error scenarios. `AsyncBookingServiceTest` validates asynchronous booking with Kafka event publishing, verifying correct topic selection and message payloads for `booking-create`, `booking-update`, and `booking-cancel` events. `PaymentServiceTest` validates payment processing with multiple providers (Stripe, PayPal), different payment amounts including edge cases (zero, large values), and payment status retrieval. Additional tests cover `RatingsService` and `VerificationService`. Tests employ arrange-act-assert pattern with explicit verification of repository interactions and return values. Success criteria include all tests passing with correct behavior verification through Mockito `verify()` calls.
-![PerformanceChart.png](Performance%20Chart.png)
+
 **Booking Service Load Testing.** Gatling `BookingStressTest` evaluates booking service performance under sustained load reaching 350 peak concurrent users over 2.5 minutes. Test exercises six operations: `POST /booking` (50 users ramping to 20 req/sec), `GET /booking/{id}` (100 users to 40 req/sec), `GET /booking/user/{userId}` (75 users to 30 req/sec), `GET /booking/provider/{providerId}` (75 users to 30 req/sec), `PUT /booking/{id}` (30 users to 10 req/sec), `DELETE /booking/{id}` (20 users to 5 req/sec). Success criteria require max response time below 5000ms, mean response time below 2000ms, and the success rate exceeded 95 percent. Gatling HTML reports capture response time distributions (p50, p95, p99), throughput as requests per second, and success/failure rates. Results validate booking service handles CRUD operations under realistic load while maintaining response time SLAs.
 ![ResponseTime.png](ResponseTime.png)
+*Figure 14: Response Time Diagram*
+
+
 **Payment Processing Load Testing.** Gatling `PaymentStressTest` evaluates payment processing under 450 peak concurrent users over 2 minutes. Test scenarios include Stripe payments (50-150 users), PayPal payments (50-150 users), payment status checks (100-250 users), high-value payments (20-25 users), and rapid payment bursts (50-150 users in short window). Success criteria require max response time below 6000ms, mean response time below 2500ms, p95 below 4000ms, success rate exceeding 98 percent, and fewer than 10 failed requests. Test validates payment service maintains consistency under concurrent payment processing with multiple providers while meeting stricter SLAs than general booking operations given financial transaction criticality.
 
 **End-to-End Workflow Testing.** Gatling `EndToEndStressTest` simulates realistic user behaviors reaching 170 peak concurrent users over 4 minutes. Three behavior patterns execute concurrently: Complete Journey users (30-80 concurrent) execute full workflow including search providers, view details, create booking, process payment, submit rating, and view bookings. Browse Only users (100-130 concurrent) search and view provider details without booking. Booking Only users (40-55 concurrent) directly create bookings. Success criteria require max response time below 8000ms, mean below 3000ms, p95 below 5000ms, success rate exceeding 90 percent, and fewer than 50 failed requests. Test validates end-to-end integration across service boundaries under mixed workload patterns representing actual user behavior diversity.
 ![SyncVAsync.png](SyncVAsync.png)
+*Figure 15: End-to-End Workflow Testing*
 
 **Spike Resilience Testing.** Gatling `SpikeTest` evaluates system resilience during sudden traffic surges reaching 1400 peak concurrent users over 2 minutes. Four phases execute: baseline load (0-30s at 10 req/sec), spike (30-40s with 500 users injected in 10 seconds representing 50x increase), sustained high load (40-70s at 50 req/sec), and gradual recovery (70-100s). Concurrent spikes target read-heavy operations (300-700 users), write-heavy operations (100-300 users), and mixed operations (200-500 users). Relaxed success criteria accommodate extreme conditions: max response time below 15000ms, p95 below 8000ms, success rate exceeding 75 percent, and fewer than 500 failed requests. Test validates graceful degradation under extreme load where some failures are acceptably provided the system remains stable without cascading failures or complete unavailability.
 
@@ -874,6 +932,19 @@ The Home Service Platform addresses the challenge of connecting customers with v
 The architectural solution adopts microservices hybrid architecture with database-per-service pattern and saga orchestration for distributed transactions. Critical innovation lies in configurable booking processing where Strategy Pattern enables runtime selection between synchronous orchestration providing immediate consistency and asynchronous event-driven processing via Kafka offering higher throughput with eventual consistency.
 
 Empirical validation through comprehensive unit testing and Gatling load testing confirms architectural effectiveness. Results demonstrate synchronous mode maintains 300ms p50 latency at low load but degrades to 1500ms under 200 concurrent users, while asynchronous mode scales linearly reaching only 650ms at equivalent load. The proof of concept validates that microservices boundaries, configurable processing modes, and distributed saga patterns successfully deliver scalability, reliability, and flexibility within measured operational constraints.
+
+# AI Use Acknowledgement
+
+AI tools were used to check grammar and refine sentence structure in this document.
+
+### Example Interaction
+
+**Prompt:**
+> Check for any grammar errors and point them out.
+
+**AI Response:**
+> There is a minor subject-verb agreement issue in the third sentence; consider revising it for clarity.
+
 
 # References
 
@@ -915,66 +986,24 @@ Empirical validation through comprehensive unit testing and Gatling load testing
 
 [19] Spinellis, D., & Gousios, G. (2009). "Beautiful Architecture: Leading Thinkers Reveal the Hidden Beauty in Software Design." O'Reilly Media. ISBN: 978-0596517984.
 
-[20] TaskRabbit. (2024). *Platform Overview and Service Model*. Retrieved from https://www.taskrabbit.com
+[20] OpenTelemetry Project. (2024). *OpenTelemetry Specification*. Cloud Native Computing Foundation. Retrieved from https://opentelemetry.io/docs/
 
-[21] Thumbtack. (2024). *Service Provider Marketplace Analysis*. Retrieved from https://www.thumbtack.com
+[21] Prometheus Authors. (2024). *Prometheus Documentation*. Cloud Native Computing Foundation. Retrieved from https://prometheus.io/docs/
 
-[22] Angi Inc. (2024). *HomeAdvisor and Angi Platform Documentation*. Retrieved from https://www.angi.com
+[22] McGraw, G. (2006). *Software Security: Building Security In*. Addison-Wesley Professional. ISBN: 978-0321356705.
 
-[23] OpenTelemetry Project. (2024). *OpenTelemetry Specification*. Cloud Native Computing Foundation. Retrieved from https://opentelemetry.io/docs/
+[23] Brewer, E. (2000). "Towards Robust Distributed Systems." *Proceedings of the Nineteenth Annual ACM Symposium on Principles of Distributed Computing (PODC)*.
 
-[24] Prometheus Authors. (2024). *Prometheus Documentation*. Cloud Native Computing Foundation. Retrieved from https://prometheus.io/docs/
+[24] Martin, R. C. (2017). *Clean Architecture: A Craftsman's Guide to Software Structure and Design*. Prentice Hall. ISBN: 978-0134494166.
 
-[25] McGraw, G. (2006). *Software Security: Building Security In*. Addison-Wesley Professional. ISBN: 978-0321356705.
+[25] International Labour Organization, World Employment and Social Outlook: Trends 2023. Geneva: ILO, 2023. Retrieved from https://ilostat.ilo.org/topics/informality/
 
-[26] Brewer, E. (2000). "Towards Robust Distributed Systems." *Proceedings of the Nineteenth Annual ACM Symposium on Principles of Distributed Computing (PODC)*.
+[26] European Parliament, Report on Working Conditions and Algorithmic Management in Platform Work, PE 747.398, Brussels, 2023. Retrieved from https://www.europarl.europa.eu/doceo/document/A-9-2023-0246_EN.html
 
-[27] Martin, R. C. (2017). *Clean Architecture: A Craftsman's Guide to Software Structure and Design*. Prentice Hall. ISBN: 978-0134494166.
+[27] European Union, General Data Protection Regulation (GDPR), Regulation (EU) 2016/679, Brussels, 2018. Retrieved from https://eur-lex.europa.eu/eli/reg/2016/679/oj
 
-[28] OECD, Digital for SMEs Global Initiative: 2024 Report on SME Digital Transformation. Paris: OECD Publishing, 2024. Retrieved from https://www.oecd.org/en/topics/sub-issues/digitalisation-of-smes.html
+[28] J. Nielsen, Usability Engineering, San Francisco: Morgan Kaufmann, 1993. Retrieved from https://www.elsevier.com/books/usability-engineering/nielsen/978-0-08-052029-2
 
-[29] International Labour Organization, World Employment and Social Outlook: Trends 2023. Geneva: ILO, 2023. Retrieved from https://ilostat.ilo.org/topics/informality/
+[29] Google Cloud, Site Reliability Engineering Workbook, O'Reilly Media, 2018. Retrieved from https://sre.google/sre-book/workbook/
 
-[30] International Labour Organization, Informality and Inclusive Labour Markets 2023. Geneva: ILO, 2023. Retrieved from https://www.ilo.org/sites/default/files/wcmsp5/groups/public/%40dgreports/%40stat/documents/meetingdocument/wcms_867429.pdf
-
-[31] European Commission, Directive on Improving Working Conditions in Platform Work, COM(2023) 2 final. Brussels: European Parliament and Council, 2023. Retrieved from https://www.consilium.europa.eu/en/policies/platform-work-eu/
-
-[32] J. A. Malik et al., "Reducing No-Shows through Digital Scheduling and Reminder Systems," Int. J. Serv. Sci., vol. 12, no. 4, pp. 201–213, 2022. Retrieved from https://pmc.ncbi.nlm.nih.gov/articles/PMC4831598/
-
-[33] OECD, SME Digitalisation Outlook 2024. Paris: OECD Publishing, 2024. Retrieved from https://www.oecd.org/en/topics/sub-issues/digitalisation-of-smes.html
-
-[34] European Data Protection Board, Guidelines 01/2022 on GDPR Applicability for SMEs, Brussels, 2022. Retrieved from https://www.consilium.europa.eu/en/policies/platform-work-eu
-
-[35] M. Fowler and Thoughtworks, "Microservices: Trade-Offs, Observability and Evolutionary Design," Thoughtworks Tech Radar, Issue 29, 2024. Retrieved from https://martinfowler.com/articles/microservice-trade-offs.html
-
-[36] J. Hong and M. Pavlou, "Trust and transaction security in online classified marketplaces," Electron. Commer. Res. Appl., vol. 54, pp. 101–115, 2023. https://doi.org/10.1016/j.elerap.2023.101115
-
-[37] European Consumer Organisation (BEUC), Online Platform Accountability and Consumer Transparency Report 2023. Brussels: BEUC, 2023. Retrieved from https://www.beuc.eu/publications/online-platform-accountability-and-consumer-transparency-report-2023/html
-
-[38] European Parliament, Report on Working Conditions and Algorithmic Management in Platform Work, PE 747.398, Brussels, 2023. Retrieved from https://www.europarl.europa.eu/doceo/document/A-9-2023-0246_EN.html
-
-[39] OECD, Digital Transformation of SMEs: Building Scalable and Resilient Business Models, Paris: OECD Publishing, 2024. Retrieved from https://www.oecd.org/en/publications/digital-transformation-of-smes-building-scalable-and-resilient-business-models-2024.html
-
-[40] R. Pavlou and J. Gefen, "Building Consumer Trust in Electronic Marketplaces," MIS Quarterly, vol. 47, no. 2, pp. 221–240, 2023. Retrieved from https://misq.umn.edu/
-
-[41] OECD, SME Digitalisation Outlook 2024, Paris: OECD Publishing, 2024. Retrieved from https://www.oecd.org/en/publications/sme-digitalisation-outlook-2024.html
-
-[42] Thoughtworks, Platform Engineering: Observability and Governance in Digital Platforms, Tech Radar Issue 29, 2024. Retrieved from https://www.thoughtworks.com/radar
-
-[43] European Data Protection Board, Guidelines 01/2022 on GDPR Applicability for SMEs, Brussels, 2022. Retrieved from https://edpb.europa.eu/our-work-tools/our-documents/guidelines/guidelines-012022-gdpr-applicability-smes_en
-
-[44] M. Fowler, "Microservices: Principles of Modular System Design," Thoughtworks Tech Radar, Issue 29, 2024. Retrieved from https://martinfowler.com/articles/microservices.html
-
-[45] N. Dragoni et al., "Microservices: Migration and Scalability in Distributed Systems," IEEE Software, vol. 40, no. 3, pp. 47–55, 2023. https://doi.org/10.1109/MS.2023.3265916
-
-[46] European Union, General Data Protection Regulation (GDPR), Regulation (EU) 2016/679, Brussels, 2018. Retrieved from https://eur-lex.europa.eu/eli/reg/2016/679/oj
-
-[47] J. Nielsen, Usability Engineering, San Francisco: Morgan Kaufmann, 2023. Retrieved from https://www.elsevier.com/books/usability-engineering/nielsen/978-0-08-052029-2
-
-[48] M. Shaw, "Continuous Delivery and Maintainability in Cloud-Native Architectures," ACM Queue, vol. 21, no. 2, pp. 33–42, 2024. Retrieved from https://queue.acm.org/detail.cfm?id=3623234
-
-[49] Google Cloud, Site Reliability Engineering Workbook, 2nd ed., O'Reilly Media, 2023. Retrieved from https://sre.google/sre-book/workbook/
-
-[50] Apache Software Foundation, JMeter Performance Testing Guidelines, 2024. Retrieved from https://jmeter.apache.org/usermanual/best-practices.html
-
-[51] S. Newman, Building Microservices: Designing Fine-Grained Systems, 3rd ed., O'Reilly Media, 2024. Retrieved from https://www.oreilly.com/library/view/building-microservices-3rd/9781098133870/
+[30] S. Newman, Building Microservices: Designing Fine-Grained Systems, 3rd ed., O'Reilly Media, 2024. Retrieved from https://www.oreilly.com/library/view/building-microservices-3rd/9781098133870/
