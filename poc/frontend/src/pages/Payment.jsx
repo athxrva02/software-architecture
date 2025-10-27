@@ -5,8 +5,9 @@ import { Container, Form, Button, Card, Spinner, Alert, Row, Col } from "react-b
 export default function Payment() {
   const { state } = useLocation();
   const navigate = useNavigate();
-  const provider = state?.provider;
-  const booking = state?.booking;
+  const provider = state?.provider;   // has providerID, name, price, serviceType, city, email
+  const booking = state?.booking;     // has { date, time }
+  console.log("[Payment] provider:", provider);
 
   const [form, setForm] = useState({
     name: "John Doe",
@@ -18,46 +19,128 @@ export default function Payment() {
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState("");
+  const [bookingInfo, setBookingInfo] = useState(null);
 
-  const handleChange = (e) => {
-    setForm({ ...form, [e.target.name]: e.target.value });
+  const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
+
+  // "YYYY-MM-DDTHH:mm:ss"
+  const toLocalDateTimeString = (date) => {
+    const d = date instanceof Date ? date : new Date(date);
+    const local = new Date(d.getTime() - d.getTimezoneOffset() * 60000);
+    return local.toISOString().slice(0, 19);
   };
+
+  // Build Date from separate date+time strings (adds seconds if needed)
+  const makeDateFromInputs = (dateStr, timeStr) => {
+    if (!dateStr) return null;
+    const t = timeStr ? (timeStr.length === 5 ? `${timeStr}:00` : timeStr) : "00:00:00";
+    const dt = new Date(`${dateStr}T${t}`);
+    return isNaN(dt.getTime()) ? null : dt;
+  };
+
+  // For the /pay payload's "toAccount" we can use external providerID (UUID) or name
+  const getExternalProviderRef = () =>
+    provider?.providerID ?? provider?.name ?? "provider-unknown";
 
   const handlePayment = async (e) => {
     e.preventDefault();
     setLoading(true);
     setError("");
+    setBookingInfo(null);
 
     const payload = {
       fromAccount: form.cardNumber.replace(/\s+/g, ""),
-      toAccount: provider?.name || provider?.id || "provider-123",
+      toAccount: getExternalProviderRef(),
       amount: Number(provider?.price || 0),
-      provider: provider?.id || provider?.name || "unknown-provider",
+      provider: getExternalProviderRef(),
     };
 
     try {
-      const response = await fetch("http://localhost:8080/pay", {
+      // 1) Pay
+      const payRes = await fetch("http://localhost:8080/pay", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
+      const payData = await payRes.json();
+      console.log("[Payment] pay response:", payData);
 
-      const data = await response.json();
-
-      if (data.status === "SUCCESS") {
-        setSuccess(true);
-      } else {
-        setError(data.message || "Payment failed. Try again.");
+      if (payData.status !== "SUCCESS") {
+        setError(payData.message || "Payment failed. Try again.");
+        return;
       }
+
+      // 2) Resolve numeric providerId by provider email
+      if (!provider?.email) {
+        setError("Payment succeeded, but provider email is missing. Please reselect the provider.");
+        return;
+      }
+
+      const token = localStorage.getItem("token");
+      const userId = Number(localStorage.getItem("userId"));
+
+      const resolveRes = await fetch(
+        `http://localhost:8080/auth/user-id?email=${encodeURIComponent(provider.email)}`,
+        { headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}) } }
+      );
+
+      if (!resolveRes.ok) {
+        const t = await resolveRes.text().catch(() => "");
+        setError(`Payment succeeded, but provider lookup failed${t ? `: ${t}` : ""}`);
+        return;
+      }
+
+      const resolveJson = await resolveRes.json();
+      const providerNumericId = resolveJson?.id;
+      console.log("[Payment] resolved providerNumericId:", providerNumericId);
+
+      if (providerNumericId === undefined || providerNumericId === null) {
+        setError("Payment succeeded, but provider ID not found.");
+        return;
+      }
+
+      // 3) Create booking with the resolved numeric providerId
+      const selectedDate = makeDateFromInputs(booking?.date, booking?.time);
+      const bookingDateTimeStr = toLocalDateTimeString(selectedDate || new Date());
+
+      const bookingRequest = {
+        userId: userId || undefined,
+        providerId: providerNumericId, // <— numeric id from Users_Supabase
+        price: Number(provider?.price || 0),
+        bookingDateTime: bookingDateTimeStr,
+        city: provider?.city || "Unknown",
+        serviceType: provider?.serviceType || "GENERAL",
+      };
+
+      console.log("[Payment] bookingRequest:", bookingRequest);
+
+      const bookingRes = await fetch("http://localhost:8080/booking", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: JSON.stringify(bookingRequest),
+      });
+
+      if (!bookingRes.ok) {
+        const errText = await bookingRes.text().catch(() => "");
+        setError(`Payment succeeded, but booking failed${errText ? `: ${errText}` : "."}`);
+        return;
+      }
+
+      const bookingData = await bookingRes.json();
+      console.log("[Payment] booking response:", bookingData);
+      setBookingInfo(bookingData);
+      setSuccess(true);
     } catch (err) {
-      console.error("Payment error:", err);
-      setError("Error connecting to payment service.");
+      console.error("Payment/Booking error:", err);
+      setError("Error connecting to payment or booking service.");
     } finally {
       setLoading(false);
     }
   };
 
-  // Redirect after 3 seconds if payment succeeded
   useEffect(() => {
     if (success) {
       const timer = setTimeout(() => navigate("/"), 3000);
@@ -68,27 +151,18 @@ export default function Payment() {
   if (!provider) return <p>No provider data available.</p>;
 
   return (
-    <Container
-      fluid
-      className="d-flex justify-content-center align-items-center vh-100 bg-dark text-light"
-    >
+    <Container fluid className="d-flex justify-content-center align-items-center vh-100 bg-dark text-light">
       <Card
         className="p-4 shadow-lg"
-        style={{
-          width: "400px",
-          borderRadius: "16px",
-          background: "linear-gradient(145deg, #1f1f1f, #2c2c2c)",
-          color: "white",
-        }}
+        style={{ width: "400px", borderRadius: "16px", background: "linear-gradient(145deg, #1f1f1f, #2c2c2c)", color: "white" }}
       >
         {!success ? (
           <>
             <h3 className="text-center mb-4 fw-bold">Secure Payment</h3>
-
             <div className="text-center mb-3">
               <h5>{provider.name}</h5>
               <p className="text-muted small mb-1">{provider.serviceType}</p>
-              <h4 className="fw-bold">${provider.price.toFixed(2)}</h4>
+              <h4 className="fw-bold">${Number(provider.price || 0).toFixed(2)}</h4>
             </div>
 
             {error && <Alert variant="danger">{error}</Alert>}
@@ -158,13 +232,9 @@ export default function Payment() {
                 variant="light"
                 className="w-100 fw-bold py-2"
                 disabled={loading}
-                style={{
-                  borderRadius: "12px",
-                  backgroundColor: "#f1f1f1",
-                  color: "#000",
-                }}
+                style={{ borderRadius: "12px", backgroundColor: "#f1f1f1", color: "#000" }}
               >
-                {loading ? <Spinner animation="border" size="sm" /> : <>Pay ${provider.price.toFixed(2)}</>}
+                {loading ? <Spinner animation="border" size="sm" /> : <>Pay ${Number(provider.price || 0).toFixed(2)}</>}
               </Button>
             </Form>
 
@@ -173,7 +243,20 @@ export default function Payment() {
         ) : (
           <div className="text-center">
             <h4 className="mt-3 fw-bold text-success">Payment Successful!</h4>
-            <p className="text-muted">Redirecting to homepage...</p>
+            {bookingInfo ? (
+              <>
+                <p className="text-muted mb-1">Your booking has been created.</p>
+                <div className="text-start small mt-3 p-3 bg-dark rounded-3 border border-secondary">
+                  {bookingInfo.id && <p className="mb-1"><strong>Booking ID:</strong> {bookingInfo.id}</p>}
+                  <p className="mb-1"><strong>Provider:</strong> {provider.name}</p>
+                  <p className="mb-1"><strong>Service:</strong> {bookingInfo.serviceType || provider.serviceType}</p>
+                  <p className="mb-1"><strong>When:</strong> {bookingInfo.bookingDateTime || `${booking?.date || ""} ${booking?.time || ""}` || "Scheduled"}</p>
+                  <p className="mb-0"><strong>City:</strong> {bookingInfo.city || provider?.city || "—"}</p>
+                </div>
+              </>
+            ) : (
+              <p className="text-muted">Redirecting to homepage...</p>
+            )}
           </div>
         )}
       </Card>

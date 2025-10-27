@@ -5,7 +5,7 @@ import { Card, Button } from "react-bootstrap";
 export default function ServiceCard({ provider }) {
   const navigate = useNavigate();
   const handleBooking = ()=>{
-    navigate("/booking",{state:{provider}});
+    navigate("/booking",{state:{provider}});  
   }
   return (
     <Card className="mb-3 shadow-sm">
