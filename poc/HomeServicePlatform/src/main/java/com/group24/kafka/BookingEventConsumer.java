@@ -64,4 +64,21 @@ public class BookingEventConsumer {
             log.error("Error processing booking cancel event: {}", e.getMessage());
         }
     }
+
+    @KafkaListener(topics = "${kafka.topic.booking-complete:booking-complete}",
+            groupId = "${kafka.consumer.group-id:booking-group}")
+    @Transactional
+    public void consumeBookingComplete(BookingRequest request) {
+        try {
+            Long bookingId = request.getUserId(); // bookingId passed via userId field
+            Booking booking = bookingRepository.findById(bookingId)
+                    .orElseThrow(() -> new RuntimeException("Booking not found"));
+
+            booking.setStatus(BookingStatus.COMPLETED);
+            bookingRepository.save(booking);
+            log.info("Booking completed via Kafka: {}", bookingId);
+        } catch (Exception e) {
+            log.error("Error processing booking complete event: {}", e.getMessage());
+        }
+    }
 }

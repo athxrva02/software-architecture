@@ -12,4 +12,5 @@ public interface BookingService {
     List<BookingResponse> getBookingsByProviderId(Long providerId);
     BookingResponse updateBooking(Long bookingId, BookingRequest request);
     void cancelBooking(Long bookingId);
+    void completeBooking(Long bookingId);
 }

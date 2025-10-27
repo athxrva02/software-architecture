@@ -38,7 +38,7 @@ export default function Home() {
   }, [location.state, username, navigate]);
 
   const cities = [
-    "New York","Los Angeles","Chicago","Houston","Miami",
+    "New York","Los Angeles","Chicago","Houston","Miami","Delft",
     "Boston","San Francisco","Seattle","Denver","Atlanta"
   ];
   const sortOptions = ["price","rating"];
