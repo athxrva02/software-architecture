@@ -8,14 +8,15 @@ export default function DashboardProvider() {
     const [jobs, setJobs] = useState([]);
     const [loading, setLoading] = useState(true);
 
-    useEffect(() => {
-        const providerId = localStorage.getItem("userId"); // same as user email
+    const fetchJobs = () => {
+        const providerId = localStorage.getItem("userId");
 
         if (!providerId) {
             console.error("No provider ID found in localStorage");
             return;
         }
 
+        setLoading(true);
         accessAuthToken(`http://localhost:8080/booking/provider/${providerId}`)
             .then((res) => {
                 if (!res.ok) throw new Error("Failed to fetch provider jobs");
@@ -24,6 +25,10 @@ export default function DashboardProvider() {
             .then((data) => setJobs(data))
             .catch((err) => console.error("Error fetching provider jobs:", err))
             .finally(() => setLoading(false));
+    };
+
+    useEffect(() => {
+        fetchJobs();
     }, []);
 
     if (loading) {
@@ -50,7 +55,7 @@ export default function DashboardProvider() {
                 <SummaryCard label="Completed Jobs" value={completed} />
                 <SummaryCard label="Earnings (This Month)" value={`€${earnings}`} />
             </div>
-            <JobsTable jobs={jobs} />
+            <JobsTable jobs={jobs} onRefresh={fetchJobs} />
         </DashboardLayout>
     );
 }

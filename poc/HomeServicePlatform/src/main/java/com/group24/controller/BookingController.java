@@ -29,6 +29,13 @@ public class BookingController {
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
+    @PostMapping("/confirm/{booking_id}")
+    public ResponseEntity<BookingResponse> confirmStatus(@PathVariable Long booking_id) {
+        BookingService service = serviceFactory.getBookingService();
+        service.completeBooking(booking_id);
+        return ResponseEntity.status(HttpStatus.OK).build();
+    }
+
     @GetMapping("/{id}")
     public ResponseEntity<BookingResponse> getBooking(@PathVariable Long id) {
         BookingService service = serviceFactory.getBookingService();

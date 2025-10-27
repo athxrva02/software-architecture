@@ -30,6 +30,9 @@ public class AsyncBookingService implements BookingService {
     @Value("${kafka.topic.booking-cancel:booking-cancel}")
     private String bookingCancelTopic;
 
+    @Value("${kafka.topic.booking-complete:booking-complete}")
+    private String bookingCompleteTopic;
+
     public AsyncBookingService(KafkaTemplate<String, BookingRequest> kafkaTemplate,
                                BookingRepository bookingRepository) {
         this.kafkaTemplate = kafkaTemplate;
@@ -89,6 +92,13 @@ public class AsyncBookingService implements BookingService {
         BookingRequest cancelRequest = new BookingRequest();
         cancelRequest.setUserId(bookingId); // Using userId field to pass bookingId
         kafkaTemplate.send(bookingCancelTopic, String.valueOf(bookingId), cancelRequest);
+    }
+
+    @Override
+    public void completeBooking(Long bookingId) {
+        BookingRequest completeRequest = new BookingRequest();
+        completeRequest.setUserId(bookingId);
+        kafkaTemplate.send(bookingCompleteTopic, String.valueOf(bookingId), completeRequest);
     }
 
     private BookingResponse mapToResponse(Booking booking) {

@@ -99,5 +99,14 @@ public class AuthController {
             return null;
         }
     }
+        @GetMapping("/user-id")
+        public ResponseEntity<Map<String, Object>> getUserIdByEmail(@RequestParam("email") String email) {
+            var user = authService.getUserByEmail(email);
+            Map<String, Object> res = new HashMap<>();
+            res.put("id", user.getId());
+            res.put("email", user.getEmail());
+            return ResponseEntity.ok(res);
+        }
+
 
 }

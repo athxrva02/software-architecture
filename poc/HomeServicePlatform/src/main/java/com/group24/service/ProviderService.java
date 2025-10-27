@@ -42,10 +42,10 @@ public class ProviderService {
     }
     public void saveProvider(ProviderDTO dto) {
         //Verify
-        List<String> errors = verificationService.verify(convertToVerificationDTO(dto));
-        if (!errors.isEmpty()) {
-            throw new CustomException("Verification Failed: " + errors);
-        }
+//        List<String> errors = verificationService.verify(convertToVerificationDTO(dto));
+//        if (!errors.isEmpty()) {
+//            throw new CustomException("Verification Failed: " + errors);
+//        }
         UserRegisterDTO providerRegDTO = new UserRegisterDTO();
         providerRegDTO.setEmail(dto.getEmail());
         providerRegDTO.setPassword(dto.getPassword());
