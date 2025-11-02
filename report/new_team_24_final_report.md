@@ -22,11 +22,6 @@
    - [Key Quality Attributes for Stakeholders](#key-quality-attributes-for-stakeholders)
 6. [Solution Strategy](#solution-strategy)
    - [Needs of a Two-Sided Platform](#needs-of-a-two-sided-platform)
-   - [Ensuring Trust and Accountability](#ensuring-trust-and-accountability)
-   - [Autonomy and Flexibility](#autonomy-and-flexibility)
-   - [Operational Transparency](#operational-transparency)
-   - [Scalability and Adaptability](#scalability-and-adaptability)
-   - [Platform Reliability](#platform-reliability)
    - [Revenue Model](#revenue-model)
    - [Roadmap](#roadmap)
 7. [Architectural Decisions](#architectural-decisions)
@@ -268,46 +263,15 @@ Different stakeholders prioritize different quality attributes based on their in
 ---
 
 # Solution Strategy
-Solution strategy directly draws from the concepts established in **Domain Analysis** and translates those concepts into broader solution-level goals. Though this section is named as "Solution Strategy" it doesn't explicitly focus on the implementation details but rather focuses on high-level platform goals that define how the system should behave, what it must support, and what outcomes it must reliably deliver for both users and operators.
+Solution strategy directly draws from the concepts established in **Domain Analysis** and translates those concepts into broader solution-level goals. This section covers about what is expected of our system when it reaches its users, what are the needs it should satisfy and how it should function.
 
 ## Needs of a Two-Sided Platform
 
-The platform serves two primary stakeholder groups as already mentioned in the previous section: customers and service providers. Their needs are different, but the system must balance both sides effectively to ensure that the platform remains useful and relevant to all participants over time. The values to be derived from the system for the two primary stakeholders are:
+The platform serves two primary stakeholder groups: customers and service providers. Their needs are different, but the system must balance both sides effectively to ensure that the platform remains useful and relevant to all participants over time. The values to be derived from the system for the two primary stakeholders are:
 - **Customers** require a trustworthy, convenient way to discover and book verifed providers for home services.
 - **Providers** seek visibility, fair compensation, and operational tools to manage their service offerings and schedules
 
 The solution must satisfy both of these sides without favouring one over the other. Therefore the functioning logic of our system needs to be neutral, where the platform itself acts as a mediator that ensures reliability, transparency, and control for both the sides.
-
-## Ensuring Trust and Accountability
-
-This is a domain, where the platform essentially assigns a "stranger" (from the point of view of the customer) to provide a service, in cases like this trust becomes non-negotiable. Therefore, the platform must ensure verified participation, enforce rating-based accountability, and provide transparency in communication, service history and provider performance.
-
-## Autonomy and Flexibility
-
-Both the cutomer and the provider expect some amount of control over their choices and interactions.
-
-- **Customers** must be able to choose services, compare providers, and manage bookings without any friction.
-- **Providers** need autonomy over their availability, and pricing models.
-
-The solution therefore must support decentralized control of key actions, while still facilitating coordination, matching, and workflow automations (such as: once a service is completed ---> prompt the customer for payment).
-
-## Operational Transparency
-
-From the confirmation of the booking to payment receipts, the user expects the system to provide timely and clear communication. An ideal solution strategy would be to include real-time event tracking, status visibility and fail-safe notifications to ensure that the user is always informed of important actions.
-
-## Scalability and Adaptability
-
-Though the platform might initially focus on a limited geography, service types, the solution must be able to:
-
-- Onboard more users over time.
-- Expand to new service categories
-- Support Promotional campaigns, seasonal fluctuations(for instance, surge pricing for heater repairs during the winter), or policy changes
-
-The solution strategy must allow for flexible scaling of the service capabilities, allowing critical functions such as booking management, transaction processing to operate and grow independently. The independence is scalability is necessary as the demand for the components within the system is not uniform. Scalability and adaptability are the most important factors in determining the long-term viability of the system
-
-## Platform Reliability
-
-The platform will process time-sensitive, real-world data. If a booking fails to go through, or a payment is lost, the impact is immediate and damaging. The solution must ensure system-wide data consistency, graceful failure handling and high availability. Reliability is not just a technical goal but a strategic requirement as a **missed appointment is a failed experience** for both the customer and the provider
 
 ## Revenue Model
 
