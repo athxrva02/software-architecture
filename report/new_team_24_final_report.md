@@ -127,18 +127,15 @@ The following diagram provides a high-level view of the stakeholder ecosystem in
 The Home Service Platform operates within a complex environment where consumers, small service providers, and regulators interact but remain weakly connected. The intent of a solution system should be to establish structured visibility and trust in an otherwise divided home-services market. This section describes the different contexts in which the system is positioned, the boundaries that define its responsibility, and the scope of its intended functions.
 
 ## Operational Context
-Across urban settings, household customers often struggle to locate dependable tradespeople, while small and independent providers find it difficult to reach new clients or ensure consistent payment. This disconnect has persisted largely because interactions occur through informal networks that lack verifiable information or standardized pricing. Government and regulatory bodies, meanwhile, seek better oversight of labour practices and data protection but have limited reach over such dispersed, small-scale exchanges
+Across urban settings, household customers often struggle to locate dependable tradespeople, while small and independent providers find it difficult to reach new clients or ensure consistent payment. 
 
-The problem environment is thus characterized by three primary needs.
+The problem environment is characterized by three primary needs.
 - First, consumers require confidence that the individuals they hire are legitimate and that payments are processed securely.
 - Second, service providers require equitable access to customers, reliable income, and assurance that their work will be valued transparently.
 - Finally, regulatory institutions require that such exchanges comply with privacy, taxation, and labour-law frameworks.
 
-The following Wardley Map illustrates the key components of the urban home-services value chain and their relative stages of evolution.
-The horizontal axis represents component maturity from novel or custom activities to established commodities, while the vertical axis reflects user visibility and importance.
-
 ![Figure 2. Wardley Map of an Ideal Platform Ecosystem](Finch-Report-Wardley-Map.png)
-*Figure 2. Wardley Map of an Ideal Platform Ecosystem*
+*Figure 2. Wardley Map of an Ideal Platform Ecosystem. See Appendix A for details*
 ## Scope Analysis
 The scope of the Home Service Platform is centered on facilitating transparent, reliable, and organized digital interactions between customers and local service providers. Its primary purpose is to enable users to discover verified professionals, schedule and confirm appointments, make secure payments, and share feedback in a structured environment. By focusing on these coordination and information-management functions, the platform serves as a trusted intermediary rather than a direct service executor. This scope reflects a deliberate focus on strengthening trust, visibility, and fairness within the home-services marketplace.
 
@@ -190,87 +187,11 @@ While designing the system to ensure that it satisfies the intended core workflo
 
 ## Domain Model
 
-Now that we have all the concepts listed out, we can go further and document their actions in the system and their interactions, doing so would help us steer the building process in the right direction.
+Now that we have all the core domain concepts and elements listed out, we can go further and document their actions in the system and their interactions, doing so would help us steer the building process in the right direction.
 
-### Actions
-
-**Customer:**
-- Register with the service as a customer.
-- Searches and books services.
-- Receive notifications to keep track of their bookings.
-- Initiates payment for the service that was availed.
-- Reviews the services given by the provider.
-
-**Provider:**
-- Register with the service and get their business verified.
-- Defines services and availability.
-- Fulfills customer bookings.
-- Receives notifications regarding new requests, booking confirmation and booking cancellation.
-- Receives payment from the customer after the service conditions are fulfilled.
-- Get a review for the service that was provided.
-
-**Service:**
-- Linked to one or more providers, i.e, One or many providers can offer the same service within the system.
-- Customers can browse and choose the service that they require from the system.
-
-**Booking:**
-- A scheduled agreement between a customer and a provider for a selected service.
-- Connects the customer and the provider within a time-bound transaction.
-
-**Availability**
-- A status indicating whether the provider is open to receive new bookings.
-- Managed by the provider and determines the visibility of a provider to the customer
-
-**Payment**
-- Financial transaction for the service availed by the customer
-- This is linked with a specific booking
-
-**Review**
-- Customer feedback in the form of ratings after the service has been successfully availed.
-- Associated with both the provider and the booking
-
-**Notification**
-- Platform-generated messages to provide necessary communication to both providers and the customers.
-- These are triggered during key events (Change in booking status, change in payment status, etc.) that usually occur in the system.
-
-### Interactions
-
-Though the **Actions** section also hints at the relationships between the domain concepts, these relationships are not explicit. This section aims to provide some clarity regarding the interactions between the domain elements
-
-- A **Customer** can create multiple **Bookings**.
-- **Provider** offers multiple **Services** and receives **Bookings**.
-- **Availability** indicates whether a **Provider** is currently open for bookings.
-- A **Booking** is bound together with **Customer**, **Provider** and **Service** and will result in a **Payment**, sometimes also in a **Review**.
-- **Notifications** are linked to key activities such as changes in booking or payment status.
-
-## Bounded Contexts
-
-In the previous section, we talked about **Domain model** through which we obtained a description for the actions and interactions of each individual domain element, but just having that in our mind while designing the system won't be enough, as many of these elements can appear in multiple different contexts which would then modify their corresponding action, for example, **Provider** appears with **Bookings**, **Services**, **Availability**, **Reviews**, but the action being performed with the **Provider** element is different in each case. So now we have to fix certain boundaries across the domain, this is where **Bounded Context** comes into action. These allow us to partition the domain into independent, focused areas, where each element is interpreted and managed in a way that is consistent with that context's responsibilities. Within each context, we can define workflows and data boundaries without conflicting with how the same concept is used elsewhere. Therefore, this section provides further clarity in determining the responsibilites of the domain elements within the system. Based on these factors, we have divided our domain into various contexts, which are explained below:
-
-### Booking Context
-The booking context is responsible for everything related to the creation, tracking and lifecycle of a booking, this includes managing the status of booking, linking the booking to the corresponding service, customer and provider and ensuring that all booking-related information is accurate. It is the central point of interaction between the providers and the customers, this provides visibility into what services have been availed and by whom it has been availed. This context is also responsible for rescheduling or cancellation of the bookings, and ensures that the related elements such as **Availability** and **Notifications** are updated accordingly.
-
-### Provider Context
-The Provider Context is responsible for managing the attributes of the service provider within the platform. It includes onboarding the provider, profile setup, and availability control. This context also deals with verification of the provider. It also provides performance tracking by interacting with the **Review Context**.
-
-### Customer Context
-This focuses on the experience and the actions of the end users seeking services from the providers. It manages customer registration, and the ability to browse services. This context also includes customer reviews by interacting with the **Review Context**. Also manages booking by interacting with **Booking Context**.
-
-### Service Context
-Manages the definition and maintenance of all services available on the platform. Providers can use this context to list and manage the services they offer, while customers interact indirectly with this when browsing and selecting services during the booking process. This context solely focuses on the definition of the services and their association with the providers without handling booking or delivery of services.
-
-### Review Context
-Responsible for capturing and managing customer ratings after the service has been completed. Reviews are bound with specific bookings and providers. This context calculates aggregate ratings, and makes this data available to future customers to support decision-making and maintain provider accountability.
-
-### Payment Context
-Tracks financial transactions related to services booked on the platform. This is linked to individual bookings. It is responsible for maintaining all necessary payment state and history needed for reporting and auditing.
-
-### Notification Context
-Handles all the communication triggered by the events across the platform. Whether it is a booking confirmation, a payment receipt, or a reminder, this context ensures that the users of the system receive timely and relevant updates through relevant channels, is also responsible for the reliable delivery of the notifications through fallback mechanisms.
-
-The following figure represents the mapping of the bounded contexts to provide more clarity.
+The following figure represents the mapping of the bounded contexts to provide more clarity for the domain model and element level actions and interactions in the system.
 <img src="./bounded_context.png" alt="Context Map" height="800" width="800">
-*Figure 3 : Bounded Context Diagram*
+*Figure 3 : Bounded Context Diagram (See Appendix B for details on each context)*
 
 ---
 
@@ -932,19 +853,6 @@ The Home Service Platform addresses the challenge of connecting customers with v
 The architectural solution adopts microservices hybrid architecture with database-per-service pattern and saga orchestration for distributed transactions. Critical innovation lies in configurable booking processing where Strategy Pattern enables runtime selection between synchronous orchestration providing immediate consistency and asynchronous event-driven processing via Kafka offering higher throughput with eventual consistency.
 
 Empirical validation through comprehensive unit testing and Gatling load testing confirms architectural effectiveness. Results demonstrate synchronous mode maintains 300ms p50 latency at low load but degrades to 1500ms under 200 concurrent users, while asynchronous mode scales linearly reaching only 650ms at equivalent load. The proof of concept validates that microservices boundaries, configurable processing modes, and distributed saga patterns successfully deliver scalability, reliability, and flexibility within measured operational constraints.
-
-# AI Use Acknowledgement
-
-AI tools were used to check grammar and refine sentence structure in this document.
-
-### Example Interaction
-
-**Prompt:**
-> Check for any grammar errors and point them out.
-
-**AI Response:**
-> There is a minor subject-verb agreement issue in the third sentence; consider revising it for clarity.
-
 
 # References
 
