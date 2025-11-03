@@ -35,7 +35,7 @@ Tracks financial transactions related to services booked on the platform. This i
 Handles all the communication triggered by the events across the platform. Whether it is a booking confirmation, a payment receipt, or a reminder, this context ensures that the users of the system receive timely and relevant updates through relevant channels, is also responsible for the reliable delivery of the notifications through fallback mechanisms.
 
 ## AI Use Acknowledgement
-AI tools were used to check grammar and refine sentence structure in this document.
+AI tools were used to check grammar and refine sentence structure in the report document. It was also used to generate some frontend code.
 
 ### Example Interaction
 
