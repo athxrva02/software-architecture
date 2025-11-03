@@ -1,776 +1,917 @@
+# Team 24 - Software Architecture Report
+Atharva Dagaonkar, Pruthav Sanwatsarkar, Arjun Rajesh Nair, Adithya Murali
 
-# 1. Introduction and Goals
-## Problem Overview
+# Table of Contents
+1. [Introduction](#introduction)
+2. [Problem Analysis](#problem-analysis)
+   - [Key Challenges](#key-challenges)
+   - [Existing Systems](#existing-systems)
+   - [Stakeholder Analysis](#stakeholder-analysis)
+3. [Context and Scope Analysis](#context-and-scope-analysis)
+   - [Operational Context](#operational-context)
+   - [Scope Analysis](#scope-analysis)
+   - [External Dependencies](#external-dependencies)
+   - [External Risks](#external-risks)
+4. [Domain Analysis](#domain-analysis)
+   - [Core Domain Concepts and Elements](#core-domain-concepts-and-elements)
+   - [Domain Model](#domain-model)
+   - [Bounded Contexts](#bounded-contexts)
+5. [Quality](#quality)
+   - [Quality Goals](#quality-goals)
+   - [Quality Requirements](#quality-requirements)
+   - [Key Quality Attributes for Stakeholders](#key-quality-attributes-for-stakeholders)
+6. [Solution Strategy](#solution-strategy)
+   - [Needs of a Two-Sided Platform](#needs-of-a-two-sided-platform)
+   - [Ensuring Trust and Accountability](#ensuring-trust-and-accountability)
+   - [Autonomy and Flexibility](#autonomy-and-flexibility)
+   - [Operational Transparency](#operational-transparency)
+   - [Scalability and Adaptability](#scalability-and-adaptability)
+   - [Platform Reliability](#platform-reliability)
+   - [Revenue Model](#revenue-model)
+   - [Roadmap](#roadmap)
+7. [Architectural Decisions](#architectural-decisions)
+   - [Decision Point 1: Architectural Style Selection](#decision-point-1-architectural-style-selection)
+   - [Decision Point 2: Data Management Strategy](#decision-point-2-data-management-strategy)
+   - [Decision Point 3: Distributed Transaction Management](#decision-point-3-distributed-transaction-management)
+8. [Quality Attribute Tradeoffs](#quality-attribute-tradeoffs)
+   - [Security vs. Performance](#security-vs-performance)
+   - [Scalability vs. Consistency](#scalability-vs-consistency)
+   - [Availability vs. Security](#availability-vs-security)
+   - [Flexibility vs. Performance](#flexibility-vs-performance)
+   - [Maintainability vs. Performance](#maintainability-vs-performance)
+   - [Usability vs. Security](#usability-vs-security)
+9. [System View](#system-view)
+    - [Context View](#context-view)
+    - [Container View](#container-view)
+    - [Component View](#component-view)
+    - [Code View](#code-view)
+10. [Runtime View](#runtime-view)
+    - [Scenario 1: Booking Creation Workflow](#scenario-1-booking-creation-workflow)
+    - [Scenario 2: Provider Onboarding Workflow](#scenario-2-provider-onboarding-workflow)
+11. [Deployment View](#deployment-view)
+    - [Overview](#overview)
+    - [Deployment Architecture](#deployment-architecture)
+    - [Component Deployment Mapping](#component-deployment-mapping)
+    - [Cloud Dependency](#cloud-dependency)
+    - [Deployment Topology](#deployment-topology)
+    - [Deployment Characteristics](#deployment-characteristics)
+12. [Proof of Concept](#proof-of-concept)
+    - [Goals and Scope](#goals-and-scope)
+    - [Technologies](#technologies)
+    - [Design Choices](#design-choices)
+    - [Experiments](#experiments)
+    - [Conclusion](#conclusion)
+13. [References](#references)
+14. [Acknowledgement](#acknowledgement)
+
+# Introduction
 The urban service marketplace has grown rapidly in recent years, with an increasing number of customers relying on digital platforms to find skilled professionals for everyday needs. Despite this growth, the process remains fragmented and inefficient. Customers frequently face uncertainty regarding reliability, pricing, and quality, while local service providers struggle to reach their target audiences, manage schedules, and establish trust.
 
-These challenges reflect a fundamental coordination gap between demand and supply in the urban gig economy. While multiple solutions exist, most remain limited in scope, poorly localized, or heavily biased toward a specific user group. The lack of transparency in pricing, the absence of verified service quality, and inconsistent availability collectively hinder user trust and sustained engagement. The result is a service ecosystem where both customers and professionals experience friction in discovery, engagement, and transaction.
+These challenges reflect a coordination gap between demand and supply in the urban gig economy. While multiple solutions exist, most remain limited in scope, poorly localized, or heavily biased toward a specific user group. The lack of transparency in pricing, the absence of verified service quality, and inconsistent availability collectively hinder user trust and sustained engagement. The result is a service ecosystem where both customers and professionals experience friction in discovery, engagement, and transaction.
 
-To address these gaps, this project focuses on designing a unified, scalable, and trustworthy platform that bridges the needs of both customers and providers through transparency, verified credentials, and intuitive interaction. The approach emphasizes reliability, safety, and accountability as central design goals rather than secondary features.
+In this comprehensive report, we first examine the Problem Analysis, followed by Context and Scope Analysis to establish the operational environment and stakeholder landscape. We then conduct Domain Analysis to identify core concepts and bounded contexts that structure the solution space.
 
-### Primary Functional Benefits
+Building on this foundation, we define Quality Goals derived from stakeholder needs, then present the Solution Strategy outlining platform objectives and roadmap. The Architectural Decisions section documents critical choices—architectural style, data management, and distributed transaction coordination—followed by Quality Attribute Tradeoffs that these decisions navigate.
 
-The primary externally delivered function of the system is to provide customers with reliable, fast, and trusted access to specialized service providers.
-To elaborate further, the proposed system combines several essential sub-functions that together define its core value proposition:
+Finally, we present the System View (C4 model perspectives), Runtime View (dynamic workflows), Deployment View (infrastructure mapping), and Proof-of-Concept implementation validating architectural effectiveness through empirical testing.
 
-It helps customers discover and match with relevant service providers based on location, skill, and availability.
+# Problem Analysis
+This part of the report focuses on the analysis of the problem which includes the key challenges that the problem introduces, the current existing systems and their shortcomings, purpose and objectives, the analysis of all stakeholders and the expected solution quality goals.
 
-Customers can book or schedule appointments for required services directly through the platform.
+## Key Challenges
+The rapid growth of urban living and the expanding demand for on-call household services have exposed several operational and structural challenges in how small businesses and independent providers connect with customers.
 
-The platform verifies service providers and allows customers to select well-reviewed professionals.
+A central issue is the limited market visibility that small and medium level enterprises face. This happens because most of these microservice providers operate without a digital footprint or discoverability tools. Instead, they still rely on word-of-mouth or local reputation.
+The OECD Digital for SMEs Initiative [1] reports that small enterprises remain substantially behind large firms in adopting online platforms due to deficits in skills, awareness, and financing [1]. This lack of visibility prevents them from reaching a broader client base and constrains competitiveness.
 
-It supports seamless online payment settlement, introducing standardized rates and reducing cash-handling risks.
+Equally important is the inconsistency in pricing and service quality that defines many informal markets. The International Labour Organization (ILO) notes that unregulated service sectors often lack standardized wage structures or transparent benchmarks, leading to wide variations in price and customer satisfaction [2]. Consequently, users find it difficult to compare providers, while legitimate professionals struggle to maintain fair pricing without losing clients to cheaper but lower-quality competitors.
 
-Customers can submit feedback and ratings, allowing continuous improvement and transparent quality tracking.
+The problem is aggravated by the divided and largely unregulated nature of service supply. A significant portion of plumbers, electricians, and cleaners work in the informal economy, where licensing and background verification are minimal. According to the ILO Informality Report (2023), the absence of formal recognition and regulation limits worker protection and undermines consumer confidence [3].
 
-Together, these capabilities position the system as a unified digital interface for trustworthy, convenient, and efficient urban service delivery.
+Another persistent barrier is the deficit of trust and safety mechanisms. In platform-based interactions, customers fear fraud or misuse of personal data, whereas service providers often face delayed or insecure payments. The European Commission’s Directive on Platform Work (2023) emphasizes that transparent verification and fair-payment policies are crucial to foster digital-platform trust [4]. However, many emerging solutions still fail to deliver these safeguards, hindering adoption.
 
-## Vision and Mission Statement
-The vision of the platform is to create an urban digital marketplace that seamlessly connects customers with trusted local professionals across diverse service categories ranging from household repairs to personal care while ensuring that every interaction is efficient, safe, and value-driven.
+Operational inefficiencies also pervade the booking and communication processes. Many customers still rely on manual calls or static listings that lack real-time availability, automated notifications, or feedback loops. Empirical studies on digital scheduling show that integrated reminder systems and status tracking markedly reduce missed appointments and improve service reliability [5]. Their absence in current systems translates to lost productivity and user frustration.
 
-The mission is to empower individuals and small service providers by enabling predictable, dignified, and transparent access to demand opportunities. Through technology, the platform aims to standardize trust in local services, eliminate intermediaries that often reduce profits and create a platform where service providers and customers can both benefit.
+A further gap lies in the limited use of data-driven decision support. Small providers rarely collect or analyse operational metrics such as seasonal demand or customer retention. The OECD SME Digitalisation Outlook (2024) finds that insufficient analytics adoption among SMEs weakens competitiveness and hinders evidence-based planning [6].
 
-This vision and mission are rooted in the broader principle of accessibility and accountability: customers should be able to find reliable assistance effortlessly, while providers should gain fair exposure and recognition for their expertise. The solution aspires to become a trusted intermediary where verification, scheduling, payments, and performance feedback are handled seamlessly, resulting in consistent service quality and a positive end-to-end experience.
+The regulatory dimension adds yet another layer of complexity. Compliance with frameworks like the General Data Protection Regulation (GDPR) and local labour standards is essential but difficult for small enterprises lacking legal expertise. The European Data Protection Board underlines that GDPR obligations apply equally to small controllers and processors [7]. This creates a compliance burden that discourages digital participation.
 
-## Stakeholders and Priorities
-
-The platform's success depends on understanding the diverse set of stakeholders it serves. Primary stakeholders include customers, service providers, platform administrators, and regulatory entities.
-
-Customers seek trustworthy, transparent, and time-efficient services. Their priorities lie in ease of discovery, price clarity, professional reliability, and post-service accountability. Their satisfaction directly defines the platform's credibility and adoption rate.
-
-Service providers, conversely, value exposure, scheduling convenience, and guaranteed payments. They expect equitable visibility, performance-based ranking rather than arbitrary promotion, and timely feedback. For them, the system should act as a sustainable business channel rather than a one-time gig broker.
-
-Platform administrators are responsible for maintaining operational reliability, ensuring service availability, resolving disputes, and handling compliance issues. They form the operational backbone that ensures consistency between user promise and actual delivery.
-
-Regulatory and compliance stakeholders include municipal authorities, consumer protection agencies, and financial regulators who expect adherence to data privacy, safety, and fair-trade standards. Their inclusion ensures that the platform remains compliant with evolving legal and ethical expectations in digital commerce.
-
-Supporting stakeholders, such as payment partners and technology infrastructure providers, influence scalability and reliability. While their involvement is indirect, their performance and integration quality impact end-user experience significantly.
-
-In line with these stakeholder groups, their specific priorities can be summarized as follows:
-Customers require a quick and reliable way to discover trusted, pre-verified providers, transparent pricing models with standardized rates, and consistently high-quality service experiences.
-Service providers seek a steady flow of customers, fair pricing that preserves profit margins, and a dependable digital presence to market their skills and receive payments securely.
-Regulatory stakeholders and government bodies emphasize data privacy, fair-trade practices, and the assurance that temporary or gig-based workers are compensated fairly and covered under relevant social-security frameworks.
-By aligning system design with these expectations, the platform ensures that every group benefits tangibly from its adoption.
-
-The stakeholder analysis can be summarised with a Stakeholder Matrix, categorizing each entity by its influence and interest in the project. The matrix helps guide communication frequency, prioritization, and accountability throughout the system lifecycle.
-
-![stakeholder_matrix.png](stakeholder_matrix.png)
-
-## Quality Goals ("-ilities")
-
-The architectural foundation of the system is guided by three core quality objectives: Trust, Scalability, and Usability.
-
- - Trust is an important factor for user retention and growth. It can be achieved through verified professional entities, transparent reviews, encrypted transactions, and a dispute-resolution framework that ensures accountability. The platform's data-handling policies and communication design must have security, fairness, and professionalism.
-
- - Scalability ensures that the system can grow seamlessly with increasing user load, geographical expansion, and service diversity. Architectural decisions such as modular microservices, stateless APIs, and distributed data storage enable horizontal scaling without compromising responsiveness. Scalability also goes beyond infrastructure, encompassing the ability to onboard new services and integrate third-party APIs with minimum downtime.
-
- - Usability focuses on creating an effortless user journey without making things too complex. Interfaces must remain consistent, intuitive, and accessible across all devices. By balancing information density with clarity, the platform enhances engagement while reducing user errors. Usability also reflects inclusivity ensuring accessibility for diverse demographics, languages, and digital literacy levels.
-
-These quality attributes will serve as architectural drivers, influencing decisions in system design, module decomposition, and technology selection. They collectively define what success looks like not only in functional terms but also in experience and sustainability.
+Finally, scalability and reliability constraints limit the sustainability of existing service-booking platforms. Many rely on monolithic architectures that cannot scale efficiently or ensure fault isolation. Thoughtworks and Martin Fowler highlight that modular microservice architectures, combined with observability and automated deployment pipelines, significantly enhance resilience and uptime [8]. Without such engineering principles, platforms struggle to maintain performance during traffic surges or geographic expansion.
 
 
-With a well-defined problem landscape, clear system vision, key stakeholder identification, and the guiding quality objectives. We can claim that the foundation for the architectural and design decisions has been built.
+## Existing Systems
+A number of online and regional platforms currently attempt to connect customers with independent service providers. However, their scope, architecture, and service quality vary significantly, and most fail to address the multidimensional challenges identified earlier. This section examines the dominant categories of such systems and highlights their limitations from both business and technical perspectives.
 
-Thus, we can continue to outlining the  boundaries, limitations, and external conditions that influence the system's design, ensuring that the proposed solution remains feasible, compliant, and practically implementable.
+Platforms such as Marktplaats in the Netherlands or Craigslist in other regions operate as digital bulletin boards where providers post classified advertisements for local services. These systems offer basic discoverability but lack real-time verification, scheduling, and secure payment integration. Studies on online marketplaces show that absence of transactional accountability mechanisms leads to low consumer trust and limited repeat usage [9]. Moreover, because listings are not standardized or rated, users face inconsistent experiences and often rely on personal judgment rather than objective quality metrics.
 
-### Scenarios as Articulating function
-
-Example Scenarios that help to capture the scope of the system and the components that the system will majorly comprise:
-
-1. **Logon**: The customer creates an account and logs in. They also have an option to use popular authentication services like Google and Apple ID to sign in.
-2. **Service Discovery**: The customer can search for the service by describing his problem or by navigating through sections of the home page.
-3. **Booking and Scheduling**: The customer can confirm a preferred booking slot that a service provider offers and book by pre-paying a token amount which is refundable.
-4. **Provider Notification and Status Tracking**: The provider is assigned the booking and relevant details given by the provider are used as tracking notifications for the customer.
-5. **Payment**: Depending on provider policy, the customer is redirected to an external secure payment gateway where they complete the payment process.
-6. **Feedback and Support**: After the job is done, the customer can rate the service provider in cases of disputes raise concerns with the customer support.
-
-# 2. Constraints
-Every system operates within defined boundaries that influence its design, delivery, and operation.
-These boundaries arise from technology selections, organizational resources, external regulations, and real-world operational conditions.
-Acknowledging them early ensures that subsequent architectural decisions remain feasible and compliant with stakeholder expectations established in the section above.
-
-## Technical Constraints
-The system's architecture and engineering approach are shaped by early technology choices and functional requirements derived from the platform's core benefits like matching, booking, verification, payment, and feedback. The justification for the architecture will be covered separately in the "Initial Concept Architecture" section
-
- - **Architecture Pattern**: The solution will follow a microservices-based architecture implemented with Spring Boot (backend) and React (frontend). This enforces modularity and scalability but restricts flexibility to adopt alternative frameworks mid-development.
- - **Database & Infrastructure**: The system will use Supabase (PostgreSQL) for persistent storage and Docker / Kubernetes for deployment. These ensure portability and elasticity but increase DevOps complexity.
- - **Third-Party Integrations**: Core sub-functions depend on external APIs—payment gateways, mapping, and communication services. Their availability and SLAs impose hard limits on uptime and latency.
- - **Security Standards**: Compliance with OAuth 2.0, TLS 1.3, and secure-coding guidelines (OWASP Top 10) is mandatory. These requirements constrain implementation speed but guarantee user-trust alignment with the "Trust" quality goal.
- - **Performance Baselines**: Average page-load time must remain under 2 seconds, and booking transactions should complete within 5 seconds under normal load. These metrics drive design optimization for responsiveness.
+Specialized service-aggregator platforms such as Werkspot, Thumbtack, or UrbanClap (now Urban Company) provide more structured matchmaking between customers and providers. These systems typically enable quotation requests, limited provider vetting, and in-app payments. While they represent a significant improvement over static directories, their verification depth and transparency remain uneven, particularly across smaller markets. Independent evaluations by the European Consumer Organisation indicate persistent issues with unverified reviews, opaque surge pricing, and incomplete provider licensing data [10]. Technically, many of these aggregators rely on centralized monolithic architectures, constraining scalability and fault isolation when user traffic spikes.
 
 
-## Organizational Constraints
+## Stakeholder Analysis
+The platform ecosystem involves multiple stakeholder groups whose needs directly shape its architecture, functional priorities, and quality goals. Understanding these stakeholders is essential for aligning technical design with business value.
 
-Development resources and timelines define how much functionality can realistically be delivered within the first release.
-- **Team Size & Expertise**: A small, multidisciplinary team of full-stack developers and UI/UX designers limits parallel development and demands iterative prioritization.
-- **Delivery Timeline**: The MVP must be delivered within six months, including discovery, implementation, testing, and deployment phases.
-- **Governance & Collaboration**: The project uses GitHub for version control, CI/CD, and code reviews. All contributions must comply with branching and review protocols, constraining experimentation but ensuring consistency.
-- **Budgetary Boundaries**: Limited budget availability caps infrastructure spend and tool adoption; open-source or community editions must be used wherever feasible.
-- **Skill Dependencies**: Absence of a dedicated QA or DevOps specialist necessitates lightweight automation and predefined deployment templates to reduce manual overhead.
+Customers represent the platform’s primary user base households and individuals seeking reliable service providers for domestic tasks. Their expectations center on trust, convenience, and transparency. Users demand verified professionals, standardised pricing, secure digital payments, and responsive communication. Research on platform adoption indicates that customer trust, reinforced through visible quality metrics and data protection compliance, is a key determinant of continued use [13]. Therefore, system design must ensure high availability, intuitive usability, and visible credibility indicators such as verified profiles and reviews.
 
-## Regulatory and Legal Constraints
+Independent tradespeople and small businesses form the platform’s supply side. Their priorities include steady customer flow, fair pricing, and simplified digital onboarding. Many small providers lack marketing resources and technical literacy to manage digital tools effectively. The OECD SME Digitalisation Outlook (2024) highlights that simplified access interfaces and automated workflows significantly improve the participation of small enterprises in digital markets [14]. The platform must therefore enable easy registration, flexible scheduling, prompt payments, and transparent reputation management.
 
-Given that the system handles personal data, user payments, and reviews, multiple legal frameworks apply.
-- **Data Protection**: Full compliance with GDPR and equivalent data-protection laws is mandatory. User consent, right-to-erasure, and breach-notification mechanisms must be built in.
-- **Financial Compliance**: Payment components must adhere to PCI DSS standards, leveraging tokenization and verified third-party processors.
-- **Consumer Rights**: Listings, pricing, and reviews must align with municipal and national fair-trade laws, ensuring no false representation or price manipulation.
-- **Labour and Wage Compliance**: Since the platform connects independent professionals, mechanisms must exist to promote fair compensation and adherence to local social-security obligations, directly addressing stakeholder expectations identified in Section 1.
-- **Content Moderation**: All user-generated content must be traceable, auditable, and removable upon verified legal or policy requests.
+Administrators manage verification, dispute resolution, and compliance oversight. They require operational visibility, automation, and policy enforcement tools. From an architectural standpoint, this demands role-based access control, real-time monitoring, and secure audit logs. Platform engineering practices—such as observability dashboards and integrated compliance reporting allow administrators to maintain governance without manual overhead [15].
 
+Government agencies and regulatory institutions ensure compliance with labour laws, taxation, and data-privacy standards. The European Data Protection Board mandates that even small-scale digital intermediaries implement GDPR-aligned data governance and user consent mechanisms [16]. The platform must therefore integrate data minimisation, encryption, and auditability by design to maintain compliance and public trust.
 
-## Operational Constraints
-Operational factors define how the system behaves post-deployment and what reliability thresholds it must meet.
-- **Hosting and Scaling**: Deployment will occur on a cloud-based environment with a fixed hosting budget. Horizontal scaling is allowed only within predefined cost ceilings.
-- **Availability**: Minimum 99 % uptime during business hours is required; maintenance windows should occur off-peak.
-- **Monitoring & Alerting**: Prometheus + Grafana will monitor system health, latency, and error rates. Alerts must be configured for response within 15 minutes during active support hours.
-- **Incident Management**: Root-cause analysis must be completed within 48 hours for any critical outage. Limited personnel availability necessitates automated alert escalation.
-- **Vendor Dependency Risk**: Failures in external APIs (e.g., payments or maps) must not cascade—fallback caching or queueing mechanisms are mandatory.
+The following diagram provides a high-level view of the stakeholder ecosystem in which a platform will operate.
 
-These constraints define the boundary between ambition and feasibility.
-They ensure that the architectural vision remains achievable within resource, regulatory, and operational realities while maintaining the quality drivers of trust, scalability, and usability defined earlier.
+![Figure 1: Platform Stakeholder Relationships](stakeholder_matrix.png)
+*Figure 1: Platform Stakeholder Relationships*
 
-# 3. Context and Scope
+# Context and Scope Analysis
+The Home Service Platform operates within a complex environment where consumers, small service providers, and regulators interact but remain weakly connected. The intent of a solution system should be to establish structured visibility and trust in an otherwise divided home-services market. This section describes the different contexts in which the system is positioned, the boundaries that define its responsibility, and the scope of its intended functions.
 
-This section defines the environment in which the platform operates identifying external systems, human actors, and contextual forces that influence its design.
-It explains what lies inside the system's scope versus what remains external, ensuring a shared understanding of boundaries, responsibilities, and interfaces before architectural modelling begins.
+## Operational Context
+Across urban settings, household customers often struggle to locate dependable tradespeople, while small and independent providers find it difficult to reach new clients or ensure consistent payment. 
 
-## System Context Overview
+The problem environment is characterized by three primary needs.
+- First, consumers require confidence that the individuals they hire are legitimate and that payments are processed securely.
+- Second, service providers require equitable access to customers, reliable income, and assurance that their work will be valued transparently.
+- Finally, regulatory institutions require that such exchanges comply with privacy, taxation, and labour-law frameworks.
 
-The platform acts as a digital mediator between customers seeking services and verified service providers. interacts with multiple external entities payment processors, location services, notification channels, and regulatory authorities while maintaining internal modules for matching, booking, payments, and feedback.
-
-The following high-level diagram (C4 Context View) illustrates the system's relationships with these external actors and services.
-![Finch-Report-C4-Context-Diagram.jpg](Finch-Report-C4-Context-Diagram.jpg)
-
-## Boundaries with the Environment
-
-The platform's logical boundary separates its core structure from third-party integrations.
-Internal functions include user authentication, provider verification, booking management, and transaction processing.
-External systems provide location data, payment settlement, and communication channels.
-
-From a deployment perspective, the boundary is enforced through RESTful APIs. No sensitive data (such as payment card information) is stored within the platform or the database.
-This separation supports compliance with privacy laws and simplifies future replacement of third-party providers without architectural overhaul.
+![Figure 2. Wardley Map of an Ideal Platform Ecosystem](Finch-Report-Wardley-Map.png)
+*Figure 2. Wardley Map of an Ideal Platform Ecosystem. See Appendix A for details*
+## Scope Analysis
+The scope of the Home Service Platform is centered on facilitating transparent, reliable, and organized digital interactions between customers and local service providers. Its primary purpose is to enable users to discover verified professionals, schedule and confirm appointments, make secure payments, and share feedback in a structured environment. By focusing on these coordination and information-management functions, the platform serves as a trusted intermediary rather than a direct service executor. This scope reflects a deliberate focus on strengthening trust, visibility, and fairness within the home-services marketplace.
 
 ## External Dependencies
+Every system operates with a specific network which introduces it to external dependencies that are out of its control. For an ideal platform, these dependencies represent services and institutions that enable proper functioning but are outside the platform owner's direct control. In the following table, we recognize such dependencies early on so that realistic expectations and boundaries can be set.
 
-| **External Entity / Service**                           | **Interaction Type**   | **Purpose / Data Exchanged**                               |
-|---------------------------------------------------------|------------------------|------------------------------------------------------------|
-| **Payment Gateway (e.g., Stripe / Razorpay)**           | HTTPS REST API         | Tokenized payment processing and refunds                   |
-| **Mapping & Location API (e.g., Google Maps)**          | HTTPS API / SDK        | Geolocation for provider matching and distance calculation |
-| **Communication API (SMS / Email Providers)**           | HTTPS REST API         | Booking confirmation and notifications                     |
-| **Identity Verification Service**                       | API / Webhook          | Background check and profile verification of providers     |
-| **Municipal / Regulatory Portals**                      | Periodic Data Exchange | Compliance audits and reporting                            |
-| **Analytics / Monitoring Tools (Prometheus / Grafana)** | Metrics Pull           | Operational health monitoring and alerting                 |
+| **External Entity / Service**      | **Interaction Type**   | **Purpose / Data Exchanged**                               |
+|------------------------------------|------------------------|------------------------------------------------------------|
+| **Payment Gateway**                | HTTPS REST API         | Tokenized payment processing and refunds                   |
+| **Mapping & Location API**         | HTTPS API / SDK        | Geolocation for provider matching and distance calculation |
+| **Communication API**              | HTTPS REST API         | Booking confirmation and notifications                     |
+| **Identity Verification Service**  | API / Webhook          | Background check and profile verification of providers     |
+| **Municipal / Regulatory Portals** | Periodic Data Exchange | Compliance audits and reporting                            |
+| **Analytics / Monitoring Tools**   | Metrics Pull           | Operational health monitoring and alerting                 |
+Table 1 – Key External Dependencies and Interaction Overview
 
+## External Risks
+A number of external risk factors cna be identified when taking into account the context and scope of the problem and its ideal solution. External risk factor discussion helps to safeguard wherever possible and to understand the overall risk profile platform possesses.
 
-## Forces in Context
-
-Several external and internal forces influence design and operations:
-- **Regulatory Force**: Data privacy regulations (GDPR / local privacy laws) and labour policies govern data handling and worker protection.
-- **Market Force**: User expectations for instant booking and mobile first experiences continue to rise, necessitating performance optimization and cross-device consistency.
-- **Technological Force**: Cloud cost optimization, API dependency management, and secure integration patterns affect design choices.
-- **Organizational Force**: Limited team size and MVP timeline require incremental delivery and feature prioritization using Agile methods.
-
-Understanding these forces ensures that architectural decisions balance innovation with practical feasibility.
-The strategic mapping of these forces is further visualized in sections ahead through a Wardley Map, highlighting the system's evolution and build vs buy decisions.
-
-
-## System Boundary Table
-| **Entity / Actor**         | **Inside System** | **Outside System** | **Interaction Type**                | **Notes**                                |
-|----------------------------|-------------------|--------------------|-------------------------------------|------------------------------------------|
-| **Customer Portal (UI)**   | Yes               | No                 | REST API calls to backend           | Core user interface for service requests |
-| **Service Provider App**   | Yes               | No                 | REST API calls / Push Notifications | Manages jobs and availability            |
-| **Admin Dashboard**        | Yes               | No                 | Internal web app                    | Used for moderation and operations       |
-| **Payment Gateway**        | No                | Yes                | HTTPS API calls                     | Processes transactions securely          |
-| **Maps API**               | No                | Yes                | HTTPS API calls                     | Provides geolocation and routing data    |
-| **Communication Services** | No                | Yes                | HTTPS API / SMTP                    | Sends notifications and alerts           |
-| **Municipal Portal**       | No                | Yes                | Periodic data submission            | Ensures compliance and auditability      |
-
-
-The context definition clarifies the platform's ecosystem and dependencies, ensuring alignment between functional expectations and integration boundaries.
-It establishes which components are internal to the system and which are external yet essential for value delivery.
-
-## Problem and Context Analysis - Storyline
-Usually, while analysing the problem and context, there is always a chance that key details get omitted or ignored, considering that a lot of moving parts are involved. While architecting, timelining a software's development, and understanding the software usage examples help to decide what features to prioritize, what components are missing, and how efforts need to be distributed over time.
-
-For the above problem and suggested Professional Home Services Platform, the following helps to capture the problem and storyline more crisply:
-1. Professional Home Services Platform would be a place where users can discover and book trusted and verified service providers for jobs like plumbing, electric work, salon treatment, cleaning, etc. (Vision and the main driving stakeholder)
-2. A key part of the platform is its search and discovery feature, where customer can describe their problem or needs, and they can be connected to a number of different service providers ranked based on their city to the customer (Architecture driven by usability attribute).
-3. Once a service is booked, the customer can interact with the provider in addition to both parties getting regular relevant notifications and real time status updates. Finally, the customer can give relevant feedback and rate the service they received (Scenarios as articulating function. Newer function emerges from subfunctions)
-4. The platform also incorporates real-time tracking through location services and external payment gateways for a smoother experience for both the service providers and customers (Knowing external dependencies and setting clear boundaries for the system's scope)
-5. To maintain trust, the platform verifies service provider profiles and conducts thorough background checks before adding a new profile (Security and privacy quality attribute).
-6. The platform grows and incorporates additional revenue by introducing featured listing and priority bookings for service providers and customers respectively (Sustainability through a feasible pricing model).
-7. For fair pricing of provider services in high demand circumstances (peak hours), the platform introduces surge pricing (Architecture must safeguard all stakeholder's interests and deliver benefit at a justifiable cost).
-8. To attract more users, newer technology and machine learning setups are assimilated for personalized search results, the platform incorporates additional service categories and starts scaling into suburban areas (Emphasis architecture that supports evolution. i.e. scalability and variability).
-9. Scaling to newer cities would involve introducing a mobile application and adding better responsive ui with multiple language support (Roadmapping for the future with feasible goals).
-
----
-# 4. Solution Strategy
-
-The solution strategy for the Professional Home Services Platform is centered on a microservice-based architecture that offers modularity, scalability, and maintainability. The system connects customers with verified service providers through a digital platform capable of handling booking, payment, review, and notification workflows.
-
-During the architectural evaluation phase, multiple styles were compared. A monolithic design was initially considered for its simplicity, easier development setup, and minimal operational overhead, which is particularly suitable for MVPs. However, it was deemed unsuitable for long-term scalability and independent feature evolution. The microservices approach, on the other hand, provides flexibility to scale services such as *search* and *payments* independently, promotes fault isolation, and supports parallel development across teams. This aligns better with the platform's core quality attributes: scalability, reliability, and maintainability.
-
-The system employs Spring Boot microservices, each responsible for a distinct domain such as *User Management*, *Provider Management*, *Booking and Scheduling*, *Payments*, *Notifications*, *Reviews*, and *Search*. These services communicate through RESTful APIs, orchestrated via a central API Gateway that enforces authentication and routes requests. Each microservice owns its database schema in Supabase, ensuring loose coupling and data autonomy.
-
-Security and privacy are key strategic goals. Authentication is handled using JWT/OAuth2, ensuring role-based access control for customers, providers, and admins. All sensitive data is encrypted both in transit (TLS) and at rest, ensuring GDPR compliance and user trust. The architecture also leverages Resilience for implementing retry, timeout, and circuit breaker patterns, which prevents cascading failures across microservices.
-
-Observability is another core design pillar. The solution integrates OpenTelemetry and Prometheus for distributed tracing and metric collection, along with Grafana dashboards to visualize health, latency, and performance metrics. This supports proactive monitoring and fast issue resolution.
-
-The system is containerized using Docker and orchestrated via Kubernetes, which supports horizontal scaling and automated deployment through CI/CD pipelines. This prepares the system for future integration with internal developer platforms (IDPs) to standardize deployments and accelerate delivery.
-
-In summary, the chosen architecture balances simplicity for initial deployment with flexibility for future expansion. It supports independent evolution of services, efficient fault handling, and seamless scalability, ensuring the platform remains future-proof as user traffic and feature complexity grow.
-
-![Wardley Map of Platform Components](./Finch-Report-Wardley-Map.png)
-
+- Market and Adoption Risks: The success of a platform depends heavily on user adoption across both consumers and service providers. Resistance from small or informal workers to adopt digital tools, combined with fluctuating customer demand in different seasons or economic conditions, could slow platform growth. Competition from established or regionally dominant service platforms also poses a threat, as users may prefer familiar ecosystems.
+- Regulatory and Legal Risks: The evolving nature of labor and data-protection laws presents ongoing compliance challenges. Amendments to frameworks such as the General Data Protection Regulation (GDPR) could require policy updates, privacy framework revisions, or changes to verification processes. Failure to adapt swiftly may result in legal penalties.
+- Operational and Dependency Risks: As a platform relying on external dependencies for integral endpoints, a number of dependency related risks are introduced. Service disruptions, policy changes, or data breaches in external systems can affect user experience and transaction reliability.
 
 ---
 
-# 5. Building Block View
+# Domain Analysis
 
-The building block view provides a structural decomposition of the system into its main components and describes how they interact to deliver the platform's functionality. The platform follows a layered, service-oriented design**, with each microservice responsible for a well-defined business domain.
+Having established the operational context, scope boundaries, and external dependencies of the platform, we now decompose the problem domain into its constituent concepts and bounded contexts. This domain analysis provides the foundation for architectural decisions by identifying the core entities, their behaviors, and the logical boundaries that will shape service decomposition.
 
-At the top level, the API Gateway acts as the single point of entry, managing routing, authentication, and load balancing. It ensures that requests are directed to the appropriate service while maintaining consistent security and logging policies.
+The solution domain deals with connecting individuals (customers) that require the help of qualified professionals such as plumbers, electricians, handymen etc., to provide them at-home services, it benefits both the customer and the provider as the customer gets their problem sorted out, and the provider can get a wider reach through the system. Our solution, therefore, must effectively act as an intermediary which must facilitate discovery, scheduling, communication and payment between the parties.
 
-The **User Management Service** handles registration, authentication, and user role assignments (admin, customer, provider). It also manages session tokens and user data retrieval.
+## Core Domain Concepts and Elements
 
-The **Service Provider Management Service** manages provider verification, document uploads, and availability schedules. It enforces status transitions between verified and active states.
+While designing the system to ensure that it satisfies the intended core workflows of our system which is:service discovery, booking, communication, and fulfillment. We must first have a foundation to build on top of. This is why it is important to identify the core concepts of our domain, as these act as structural elements guiding the entire building process of our system. The core domain concepts of our system are as follows:
 
-The **Booking and Scheduling Service** is at the core of the platform's workflow, responsible for managing bookings, resolving scheduling conflicts, and maintaining service availability. It coordinates with both the Payment Service for pre-payments and refunds and the **Notification Service** for real-time updates.
+| Concept             | Description                                                                                                     |
+|---------------------|-----------------------------------------------------------------------------------------------------------------|
+| **Customer**        | A person or entity seeking to book a home service.                                                              |
+| **Provider**        | A verified service provider offering expertise in specific home services.                                       |
+| **Service**         | A specific type of task offered on the platform (e.g., Plumbing, Cleaning, Electrical Repair).                  |
+| **Service Request** | A customer's request for a specific service, including location, timing, and description.                       |
+| **Booking**         | A confirmed agreement between a customer and provider for service delivery.                                     |
+| **Availability**    | Determines if a provider is available to accept jobs.                                                           |
+| **Location**        | Geographic data to support service matching.                                                                    |
+| **Payment**         | The transaction tied to service fulfillment.                                                                    |
+| **Review / Rating** | Post-service feedback from customers, used to build provider reputation.                                        |
+| **Verification**    | The process for validating a provider's credentials or identity.                                                |
+| **Notification**    | Communication events triggered to inform users about important actions (e.g., booking confirmation, reminders). |
 
-The **Payment Service** processes transactions securely using third-party gateways such as iDEAL and card networks. It maintains transaction logs and ensures atomicity through compensating transactions when failures occur.
+## Domain Model
 
-The **Notification Service** handles user alerts via email, SMS, or push notifications. It supports fallback logic to ensure message delivery even when one channel fails.
+Now that we have all the core domain concepts and elements listed out, we can go further and document their actions in the system and their interactions, doing so would help us steer the building process in the right direction.
 
-The **Reviews and Ratings Service** collects and manages feedback after job completion. This contributes to trust and transparency for future customers.
-
-Finally, the **Search Service** powers discovery using indexed queries and filtering logic to match users with providers based on price and rating.
-
-These services communicate through well-defined REST APIs and maintain individual Supabase schemas to ensure **bounded contexts**. Each microservice can be independently deployed and scaled, minimizing inter-service dependencies.
-
-At the infrastructure layer, **logging, observability, and security** are crosscutting concerns applied uniformly across all modules. A **containerized deployment** model using Docker and Kubernetes ensures elasticity and enables blue-green deployments.
-
-A tabular view summarizes the components:
-
-| **Service**  | **Responsibility**                 | **Key Technology**        |
-|--------------|------------------------------------|---------------------------|
-| User         | Authentication and Role Management | Spring Boot, Supabase     |
-| Provider     | Verification and Availability      | Spring Boot, Supabase     |
-| Booking      | Scheduling and Conflict Resolution | Spring Boot, REST         |
-| Payment      | Transactions and Refunds           | Supabase, iDEAL API       |
-| Reviews      | Ratings and Feedback               | Spring Boot               |
-| Notification | Messaging and Alerts               | Kafka or SMTP             |
-| Search       | Discovery and Filtering            | Supabase, SQL or Indexing |
-
-This modular design ensures high cohesion within services, loose coupling between them, and flexibility for future feature extensions or scaling.
+The following figure represents the mapping of the bounded contexts to provide more clarity for the domain model and element level actions and interactions in the system.
+<img src="./bounded_context.png" alt="Context Map" height="800" width="800">
+*Figure 3 : Bounded Context Diagram (See Appendix B for details on each context)*
 
 ---
 
-# 6. Runtime View
+# Quality
 
-The runtime view illustrates how the system behaves during execution, focusing on how microservices interact to realize the main user scenarios. The system supports multiple workflows such as booking, subscription management, and provider onboarding, all orchestrated through asynchronous and synchronous interactions between services.
+Having established the domain structure and bounded contexts, we now turn to the quality attributes that the platform must exhibit to fulfill stakeholder needs and address the challenges identified in the problem analysis. Quality goals emerge directly from stakeholder requirements and guide architectural decisions detailed in later sections.
 
-A typical flow begins with a customer logging in through the User Management Service. Authentication tokens are issued by the API Gateway using JWT. The customer then searches for a required service through the Search Service, which queries provider data and ranks results based on proximity, ratings, and availability.
+## Quality Goals
+The quality goals of the platform emerge directly from the earlier analysis of challenges, stakeholder needs, and shortcomings in existing systems. These goals express the essential attributes that the proposed solution must demonstrate to be effective, trustworthy, and sustainable. They provide the foundation for later design and implementation decisions.
 
-Once a provider is selected, the Booking Service manages slot reservation, checks availability from the Provider Service, and generates a booking confirmation. The Payment Service is invoked for secure transactions, integrating with external payment gateways such as iDEAL. When the payment is confirmed, the Notification Service sends alerts to both customer and provider.
+## Quality Requirements
+The main expected quality requirements of the Home Service booking system are discussed below.
 
-During this runtime flow, system qualities such as usability and performance are ensured by maintaining short response times and smooth transitions between stages. Reliability is reinforced by circuit breakers and retry mechanisms that prevent partial failures from affecting the end-user experience.
+| Quality Attribute   | Importance and Available Architectural Approaches                                                                                                                                                       |
+|---------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| **Reliability**     | Critical for trust in bookings and payments. Can be achieved through service boundary isolation with bulkhead patterns, preventing failure propagation across domains.                                  |
+| **Scalability**     | Essential for growth. Can be enabled by decomposition into independently deployable services aligned with business capabilities, allowing selective scaling based on demand patterns.                   |
+| **Availability**    | Required for 24/7 operation. Can be supported through geographic redundancy architecture, stateless service design, and elimination of single points of failure.                                        |
+| **Security**        | Fundamental for user trust and regulatory compliance. Can be implemented through defense-in-depth strategy with security controls at service boundaries and graduated authentication requirements.      |
+| **Maintainability** | Necessary for sustainable evolution. Can be facilitated by clear service boundaries, layered architecture within services, and explicit interface contracts between components.                         |
+| **Usability**       | Critical for adoption. Can be influenced by architectural decisions that minimize workflow latency, such as asynchronous processing for non-critical paths and responsive service composition.          |
+| **Performance**     | Important for user satisfaction. Can be addressed through strategic caching layer placement, asynchronous processing patterns for background operations, and service boundary optimization.             |
+| **Flexibility**     | Required for market adaptation. Can be supported by loosely coupled service architecture enabling independent evolution of business capabilities and integration of new service domains.                |
+| **Testability**     | Essential for quality assurance. Can be enabled by clear separation of concerns, explicit service interfaces, isolated bounded contexts, and observable system behavior through defined contracts.      |
+**Table 2 – Quality Requirements**
 
-The Admin runtime flow differs slightly, as admins access the Provider Service to verify documents and update provider status. They can also use back-office interfaces to manage disputes or support tickets. Notifications and emails are automatically triggered upon status changes or issue resolutions.
+### Attribute Derivation
 
-To enhance observability, runtime data from each microservice is traced through OpenTelemetry and visualized using Grafana dashboards. Metrics such as request latency, throughput, and error rates are monitored continuously.
+These quality attributes emerge directly from the platform's operational context and stakeholder requirements.
+Busy users seeking home services on demand require high availability for 24/7 access,
+usability for efficient booking flows, and reliability ensuring their bookings complete successfully.
+The multi-sided marketplace model involving numerous providers and financial transactions necessitates scalability to accommodate growth and security to protect sensitive data.
+Geographic and service category expansion requires flexibility in the architecture and maintainability to sustain long-term evolution without accumulating technical debt.
 
-The positive flow duration, a key metric derived from integration testing, measures the time from booking initiation to confirmation, providing insights into real-world responsiveness.
+## Key Quality Attributes for Stakeholders
 
-Each runtime scenario is designed to reflect a specific quality goal. For example:
-- **Booking flow → Usability** (fast and intuitive flow)
-- **Payment flow → Security and Reliability**
-- **Notifications → Availability**
-- **Admin operations → Maintainability and Flexibility**
+Different stakeholders prioritize different quality attributes based on their interaction with the platform:
 
-In future iterations, the system may adopt event-driven communication using Kafka to reduce coupling and improve asynchronous updates.
+### Customers (End Users)
+- **Usability** (Critical): Simple, intuitive booking flow with minimal steps from search to confirmation
+- **Availability** (Critical): 24/7 platform access, especially for urgent home service needs
+- **Performance** (High): Fast search results (<2s), quick booking confirmation, responsive interface
+- **Security** (High): Confidence that payment information and personal data are protected
+- **Reliability** (High): Trust that bookings won't be lost, notifications will arrive, and providers are vetted
 
-Overall, the runtime view demonstrates how modular services collaborate seamlessly through well-defined interfaces, ensuring the platform remains reliable, performant, and user-friendly even under scaling loads.
+### Service Providers
+- **Availability** (Critical): Dependable access to job postings and customer bookings without downtime
+- **Usability** (Critical): Easy-to-use dashboard for managing availability, accepting jobs, and communicating
+- **Reliability** (High): Accurate payment processing and timely fund transfers
+- **Performance** (Medium): Responsive notification system for new booking opportunities
+- **Security** (Medium): Protection of identity verification documents and financial information
 
-The complete architectural concept, including analysis of existing solutions and pattern selection, is documented in Section 9 (Architecture Decisions). The diagram below visualizes the initial system concept:
+### Platform Owner/Business
+- **Scalability** (Critical): Ability to onboard more users and providers without infrastructure overhaul
+- **Maintainability** (Critical): Low cost of adding features, fixing bugs, and adapting to market changes
+- **Flexibility** (Critical): Quick expansion to new service categories and geographic regions
+- **Security** (High): Protection from fraud, data breaches, and regulatory compliance failures
+- **Performance** (High): User satisfaction and conversion rates depend on response times
+- **Testability** (High): Ability to validate features quickly and catch issues before production
 
-![img.png](img.png)
+### Operations/DevOps Team
+- **Maintainability** (Critical): Clear service boundaries, good documentation, understandable codebase
+- **Testability** (Critical): Automated tests, monitoring, and debugging capabilities
+- **Reliability** (High): Fault isolation prevents cascading failures requiring urgent intervention
+- **Performance** (Medium): Observable metrics and profiling tools to identify bottlenecks
+- **Scalability** (Medium): Infrastructure that scales predictably without manual intervention
+
+### Regulatory/Compliance
+- **Security** (Critical): Data protection, encryption, and access controls meet legal requirements
+- **Reliability** (Critical): Audit trails, data retention, and system logs for compliance verification
+- **Availability** (High): Records must be accessible for audits and investigations
+- **Testability** (Medium): Demonstrable verification processes for provider background checks
+
+---
+
+# Solution Strategy
+Solution strategy directly draws from the concepts established in **Domain Analysis** and translates those concepts into broader solution-level goals. Though this section is named as "Solution Strategy" it doesn't explicitly focus on the implementation details but rather focuses on high-level platform goals that define how the system should behave, what it must support, and what outcomes it must reliably deliver for both users and operators.
+
+## Needs of a Two-Sided Platform
+
+The platform serves two primary stakeholder groups as already mentioned in the previous section: customers and service providers. Their needs are different, but the system must balance both sides effectively to ensure that the platform remains useful and relevant to all participants over time. The values to be derived from the system for the two primary stakeholders are:
+- **Customers** require a trustworthy, convenient way to discover and book verifed providers for home services.
+- **Providers** seek visibility, fair compensation, and operational tools to manage their service offerings and schedules
+
+The solution must satisfy both of these sides without favouring one over the other. Therefore the functioning logic of our system needs to be neutral, where the platform itself acts as a mediator that ensures reliability, transparency, and control for both the sides.
+
+## Ensuring Trust and Accountability
+
+This is a domain, where the platform essentially assigns a "stranger" (from the point of view of the customer) to provide a service, in cases like this trust becomes non-negotiable. Therefore, the platform must ensure verified participation, enforce rating-based accountability, and provide transparency in communication, service history and provider performance.
+
+## Autonomy and Flexibility
+
+Both the cutomer and the provider expect some amount of control over their choices and interactions.
+
+- **Customers** must be able to choose services, compare providers, and manage bookings without any friction.
+- **Providers** need autonomy over their availability, and pricing models.
+
+The solution therefore must support decentralized control of key actions, while still facilitating coordination, matching, and workflow automations (such as: once a service is completed ---> prompt the customer for payment).
+
+## Operational Transparency
+
+From the confirmation of the booking to payment receipts, the user expects the system to provide timely and clear communication. An ideal solution strategy would be to include real-time event tracking, status visibility and fail-safe notifications to ensure that the user is always informed of important actions.
+
+## Scalability and Adaptability
+
+Though the platform might initially focus on a limited geography, service types, the solution must be able to:
+
+- Onboard more users over time.
+- Expand to new service categories
+- Support Promotional campaigns, seasonal fluctuations(for instance, surge pricing for heater repairs during the winter), or policy changes
+
+The solution strategy must allow for flexible scaling of the service capabilities, allowing critical functions such as booking management, transaction processing to operate and grow independently. The independence is scalability is necessary as the demand for the components within the system is not uniform. Scalability and adaptability are the most important factors in determining the long-term viability of the system
+
+## Platform Reliability
+
+The platform will process time-sensitive, real-world data. If a booking fails to go through, or a payment is lost, the impact is immediate and damaging. The solution must ensure system-wide data consistency, graceful failure handling and high availability. Reliability is not just a technical goal but a strategic requirement as a **missed appointment is a failed experience** for both the customer and the provider
+
+## Revenue Model
+
+The platform currently enables providers to set their own per-hour rates for the services, ensuring flexible and transparent pricing for the customers, and the initial registration for both providers and the customers is free of cost for now.
+
+Apart from this, we also have plans to introduce subscription plans for both providers and customers. Providers can benefit from priority listing and enhanced visibility through promotional ads, while customers may access perks such as priority booking, exclusive discounts, or early access to new features. This subscription model would help generate the revenue to sustain our platform.
+
+Though the platform currently doesn't take any direct cuts from the transactions, as the initial focus is on building trust and expanding the user base. Future enhancements may introduce additional incentive mechanisms and promotional tools to further spread out the revenue streams as the platform matures.
+
+## Roadmap
+
+Now that we have set the foundations, we can now construct a roadmap for the building process for our system. The below roadmap shows the intended building plan of our **System**.
+
+<img src="./roadmap.png" alt="Roadmap" height="800" width="1120">
+Figure 4: Roadmap Diagram
+
+---
+# Architectural Decisions
+
+The architectural decisions documented here emerge from the quality attribute requirements and stakeholder priorities established in preceding sections. These decisions follow a deliberate progression: first selecting the overall architectural style that provides the structural foundation, then determining how services manage their data within that structure, and finally establishing how those services coordinate across boundaries when workflows span multiple components. Each decision builds on previous choices, creating an internally consistent architecture that addresses the platform's heterogeneous requirements.
+
+## Decision Point 1: Architectural Style Selection
+
+### Context and Motivation
+
+The architectural style establishes the fundamental structure that shapes how the system satisfies its quality requirements. Bass et al. [1] characterize architectural styles as collections of design decisions applicable within specific development contexts that constrain subsequent system-specific decisions while eliciting beneficial qualities. For platforms serving multiple stakeholder groups with workflows exhibiting different scalability and reliability characteristics, this initial style selection carries implications that ripple through every subsequent design choice.
+
+### Evaluation Approach
+
+The architectural style must support:
+- **Independent scaling** of high-demand service domains (search, payment processing)
+- **Fault isolation** to prevent cascading failures across critical workflows
+- **Parallel evolution** enabling multiple teams to develop independently
+- **Variable performance requirements** across different service types
+- **Operational feasibility** within team capability constraints
+
+### Alternative 1: Monolithic Architecture
+
+Monolithic architecture organizes all platform functionality within a single unified codebase and deployment unit [1]. Components interact through in-process method calls while sharing a common data model within the same runtime environment. The approach offers operational simplicity through unified deployment, maintains data consistency via local ACID transactions, and reduces initial development overhead with conventional debugging workflows.
+
+The monolithic model encounters scaling limitations as systems mature. Resource allocation operates on an all-or-nothing basis where the entire application replicates to address localized demand increases, creating substantial inefficiency. Component failures propagate across functional boundaries without isolation mechanisms. A memory leak in search functionality can destabilize payment processing despite their logical separation. Growing development teams face coordination overhead from tight coupling, while the single deployment unit compounds release risk. The shared technology stack constrains domain-specific optimization. Search operations benefit from aggressive caching and eventual consistency models, yet these conflict with payment processing requirements for immediate consistency and audit trail integrity.
+
+These characteristics create fundamental misalignment with the platform's requirements. Search, booking, payment, and provider management exhibit distinctly different demand patterns and scaling behaviors that cannot be addressed through uniform replication. The absence of fault isolation boundaries directly contradicts reliability requirements for financially critical payment processing.
+
+### Alternative 2: Service-Oriented Architecture (SOA)
+
+Service-Oriented Architecture emerged from enterprise integration challenges and decomposes functionality into discrete services communicating through a central enterprise service bus using standardized protocols under centralized governance [2]. The model provides clear service modularity with reusable components, standardized contracts, and governance mechanisms that ensure architectural consistency. Decades of enterprise adoption have produced well-established patterns and mature tooling ecosystems.
+
+The centralized ESB architecture introduces constraints that conflict with platform requirements. All inter-service communication flows through this single infrastructure layer, creating both a potential bottleneck and a point of failure. Formal governance processes that ensure consistency simultaneously slow iterative development cycles as contract changes require centralized approval. The mediation layer adds latency to every interaction, while heavyweight infrastructure increases operational complexity. Enforced standardization prevents domain-specific optimization. Real-time payment processing and asynchronous analytics must use identical protocols despite their fundamentally different characteristics.
+
+The central bus architecture contradicts the platform's independent scalability requirements. Formal governance conflicts with the rapid iteration cycles typical of customer-facing marketplace platforms where competitive advantage derives partly from deployment velocity.
+
+### Alternative 3: Microservices Hybrid Architecture (Selected)
+
+Microservices architecture decomposes the platform into small, independently deployable services organized around business capabilities, communicating through lightweight protocols with decentralized governance [3] [4]. Each service owns its data, deployment pipeline, and technology choices, aligning with bounded contexts from domain-driven design [11]: User Management, Provider Management, Booking, Payment, Search, Notification, and Rating domains.
+
+The architecture enables independent scaling, fault isolation, and parallel team development. Search services scale horizontally during demand spikes without affecting payment infrastructure. Service boundaries prevent cascading failures—notification issues don't impact booking or payment workflows. Technology choices optimize per domain: search prioritizes caching and read performance, while payment emphasizes consistency and audit trails.
+
+However, microservices introduce distributed system complexity requiring sophisticated observability, service discovery, and coordination patterns. Data consistency requires saga patterns rather than simple ACID transactions, and network communication introduces latency requiring careful API design.
+
+For the Home Service Platform, the microservices hybrid approach addresses heterogeneous workflow requirements. Critically, the booking service is designed with configurable processing modes: synchronous orchestration for immediate consistency where booking, payment, and slot reservation coordinate directly; or asynchronous event-driven mode where requests process through event streams for higher throughput with eventual consistency. This configuration-driven flexibility allows adaptation to vary load and consistency requirements without architectural redesign, demonstrating designing for variability at critical decision points.
+
+### Alternative 4: Modular Monolith
+
+The modular monolith maintains a single deployment unit while imposing rigorous internal module boundaries through architectural constraints [5]. Modules—User Management, Provider Management, Booking, Payment, Search—interact through well-defined APIs within the same process. This provides clear separation without distributed system complexity, straightforward data consistency through local transactions, and lower operational overhead. It offers an evolutionary path toward microservices if needed.
+
+However, modules cannot scale independently—additional search capacity requires replicating the entire monolith including unneeded payment and notification modules. Deployment coupling persists, and module boundary violations are easier than across physical service boundaries. The single failure domain limits isolation benefits.
+
+For the Home Service Platform, the modular monolith cannot address independent scaling requirements fundamental to quality attributes. Search and payment have dramatically different scaling characteristics, and the shared deployment conflicts with parallel team development at scale.
+
+### Decision and Rationale
+
+**Selected Architecture: Microservices Hybrid**
+
+The microservices hybrid architecture is selected for its alignment with critical quality attributes: scalability through independent service scaling, reliability through fault isolation, maintainability via reduced coordination overhead, and flexibility enabling domain-specific optimization.
+
+Richardson [4] identifies independent scaling as the primary driver for microservices in multi-tenant platforms. Search services handle bursty read-heavy traffic during peak periods while payment processing maintains consistent capacity with strict consistency guarantees. Service boundary isolation prevents cascading failures [3]—payment remains available even when search experiences degradation, protecting revenue-critical paths.
+
+The hybrid nature addresses varying workflow requirements. The booking service operates in two configurable modes: synchronous orchestration for immediate consistency where booking, payment, and slot reservation coordinate directly; or asynchronous event-driven mode publishing requests to event streams for higher throughput with eventual consistency. This configuration-driven flexibility acknowledges the consistency-throughput tradeoff Garcia-Molina and Salem [12] identify as fundamental to distributed systems, allowing optimization for immediate feedback during normal operations while shifting to higher-throughput processing during peak demand without architectural redesign.
+
+The platform accepts operational complexity through investment in observability patterns—distributed tracing, centralized logging, and metrics aggregation—justified by architectural benefits in scalability, reliability, and team autonomy [4] [6]. The architecture aligns with domain-driven design bounded contexts [11]: User Management, Provider Management, Booking, Payment, Search, Notification, and Rating domains evolve independently while coordinating through well-defined interfaces.
+
+---
+![Microservice Diagram.png](Microservice%20Diagram.png)
+*Figure 5: Microservice Diagram*
+This is the architecture diagram with each microservice and its interactions.
+
+## Decision Point 2: Data Management Strategy
+
+### Context and Motivation
+
+In distributed architectures, data management strategy fundamentally impacts service autonomy, consistency guarantees, and operational complexity. Richardson [4] identifies data management as "the most significant challenge in microservices architectures," requiring careful tradeoffs between service independence and data consistency.
+
+### Evaluation Approach
+
+The data management strategy must balance:
+- **Service autonomy** enabling independent evolution without data-layer coupling
+- **Data consistency** for critical transactional workflows (booking, payment)
+- **Query flexibility** for cross-service reporting and analytics
+- **Operational feasibility** within infrastructure and team capabilities
+- **Independent scalability** allowing services to optimize data storage per domain
+
+### Alternative 1: Shared Database
+
+The shared database pattern has all services access a unified database schema with shared tables [7]. This offers operational simplicity with ACID transactions spanning service domains, straightforward cross-service queries through database joins, and simpler initial development. The single database infrastructure provides unified backup and management.
+
+However, this creates fundamental coupling undermining microservices' autonomy. Database-level coupling prevents independent service evolution—Payment cannot refactor schemas without coordinating with all services querying payment tables. The database becomes a scaling bottleneck preventing domain-specific optimization, and the pattern violates bounded context principles [11] where domains should own their data models.
+
+For the Home Service Platform, this creates the coupling microservices aim to eliminate. Payment schema changes would require coordinating with search deployments, and the database bottleneck means search traffic spikes contend with payment processing for resources.
+
+### Alternative 2: Database per Service (Selected)
+
+Each microservice owns an exclusive database schema, with cross-service data access only through service APIs [4] [8]. This delivers complete service autonomy—Payment can restructure schemas without impacting Booking or Search. Independent scaling enables domain-specific optimization: search deploys read replicas and caching for high-throughput reads while payment prioritizes consistency and audit trails. Technology diversity allows optimal storage per domain, and fault isolation prevents database failures from cascading. The pattern aligns with bounded context principles [11].
+
+However, distributed data requires sophisticated patterns. Data consistency needs saga patterns rather than simple ACID transactions. Cross-service queries require API composition introducing latency versus database joins. Data duplication may be necessary for performance, and eventual consistency adds application complexity. Multiple databases increase operational overhead.
+
+For the Home Service Platform, this supports independent evolution. Payment requires consistency and audit trails while search prioritizes read optimization and caching. Separate databases enable domain-specific optimization without compromise.
+
+### Alternative 3: Shared Database with Private Tables
+
+This pattern maintains a single database instance with table-level ownership where services have exclusive tables but share infrastructure [9]. This offers partial service autonomy, simpler operations than fully separate databases, and technically feasible cross-service queries for analytics. Shared infrastructure reduces operational burden.
+
+However, the shared infrastructure undermines both autonomy and simplicity. Database upgrades affect all services simultaneously, and the instance remains a scaling bottleneck—search load impacts payment performance. The soft boundary creates a temptation to bypass APIs through direct table access, gradually eroding service boundaries. Fault isolation is incomplete, and unclear ownership leads to boundary violations over time.
+
+For the Home Service Platform, this provides neither full autonomy for independent evolution nor simplicity of unified databases.
+
+### Decision and Rationale
+
+**Selected Strategy: Database per Service**
+
+Database per service is selected for alignment with microservices autonomy and heterogeneous data requirements. Newman [3] emphasizes that "database-level coupling is one of the most common causes of microservices failures." Exclusive ownership enables independent evolution—Payment can refactor schemas without coordinating with Search or Booking, directly supporting maintainability by eliminating coordination bottlenecks.
+
+The decision aligns with Evans' domain-driven design principles [11] where data ownership follows bounded contexts. Each service owns its domain data completely, matching business capability boundaries. Independent scaling addresses platform requirements: payment requires consistency and audit trails with predictable volumes; search prioritizes read performance and caching with bursty traffic. Separate databases enable domain-specific optimization—search deploys read replicas while payment maintains write-optimized storage.
+
+The architecture addresses distributed data tradeoffs through deliberate patterns. The saga pattern [12] handles multiservice workflows like booking spanning Booking, Payment, and Notification services. Event-driven choreography handles eventual consistency workflows. API composition coordinates real-time aggregation, CQRS separates read/write models for reporting, and data replication into analytics stores handles cross-service joins.
+
+Operational complexity is addressed through infrastructure automation and standardized patterns, justified by benefits in service autonomy, independent scaling, and fault isolation supporting critical quality attributes.
+
+---
+
+![Async Sequence Diagram.png](Async%20Sequence%20Diagram.png)
+*Figure 6: Async Sequence Diagram*
+
+## Decision Point 3: Distributed Transaction Management
+
+### Context and Motivation
+
+Multi service workflows—such as booking creation spanning Booking, Payment, and Notification services—require consistency guarantees without resorting to distributed ACID transactions, which violate service autonomy and create tight coupling [12]. The architectural challenge lies in maintaining logical consistency across service boundaries while preserving the independence and fault isolation that justify microservices adoption. The solution must balance data consistency, maintaining coherent state across services, service autonomy preserving independent deployability, failure handling gracefully managing partial failures, operational visibility enabling monitoring and debugging, and performance minimizing coordination overhead.
+
+### Alternatives and Selection
+
+**Two-Phase Commit (2PC)** represents the traditional approach where a coordinator ensures all participating services commit or rollback atomically through prepare and commit phases [13]. While 2PC provides strong ACID guarantees familiar from monolithic database transactions, it introduces blocking locks that tightly couple services during transaction execution. The coordinator becomes a single point of failure—if it crashes between phases, services remain blocked holding locks and reducing availability. For the Home Service Platform, 2PC would hold distributed locks across Booking, Payment, and Notification services during critical user-facing booking operations, creating exactly the cascading availability issues and tight coupling that microservices architecture aims to prevent. A failure in Notification service would block Payment processing, violating fault isolation requirements essential for revenue protection.
+
+---
+![Provider Sequence Diagram](Provider-Onboarding.png)
+*Figure 7 : Provider Onboarding Sequence Diagram*
+---
+
+**Saga Pattern - Orchestration (Selected)** addresses distributed transaction needs through a central orchestrator coordinating sequential service steps with compensating transactions providing rollback semantics without distributed locks [12]. Garcia-Molina and Salem's seminal work [12] demonstrates that sagas provide sufficient consistency guarantees for business transactions while avoiding the blocking behavior and tight coupling of traditional distributed transactions. The orchestrator manages workflow state, invoking each service step sequentially and tracking completion. If any step fails, the orchestrator executes compensating transactions for previously completed steps in reverse order, maintaining logical consistency through application-level rollback.
+
+This approach delivers critical advantages for customer-facing platforms. The orchestrator provides centralized workflow visibility essential when support teams debug booking failures—they can query a single component to determine which step failed, what compensation occurred, and whether manual intervention is needed. Richardson [4] observes that orchestration "makes the workflow explicit and easier to monitor," providing operational visibility that distributed choreography cannot match. Crucially, the orchestrator introduces no blocking locks—services execute their steps independently and return results without waiting for other services or holding resources, preserving service autonomy and fault isolation.
+
+**Saga Pattern - Choreography** takes a fully distributed approach where services react to events without central coordination [12]. Services publish events when completing operations, and other services subscribe to trigger their processing steps. While this maximizes service autonomy by eliminating coordination dependencies entirely, choreography introduces significant operational complexity. Workflow logic distributes across multiple services, making it difficult to comprehend complete booking flows. Debugging requires correlating events across services through distributed tracing without centralized workflow state. For customer-facing bookings requiring immediate feedback and clear error handling, choreography's operational complexity outweighs autonomy benefits.
+
+### Decision Rationale
+
+The platform applies orchestration to consistency-critical workflows where visibility and clear error handling are essential—booking creation and provider verification require centralized coordination to support operational requirements and stakeholder expectations. The architecture reserves choreography for eventual-consistency-tolerant workflows where maximum autonomy is preferred—analytics updates, audit logging, and certain notification delivery scenarios use event-driven choreography, allowing those workflows to scale independently without centralized coordination overhead. This hybrid approach recognizes that different workflows have fundamentally different consistency and visibility requirements, applying orchestration where benefits justify coordination overhead and choreography where autonomy and scalability matter most.
+
+---
+
+# Quality Attribute Tradeoffs
+
+Having established the architectural decisions—microservices hybrid architecture, database-per-service pattern, and saga-based distributed transaction management—we now examine the inherent tradeoffs between quality attributes that these decisions navigate. Quality attributes frequently conflict, creating tension points where improving one attribute degrades another. Bass et al. [1] characterize these tradeoffs as fundamental to architectural decision-making, requiring deliberate analysis to balance competing requirements. The platform faces several critical tradeoffs that shape architectural choices.
+
+## Security vs. Performance
+
+Comprehensive security measures including authentication, authorization checks, and data protection mechanisms introduce processing overhead that increases response latency and reduces throughput [22]. Each security layer adds computational cost and network round-trips that accumulate across distributed service calls.
+
+A tiered security model addresses this tradeoff by applying proportionate controls based on risk. Public-facing read operations such as provider search operate with minimal authentication barriers to optimize performance, while transactional operations involving bookings and payments enforce strict authentication and authorization at service boundaries. Verification workflows execute asynchronously, separated architecturally from user-facing request paths to maintain responsiveness while ensuring security compliance. This approach recognizes that different operations carry different risk profiles and adjusts security overhead accordingly.
+
+## Scalability vs. Consistency
+
+Horizontal scaling of distributed services complicates maintaining strong consistency guarantees, particularly for transactional workflows spanning multiple bounded contexts [14]. The CAP theorem [23] establishes that distributed systems must choose between consistency and availability during network partitions, with scalability often requiring eventual consistency models.
+
+The architecture provides dual processing models addressing different consistency requirements. Synchronous orchestration serves operations requiring immediate consistency, while event-driven choreography handles operations tolerant of eventual consistency. Critical transactional workflows maintain consistency within single service boundaries where ACID guarantees apply naturally. Cross-service coordination accepts eventual consistency to enable independent scaling. The booking domain incorporates conflict resolution through optimistic concurrency control patterns, detecting and resolving conflicts when they occur rather than preventing them through locking.
+
+## Availability vs. Security
+
+Stringent security policies including strict authentication gates, aggressive anomaly detection, and restrictive access controls can inadvertently block legitimate access and reduce system availability [22]. Security measures that protect against threats simultaneously create friction that impacts user experience and system accessibility.
+
+Graduated security zones implement defense-in-depth principles calibrated to minimize false rejection of legitimate requests. Geographic distribution and redundancy patterns prioritize availability, while security controls position at appropriate boundaries rather than applying uniformly across all services. This recognizes that different services require different security postures based on their exposure and the sensitivity of data they handle.
+
+## Flexibility vs. Performance
+
+Service-oriented architectures provide deployment independence and technology heterogeneity while introducing network boundaries, serialization overhead, and coordination complexity that impact end-to-end performance [3]. Each service boundary adds latency and complexity compared to monolithic in-process calls.
+
+Services bound according to domain-driven design principles minimize inter-service communication requirements [11]. The architecture distinguishes between synchronous request-response patterns for user-facing operations requiring immediate feedback and asynchronous messaging for background processes. Strategic caching at gateway and service boundaries reduces redundant cross-boundary calls while maintaining acceptable data freshness.
+
+## Maintainability vs. Performance
+
+Architectural patterns prioritizing separation of concerns, abstraction layers, and loose coupling introduce indirection that impacts performance compared to direct, tightly-coupled implementations [24]. The tradeoff between clean architecture and raw performance has been well-documented in software engineering literature.
+
+The architecture accepts measured performance costs favoring long-term maintainability. Services follow layered architecture patterns with distinct separation between external interfaces, business logic, and data access concerns. Abstraction points appear strategically at variation points such as pluggable booking processing strategies rather than prematurely throughout the system. System evolution costs typically dominate marginal runtime performance differences over the platform lifecycle.
+
+## Usability vs. Security
+
+Security requirements including strong authentication, frequent re-validation, and multistep authorization create friction in user workflows that degrades user experience [22]. Each security checkpoint adds steps and latency to user interactions.
+
+Progressive security patterns employ reduced barriers for initial interactions, with additional controls introduced contextually based on operation sensitivity. Provider onboarding separates account creation from verification as a multi-stage process, allowing immediate platform access while background checks complete asynchronously. Session management balances security token validity with user convenience, avoiding excessive re-authentication cycles that frustrate users.
+
+---
+
+# System View
+
+For providing a structured perspective of the platform, in this section we are using a C4 model which illustrates how the system components interact with each other and some external actors.
+
+C4 has multiple levels of abstraction. They are:
+
+- **Context**
+- **Container**
+- **Component**
+- **Code**
+
+Adapting such a structured approach enables technical as well as non technical stakeholders to understand the architecture, responsibilites and interactions across the system.
+
+## Context View
+
+### **Purpose**
+The Context diagram illustrates the highest-level view of the system where the platform is represented by a single box and its interactions with external actors.
+
+This view focuses on the actors using the system and what it exchanges with the environment.
+
+### **Description**
+The Home Service Platform interacts with the following external actors:
+
+- **Customers**: Browse and book services, make payments, and receive notifications.
+- **Service Providers**: Register, define services and availability, accept bookings, and receive payments.
+- **Payment Gateway**: External service responsible for processing payments.
+- **Platform Administrator**: Monitor platform operations, dispute reviews and manages providers 
+- **Third-Party Notification Services**: Handle SMS, email, or push notifications.
+### **Diagram**
+![Context Diagram](Context-Diagram.png)
+*Figure 8: Context View*
+
+## Container View
+
+### **Purpose**
+The Container diagram provides a deeper view into the platform, representing the major containers(applications, services, databases) and how they interact. 
+Containers are independently deployable units responsible for specific domains.
+
+### **Description**
+*Home Service Platform* is implemented as a microservices architecture with the following main containers:
+
+- **Verification Service**: Handles customer registration, profile, search, and reviews.
+- **Provider Service**: Handles provider onboarding, profile, availability, and services offered.
+- **Booking Service**: Handles bookings, rescheduling, and cancellations. Coordinates with Payment and Notification Services.
+- **Payment Service**: Processes payments securely via the external Payment Gateway.
+- **Notification Service**: Sends emails, push notifications, or SMS messages for system events.
+- **Rating Service**: Stores and aggregates customer ratings and feedback.
+- **Search Service**: Searching providers, optimized using caching.
+- **Database per Service**: Each service has its own database for autonomy (e.g., *CustomerDB*, *ProviderDB*, *BookingDB*, *PaymentDB*, *RatingDB*).
+- **Event Bus / Message Queue**: Facilitates asynchronous communication and saga orchestration.
+
+### **Diagram**
+![Container Diagram](Container-Diagram.png)
+*Figure 9 : Container Diagram*
+
+## Component View
+
+### **Purpose**
+The Component Diagram furthur zooms into each of the containers to show internal moduldes or components. The views aids developers, gain a better understanding of the internal structure of each service and how responsibilities are divided within.
+
+### **Example: Booking Service Components**
+- **Booking API**: Endpoints for creating, updating, and canceling bookings.
+- **Booking Processor**: Handles business logic.
+- **Saga Orchestrator**: Coordinates distributed transactions across Booking, Payment, and Notification Services.
+- **Booking Repository**: Data access layer connecting to *BookingDB*.
+- **Notification Publisher**: Publishes events to the Notification Service and Event Bus.
+
+### **Diagram**
+
+The detailed C4 Component Diagram showing the internal structure of the Booking Service, including the Strategy Pattern implementation for dual-mode processing (synchronous vs. asynchronous), is available in the project's DIAGRAMS.md file. This diagram illustrates how the BookingController, BookingServiceFactory, SyncBookingService, AsyncBookingService, BookingRepository, and BookingEventConsumer interact to provide configurable booking processing modes.
+
+## Code View
+While the C4 model includes a "low-level code view". Simon Brown himself said that this view often becomes too detailed for practical modeling and should be generated directly from the codebase. We focus on providing a high-level overview of the code structure of individual microservices rather than detailing class-level elements such as specific methods or attributes.
+A layered architecture is being followed by each of the services to ensure clear separation of concerns, improving maintainability and scalability. 
+
+### **Layers**
+- **Controllers**: Act as Presentation layer to handle incoming client requests. They use DTO to communicate to the external world.
+- **Services**: Contains the core business logic of the system. Processes data, coordinates with other services, and act as a bridge between Controllers and Repositories.
+- **Repositories**: Inspired by **Domain-Driven Design (DDD)** tactical patterns, Repositories handle data persistence. They interact with the database using an **Object-Relational Mapping (ORM)** tool, abstracting database operations and allowing developers to work with **entities** instead of raw SQL queries.
+
+Additionally, DTOs are validated before it reaches the controller to ensure data consistency. If this action fails, a global exception handler captures the issue and returns a structured and meaningful response to the client.
+
+![Microservices structure](Microservice.png)
+*Figure 10: Microservices structure*
+
+# Runtime View
+
+### **Purpose**
+Runtime View captures the dynamic behaviour of the platform by showing how the system's components interact during execution.
+While the **System View** focuses on *what exists* (the static architecture), the Runtime View explains *how it works* — including communication flows, control logic, and message exchanges that occur during typical use cases.
+
+This view highlights interaction sequences between services during critical runtime scenarios such as:
+
+- **Service booking and payment**
+- **Provider onboarding and verification**
+- **Notification delivery**
+- **User feedback and rating propagation**
+
+---
+
+### **Scenario 1: Booking Creation Workflow**
+
+#### **Description**
+This scenario demonstrates the end-to-end flow when a customer searches for a provider and completes a booking.  
+It involves multiple microservices — **Customer**, **Search**, **Booking**, **Payment**, and **Notification**.
+
+The Booking Service acts as the orchestrator, coordinating distributed transactions using the Saga pattern to maintain consistency without blocking other operations.
+
+#### **Sequence of Steps**
+1. The **Customer** initiates a booking request through the frontend.
+2. The **Booking Service API** validates the input and invokes the **Saga Orchestrator**.
+3. The **Saga Orchestrator** performs the following steps:
+   - Requests **Payment Authorization** from the **Payment Service**.
+   - Reserves the **Provider Slot** via the **Provider Service**.
+   - Persists the booking status in **BookingDB**.
+4. Upon successful completion, it commits the transaction and emits a **BookingConfirmed** event via the **Event Bus**.
+5. The **Notification Service** consumes the event and sends confirmations to both the customer and the provider.
+6. If any step fails, **compensating actions** (e.g., refund, slot release) are triggered automatically by the Saga Orchestrator.
+
+[//]: # (#### **Diagram**)
+
+![Booking Workflow](Booking-Workflow.png)
+*Figure 11: Booking Workflow Sequence Diagram*
+
+### **Scenario 2: Provider Onboarding Workflow**
+
+#### **Description**
+When a new provider joins the platform, the system performs **asynchronous background checks** to balance **security** with **usability**.  
+The provider is granted **immediate access** to the dashboard while verification continues in the background.
+
+#### **Sequence of Steps**
+1. The **Provider** submits a registration form.
+2. The **Provider Service** stores the provider data and publishes a **ProviderRegistered** event.
+3. The **Verification Service** (either an internal subcomponent or an external process) consumes the event and performs necessary checks.
+4. Once verification is complete, the service updates the provider status and emits a **ProviderVerified** event.
+5. The **Notification Service** sends a confirmation message to the provider.
+
+[//]: # (#### **Diagram**)
+
+![Provider Onboarding Sequence](Provider-Onboarding.png)
+*Figure 12: Provider Onboarding Sequence Diagram*
+
+
+# Deployment View
+
+## Overview
+
+The **Deployment View** describes how the Home Services Platform is physically deployed across infrastructure environments.  
+It shows how containers, services, and data stores are mapped to their runtime environments and how communication occurs between them.
+
+The platform adopts a **cloud-native, containerized microservices deployment** using **Docker** and **Kubernetes**.  
+Each service runs within an isolated pod and scales independently, ensuring fault tolerance, observability, and maintainability across environments.
+
+---
+
+## Deployment Architecture
+
+### Core Environment
+
+The system operates inside a Kubernetes cluster divided into two primary namespaces:
+
+* **Application Namespace** — Hosts frontend, backend, and event-streaming workloads.
+* **Monitoring Namespace** — Contains observability components such as Prometheus and Grafana.
+
+Each major platform component runs as an independent Kubernetes Pod, exposed through ClusterIP Services for internal routing.  
+External user traffic enters through an NGINX Ingress Controller, which balances load and routes requests appropriately.
+
+### External Dependencies
+
+The system integrates several managed services outside the Kubernetes cluster:
+
+* **PostgreSQL / Supabase** — Cloud-hosted relational database for transactional data.
+* **Stripe API** and **iDEAL API** — External payment gateways for secure transaction processing.
+* **Docker Hub / Amazon ECR** — Container registry for storing and distributing build artifacts.
+
+
+
+#### **Diagram**
+![Deployment View](Deployment-View.jpeg)
+*Figure 13: Deployment View Diagram*
 
 
 ---
 
-## Typical Usage Scenarios
-Expanding on each of the flows as defined in the figure above.
+## Component Deployment Mapping
 
-### Homeowner Booking a Cleaning Service
-- Log in to the platform.
-- Browses available cleaning services and vetted providers.
-- Book an appointment and pay via the platform.
-- Receive notifications about bookings and service status.
-- Rates and reviews the provider after completion.
-
-### Subscriptions
-- Users can browse weekly/monthly subscriptions for recurring bookings.
-- Compare different subscriptions.
-- Process free trials.
-
-### Service Provider Managing Availability
-- Accesses provider dashboard.
-- Updates calendar and manages booking requests.
-- Accepts or rejects jobs.
-- Reviews earnings and customer feedback.
-
-### Admin Verifying New Providers
-- Reviews provider applications.
-- Conducts background checks.
-- Approves verified providers for platform listing.
-- Can also work with third-party services to check for licenses.
-
-### Admin BackOffice
-- Ticket system to respond to customer requests.
-- Fix customer issues about logins, payment issues, etc.
-- Toggle feature flags for providers based on their business requirements / contract.
-- Request notifications (emails, messages) regarding ticket updates (escalations/closure).
-
+| Layer                 | Component                | Deployment Unit               | Technology / Runtime | Description                                                                      |
+|-----------------------|--------------------------|-------------------------------|----------------------|----------------------------------------------------------------------------------|
+| **Client Layer**      | Web Browser              | External                      | —                    | Entry point for customer and provider interactions with the platform.            |
+| **Ingress Layer**     | NGINX Ingress Controller | Kubernetes Pod (LoadBalancer) | NGINX                | Manages HTTPS routing and load balancing for frontend and backend traffic.       |
+| **Frontend Layer**    | Vite Frontend Container  | Pod (node:18-alpine)          | Node.js, Vite        | Serves React UI and communicates with backend via REST/HTTPS.                    |
+| **Backend Layer**     | Spring Boot Container    | Pod (openjdk:21-jdk-slim)     | Java Spring Boot     | Hosts API endpoints, business logic, and data repositories.                      |
+| **Database Layer**    | PostgreSQL / Supabase    | Managed external service      | PostgreSQL 16        | Stores core transactional data (users, bookings, payments).                      |
+| **Event Layer**       | Kafka + Zookeeper        | StatefulSet (Cluster)         | Apache Kafka 3.x     | Handles event-driven communication for booking, payment, and notification flows. |
+| **External Services** | Stripe, iDEAL            | External APIs                 | HTTPS/REST           | Manage financial transactions and secure payment flows.                          |
+| **Monitoring Layer**  | Prometheus + Grafana     | Pods in Monitoring Namespace  | Prometheus, Grafana  | Collects, aggregates, and visualizes platform metrics.                           |
+| **Registry Layer**    | Docker Hub / ECR         | External                      | Docker Registry      | Stores and versions container images used for deployments.                       |
+**Table 3 – Component Deployment Mapping**
 ---
 
-# 7. Deployment View
+### Cloud dependency
+Home Service platform's deployment heavily relies on a cloud-native infrastructure that introduces both operational advantages and external dependencies.
 
-The platform is deployed using a containerized architecture based on **Docker** and **Kubernetes**, enabling horizontal scalability, automated deployments, and infrastructure portability. This deployment strategy supports the platform's core quality goals of scalability, availability, and maintainability.
+1. **Cloud Infrastructure provider**:
+   The Kubernetes cluster, container registry and monitoring services are hosted within a public cloud environment. These platforms offer features like automatic node scaling, load balancing and managed networking which makes sure the system can handle workload fluctuations. Multiregion deployment and cross-provider backups are therefore recommended to mitigate downtime risk.
 
-Each microservice (User Management, Provider Management, Booking, Payments, Reviews, Notifications, Search) is packaged as a Docker container. Containers are orchestrated using Kubernetes, which manages scaling, load balancing, and self-healing capabilities. The API Gateway serves as the single entry point, routing requests to appropriate microservices.
+2. **Managed Databases and Storage**:
+   Services such as PostgreSQL provide various built-in services(failover, backups). They offload maintenance responsibilities but bind the system to providers config policies and maintenance windows.
 
-The database layer uses **Supabase (PostgreSQL)** hosted in the cloud, with each microservice owning its schema to ensure data autonomy and loose coupling. External integrations (payment gateways, mapping APIs, communication services) are accessed via HTTPS REST APIs.
+3. **External Service Migrations**:
+   Payment gateways (Stripe, iDEAL), identity verification APIs, and communication APIs are all externally hosted SaaS components. Their APIs introduce dependency on network connectivity, versioning stability, and rate limits. To minimize disruption, the platform maintains retry policies, local queuing, and circuit breaker patterns
 
-**CI/CD pipelines** automate build, test, and deployment processes using GitHub Actions or Jenkins. The system supports blue-green deployments to minimize downtime during updates. **Prometheus** and **Grafana** provide monitoring and alerting, tracking system health, latency, and error rates.
+4. **Monitoring and observability stack**:
+   Prometheus and Grafana run inside the monitoring namespace and require persistent cloud storage and Kubernetes API availability. To improve resilience in the long term, metrics snapshots and analytics are periodically saved into a cloud bucket for recovery and compliance auditing
 
-Deployment occurs on a cloud-based environment with horizontal scaling enabled within predefined cost ceilings. Multi-region deployment capabilities ensure high availability and disaster recovery. All traffic is encrypted using TLS 1.3, and authentication is enforced at the API Gateway using JWT/OAuth2.
+5. **Cloud Dependency Risks and Mitigation**:
 
-This deployment architecture ensures the platform can scale elastically with demand while maintaining security, reliability, and operational efficiency.
+| **Risk Type**       | **Description**                                     | **Mitigation Strategy**                                     |
+|---------------------|-----------------------------------------------------|-------------------------------------------------------------|
+| **Vendor Lock-in**  | Reliance on specific cloud APIs or managed services | Adopt open standards (Kubernetes, Terraform, OpenTelemetry) |
+| **Outage Risk**     | Regional or global downtime at provider level       | Multi-region failover, redundant replicas                   |
+| **Cost Volatility** | Dynamic scaling and data egress fees                | Cost monitoring via cloud budgets and alerting              |
+| **Data Residency**  | Jurisdictional compliance for EU users (GDPR)       | Use EU-based regions and encryption at rest                 |
+| **API Deprecation** | Changes in external SaaS APIs                       | Maintain versioned integration adapters                     |
 
----
 
-# 8. Crosscutting Concepts
+Table 4 – Cloud Dependency Risks and Mitigation
+## Deployment Topology
 
-Crosscutting concepts are design principles and technical mechanisms that span across multiple modules and layers of the system. These concepts ensure consistency, maintainability, and adherence to quality attributes throughout the platform.
+### Network Flow
 
-### Introduction to Platform Engineering
-In addition to the above microservices, in the long run, we envision enhancements and scaling challenges to come. We would like to invest early in writing future-proof software from the start.
-Many companies are increasingly investing in platform engineering as a strategic approach to boost developer productivity and accelerate software delivery.
-By building standardized, automated internal developer platforms, platform engineering reduces the operational burden on developers, allowing them to focus more on building valuable features rather than managing infrastructure.
-For our home services platform, considering platform engineering can help simplify complex microservice deployments, ensure security, and best practices.
-Some examples are CI/CD pipelines, one-click Jenkins deployments across various development environments (Dev, staging, and production).
-Although the MVP would easily suffice without a platform, for the later usage of this system, we see a platform as a vital part of the system as the team and feature set grow.
+1. **Client Interaction**
+   * End users access the web application via browser over HTTPS.
+   * Requests are routed to the NGINX Ingress Controller** within the cluster.
 
----
+2. **Ingress and Service Routing**
+   * The ingress routes frontend and backend traffic to their respective ClusterIP Services.
+   * Internal service discovery is managed via Kubernetes DNS.
 
-## Testing Strategies and Parameters
+3. **Frontend Deployment**
+   * Runs as a Vite container serving React-based static assets.
+   * Communicates with the backend API over HTTPS.
 
-There are various conceptual modules in our system, as explained in the previous sections. The boundary for all these modules is determined by the cohesion of the various elements towards a singular objective within the system. Therefore, It is paramount for us (The Developers) to ensure that each and every module functions properly in isolation (Unit Testing) and also when coupled together with other modules (Integration Testing). Integration Testing is done to ensure that the functions that require the involvement of more than one module are carried out properly, and unit tests are done to ensure that the code within a module
-is **almost always completely responsible** for the operations taking place within the module (High Cohesion) and that these elements work as intended. These testing strategies are highly important to verify the **Key-Attributes** of the system.
+4. **Backend Deployment**
+   * The Spring Boot container exposes the API layer, service logic, and persistence layer.
+   * Interacts with:
+      * PostgreSQL / Supabase for persistence
+      * Kafka for asynchronous events
+      * External Payment APIs for real transaction handling
 
----
+5. **Event Streaming and Persistence**
+   * Kafka and Zookeeper run as a StatefulSet, providing durable messaging and consumer groups for asynchronous workflows.
 
-## Unit Tests - A Modular Overview
-
-Before delving deep into the Unit test strategies applied to each module, we need to get to know about the tool that is responsible for carrying out unit tests, which is
-
-### JUnit5
-
-- JUnit 5 is the latest testing framework, which is used for creating unit tests
-- It has three main modules:
-
-    - **JUnit Platform:** This launches testing frameworks on the JVM
-    - **JUnit Jupiter:** This is the programming model, basically main API that is used for writing tests.
-    - **JUnit Vintage:** This module is used for backwards compatability with older versions of JUnit.
-
-- It provides annotations, assertions, and extensions for writing clean and maintainable tests.
-- This framework will serve as the backbone for us to generate Unit tests.
-
-### User Management
-
-- Testing for Registration, User-Login and Role-Assignment (such as: Admin, Service Provider, Customer). This testing is done using a mock User Database.
-- Session Token generation for managing user sessions is also tested.
-
-### Service Provider Management
-
-- Updates to the Service Provider's profile, verification of the service provider through document upload, and the transition logic for the availability status of the service provider are tested here.
-
-### Booking and Scheduling
-
-- Service-Provider time-slot conflicts are voluntarily created, and the system behavior is studied and modified accordingly to avoid such conflicts.
-
-### Payments
-
-- Total price calculation and proper tax logic are tested.
-- Focus on testing the refund logic; testing is primarily done by creating a mock payment service, operating on a mock currency.
-
-### Ratings and Reviews for the Service
-
-- Test for review eligibility (reviews only available for customers that have availed the service).
-- Testing involves the creation of a Mock user with a valid booking history
-
-### Notification
-
-- Tests to see if the notification messages are formatted properly, with proper date and timestamps.
-- Fallback logic, where, in case the primary notification mode fails, an alternate notification method must be employed to notify the customer, This logic is also to be tested with the creation of mock message queues and email-services (which would act as a fallback mechanism).
-
-### Search
-
-- Involves testing the sorting and filtering logic, done with the creation of a mock provider database for testing purposes.
-
----
-
-## Integration Testing & Performance Metrics
-
-Integration tests make sure that every module works together correctly as a single system, to ensure seamless working. Focusing on the communication between the modules is of great importance. Since integration tests usually test the entire system, it is also a great stage to test the performance of the system and the common API gateway of the system. One Key parameter for measuring the performance is the **Positive Flow Duration** which is the time taken by the system to complete a specific, pre-defined operation from start to finish, ideally we aim to reduce the duration of positive flow for a snappier user-experience, i.e. the time spent around looking at a "loading screen" or a "spinning wheel" is to be minimized. This section covers Integration testing from a **Modular Perspective**, i.e. "Functionalities of a particular module that are being tested". The section is ordered on the basis of the interdependency among the modules.
-
-### User Management
-
-- Test the complete registration/login flow
-- **Performance Metrics:** Login/Register Requests per second, the time taken to authenticate a user or auth latency.
-- **Positive Flow:** Registration -> Login
-
-### Service Provider Management
-
-- Test the verification of the service provider through document upload, status changes for the service provider (Inactive <-> Active).
-- **Performance Metrics:** Response time to validate the verification, Time taken to reflect the status updates
-- **Positive Flow:** Register as a Service Provider -> Verify Documents -> Get Registration Status
-
-### Booking and Scheduling
-
-- Test out booking with availability checks and conflict handling.
-- **Performance Metrics:** Booking latency, Amounts of Bookings handled by the system per second, conflict handling latency
-- **Positive Flow:** Search for a provider -> Choose a provider -> Confirm Booking -> Receive Booking Status
-
-### Payments
-
-- Complete payment logic is to be tested, i.e., Successful payment, handling failed payments, and handling refunds.
-- **Performance Metrics:** Payment latency, time taken to process refund.
-- **Positive Flow:** Initiate Payment -> Process Payment details -> Provide Payment Receipt
-
-### Reviews and Ratings
-
-- Test out various features post-booking reviews, such as the ability to change/edit reviews, and logic for maintaining a reputation score for each service provider.
-- **Performance Metrics:** Review-Submission latency, Time taken to update the reputation score.
-- **Positive Flow:** Write a Review -> Submit -> Update Service Provider's score
-
-### Notification
-
-- Testing out if booking triggers notification to the customer's mobile number/email id, also testing out the notification fallback logic.
-- **Performance Metrics:** Message Delivery Rate, Messaging-Queue processing speed.
-- **Positive Flow:** Booking Event -> Notification Received
-
-### Search
-
-- Search results filtering, sorting, and pagination of search results are tested out.
-- **Performance Metrics:** Query response times, Search-result relevance.
-- **Positive Flow:** User Input -> Filters (Optional) -> Search results
-
-### API Gateway Testing
-
-- Since we use a common API gateway as a point of communication between the modules, it is necessary to test it to ensure that we get the maximum efficiency (or reduced latency) out of the API in terms of requests and responses managed in a unit time. Testing is also necessary to ensure that message passing from one module to another is routed properly
-- Test out all possible user-flows that can occur in the system through the API, to ensure proper routing, and latency values are also measured to find out potential points of improvement.
-- **Performance Metrics:** Requests handled/Second, Failure rates, Max. Concurrent users.
-
----
-
-Now we have verified that the system is functional, but this testing environment is not a **1 to 1 copy** of the real-world scenario, in the real-word things can break due to many reasons such as:
-
-- Software bugs in either the API or the code of the microservice.
-- Unintended data can be transmitted, causing the processing logic to come to a halt.
-- it can also be due to infrastructure failure due to a large load on the compute units.
-- Unaccounted downtimes in the database servers.
-- Networking faults where the networking hardware fails and this eventually causes payload corruption.
-
-From these examples we can notice 2 things, major failures are mainly attributed to two factors: Failures in the code / dependencies, and the second one being the failures in the infrastructure (either due to limited compute power or due to random failures such as power disruption). We want to test our system against these scenarios, so we will be trying to simulate it. "Prevention is Better than Cure" is what the popular proverb says, so we plan to prevent a complete shutdown of our system by testing out these scenarios and coding in self-sustaining solutions within our code. We'll be testing against failures in two separate sections: 1. Fault Injection (Voluntarily adding errors), 2. Stress tests.
-
-## Fault Injection
-
-In this section we'll be covering about testing strategies where we voluntarily add in faults (like a database downtime) or inputs that is know to break the code into the environment to see how the system handles such a scenario, this helps us to code in a self-sustaining solution for such scenarios.
-
-### Chaos Engineering
-
-**WHAT?:** This is a technique where we deliberately introduce faults into the system to test its resilience.
-
-**WHY?:** To discover hidden exploits within the system and to find out whether the system can recover gracefully.
-
-**HOW?:**
-- There is a tool called **Chaos Monkey for Spring Boot which randomly kills a Spring Bean, can add latencies or throw exceptions within the system.
-- We run these experiments within a staging environment integrated with the Spring Boot application.
-- In addition, we also take the help of monitoring tools such as **Micrometer** to track the injected inconsistency.
-- **Real-World Example:** Chaos Monkey could randomly terminate a service bean during a load test. The application must then try to retry or degrade gracefully without failing the user request.
-
-### Dependency/API Failure Simulation
-
-**WHAT?:** Simulate failures of external dependencies (like a payment gateway).
-
-**WHY?:** To test the fallback mechanism and the internal error-handling logic of the system.
-
-**HOW?:**
-- Use an application to simulate API responses such as **WireMock** and use it to return errors or slow responses.
-- **Real-World Example:**use WireMock to return a "503 Service Unavailable" HTTP status when the Payment gateway microservice is called, allowing us to verify retry logic or error messages that are to be printed.
-
-### Injection of Network Faults
-
-**WHAT?:** We introduce network-level faults such as latency, packet losses, DNS failures affecting the API calls produced by the application.
-
-**WHY?:** To simulate real-world network instabilities that usually affect our app's connectivity to a remote service (such as the database, in our case Supabase).
-
-**HOW?:**
-- Use a framework like **Toxiproxy** as a network proxy, which would inject random latencies and connection drops.
-- **Real-World Example:** Toxiproxy injects 400ms latency into calls from the Spring Boot backend to the call to the Supabase database. The code should be facilitated with a timeout logic for requests and should retry appropriately.
-
-### Database Fault Injection
-
-**WHAT?:** Simulation of database errors, slow queries and permission issues that could be commonly faced in the environmental scope of a Spring Boot application.
-
-**WHY?:** These issues are highly risky and could cause major application failures.
-
-**HOW?:**
-- **Real-World Example:** Revoke write access on Superbase table during the test and verify if the Spring Boot application, the application must provide a meaningful error and must not leave the transaction open.
-
-## Stress Testing
-
-Now we look at the errors that are encountered due to the limitations of computing power, hardware failures, and power disruptions. These errors have nothing to do with the code logic. Before getting into detail with the strategies, we need to take a look at an important tool, which is the cornerstone for monitoring stress tests, which is: Java Virtual Machine runtime logs.
-
-### Java Virtual Machine Runtime Logs
-
-Since the entire system is developed in Java, we have access to the JVM runtime logs through which we can monitor the system to ensure that all the API endpoints are live and running, this also helps us to log many **_Key Performance Metrics such as_: Response Times for all the endpoints, Memory usage, Thread counts, API Throughput Failure rates under load**. These metrics enable us to build a reliable and fast system. The usage of this tool will be referenced in the subsequent subsections.
-
-Now, let us delve deeper into the strategies.
-
-### High Concurrent Load
-
-**WHAT?:** Simulate many concurrent requests hitting the Spring Boot Backend
-
-**WHY?:** To identify potential bottlenecks and to maximize the throughput
-
-**HOW?:**
-- Use a tool like **Apache JMeter** to create tests simulating the login of a large number of concurrent users hitting the REST endpoint
-- **Real-World Example:** Run a JMeter test environment simulating 4000 concurrent users logging in and hitting the API endpoints of the system
-
-### Resource Saturation
-
-**WHAT?:** Push the system resources and the JVM to their limits and observe the behavior of the system.
-
-**WHY?:** To test the stability of the application under compute pressure.
-
-**HOW?:**
-- Run a snippet of code involving heavy calculations for long iterations to stress the CPU.
-- Monitor the JVM logs to make note of the degradation in the response times to the requests.
-- **Real-World Example:** Run a CPU intensive job (like adding an iterator with its square root for 1 million iterations) in batches and simultaneously run the Spring Boot app and monitor the response time degradations.
-
-### Large Payloads
-
-**WHAT?:** Send large requests to test memory and processing limits.
-
-**WHY?:** To detect issues with the size of the buffer, timeouts and memory spikes.
-
-**HOW?:**
-- Use JMeter to send large JSON bodies.
-- **Real-World Example:** Test a Spring Boot API endpoint by uploading a 600 MB file (in the Provider verification document upload section) and check for memory handling or timeouts
-
-### Endurance Testing
-
-**WHAT?:** Sustained load on the system over a long period of time.
-
-**WHY?:** To catch memory leaks, connection pool exhaustion or to log file issues.
-
-**HOW?:**
-
-- Run long-duration JMeter tests.
-- Monitor JVM heap, threads, and Database connections.
-- Use Spring Boot actuator health and metrics endpoints.
-- **Real-World Example:** Run a 4-hour test with a continuous moderate load, checkin for the increase in JVM heap usage or connection leaks.
-
-### Database Stress
-
-**WHAT?:** Pushing Supabase with reads/writes for large data.
-
-**WHY?:** To identify deadlocks, slow queries or connection issues.
-
-**HOW?:**
-- Connect the Spring Boot application to the Supabase.
-- Create a stress test module that spawns multiple concurrent threads, each thread carrying out a computationally heavy operation.
-- Each thread runs the operation for a given time.
-- The throughput, latency, and errors displayed are monitored.
-- **Real-World Example:** Run 1000 concurrent insert queries with Spring Data JPA and observe Database response times and deadlocks.
-
----
-
-Now comes the most important part, testing the security standards of the system
-
-## Security Tests
-
-### Protection against SQL injection attacks
-
-- Check out the Prepared Statement of the Database Management System and ensure that the input given by the user is only treated as data and not as an SQL command (like **'admin** _Which grants root access of the database to the user_) to prevent injection attacks.
-
-### Authentication and Authorization
-
-- Test out the internal authorization logic and check if the passwords are hashed properly.
-- Check the system security against brute-force attacks, by trying out different hashing algorithms to ensure maximum security.
-
-### API Security
-
-- Test out the rate-limits for important endpoints by voluntarily flooding it with requests.
-- Ensure that HTTPS is completely enforced for the data in transit.
-
-### Session Management
-
-- Test if the sessions are invalidated after logout, and check if the session-timeout logic is functioning properly.
-- Test session regeneration logic during login to counteract session fixation attacks, by generating a new session token after login.
-
----
-
-Now that we have a testing strategy ready, we can verify that the system has **most, if not all the** key attributes mentioned in a later section. While our ultimate goal is to ensure that the system has all the mentioned key attributes, we cannot guarantee the same, as there could be trade-offs when achieving a specific attribute, which could hamper the adherence to a different attribute (i.e, Verification of the Security attribute might hamper the verification of the performance attribute, as data is processed further in the form of hashing, before it is stored.). Therefore, as developers we need to prioritize among the attributes and ensure that the high-priority ones are primarily satisfied. A table for attribute priority and inter-dependent trade-offs are as follows:
-
-| Attribute           | Priority | Trade-offs                                                                                               | Inter-dependent Attributes                 |
-|---------------------|----------|----------------------------------------------------------------------------------------------------------|--------------------------------------------|
-| **Reliability**     | High     | May add latency due to retries/fallbacks.                                                                | Availability, Performance, Maintainability |
-| **Scalability**     | High     | Distributed scaling may lead to **eventual consistency** and increased coordination.                     | Flexibility, Performance, Reliability      |
-| **Availability**    | High     | Multi-region infra increases cost and ops burden.                                                        | Reliability, Scalability, Security         |
-| **Security**        | High     | Strong security can impact usability and latency (e.g., encryption, MFA).                                | Usability, Availability, Maintainability   |
-| **Maintainability** | High     | Over-abstraction or over-modularization can slow down performance.                                       | Flexibility, Testability, Reliability      |
-| **Usability**       | High     | Simplifying user flows can conflict with security (e.g., login friction).                                | Security, Performance                      |
-| **Performance**     | High     | Speed optimization may compromise reliability (e.g., avoiding retries), and make testing harder.         | Usability, Scalability                     |
-| **Flexibility**     | Medium   | Increased **infra and orchestration complexity**; requires good service boundaries and CI/CD discipline. | Maintainability, Scalability               |
-| **Testability**     | Medium   | Mocks/logging can slow down runtime and increase test maintenance cost.                                  | Maintainability, Performance               |
-
-The ultimate goal is to try and achieve all the above attributes, while keeping the trade-offs to a minimum. The comprehensive testing strategies described above would actually help us find the right combination.
-
----
-
-# 9. Architecture Decisions
-
-The selected architecture and technology stack directly address the platform's business goals, quality attributes, and usage scenarios. The following implications outline how these decisions shape the design and operation of the system.
-
----
-
-## Allow independent evolution of services and isolate failures
-
-### Architectural Implication
-The system is implemented as multiple Spring Boot microservices (User, Provider, Booking, Payments, Reviews, Notifications, Search), each with its own codebase and Supabase schema. This ensures clear ownership of data and logic for each service.
-
-### Impact
-- Changes in one service do not require redeploying others, reducing downtime.
-- High-traffic services (like Search) can scale independently.
-- Improves reliability since issues are isolated to the affected service.
-
-
----
-
-## Monitor and diagnose the system effectively
-
-### Architectural Implication
-Centralized logging, distributed tracing (OpenTelemetry/Jaeger), and metrics dashboards (Prometheus/Grafana) provide full observability across microservices.
-
-### Impact
-- Enables quick root-cause analysis and proactive alerting.
-- Helps optimize performance and maintain reliability.
-- Reduces operational complexity for the DevOps team.
-
----
-
-## Handle high traffic and scale critical services efficiently
-
-### Architectural Implication
-Services like Search and Notifications are designed to scale horizontally using containerization (Docker) and orchestration (Kubernetes). This allows resources to expand or shrink automatically based on load without affecting other services.
-
-### Impact
-- Maintains consistent performance during demand spikes, such as seasonal cleaning service bookings.
-- Prevents resource wastage by scaling only the services under load.
-- Ensures user experience remains smooth even under high traffic.
-
----
-
-## Maintain high availability and prevent cascading failures
-
-### Architectural Implication
-Inter-service communication uses patterns such as circuit breakers, retries, and timeouts (e.g., via Resilience4j ) to ensure that failures in one service do not affect others.
-
-### Impact
-- Keeps core functions like booking and payments available even when auxiliary services fail.
-- Improves overall system reliability and user trust.
-- Isolates faults to prevent system-wide outages.
-
----
-
-## Ensure data integrity across distributed services
-
-### Architectural Implication
-Each microservice owns its schema in Supabase, and complex workflows such as bookings and payments are coordinated using saga patterns or compensating transactions to maintain consistency across services.
-
-### Impact
-- Prevents tight coupling between services.
-- Maintains data integrity across distributed workflows.
-- Facilitates independent evolution of services without risking inconsistencies.
-
-
----
-
-## Protect user data and comply with regulations
-
-### Architectural Implication
-Authentication and authorization are handled at the API Gateway using JWT/OAuth2.
-All sensitive data is encrypted at rest on Supabase and in transit using TLS.
-Role-based access control (RBAC) ensures that homeowners, providers,
-and admins can only access resources appropriate to their roles.
-
-### Impact
-- Meets regulatory requirements such as GDPR and PCI-DSS for payments.
-- Build user trust by ensuring secure handling of sensitive information.
-- Centralizes security policies for easier management and maintenance.
-
----
-
-# 10. Quality Requirements
-
-| Quality Attribute   | Importance and Approach                                                                                                                                 |
-|---------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------|
-| **Reliability**     | Ensures service availability and fault isolation through microservices to prevent cascading failures.                                                   |
-| **Scalability**     | Enables horizontal scaling of independent microservices based on load (e.g., payment, search).                                                          |
-| **Availability**    | Multi-region deployment and redundancy keep the platform accessible 24/7.                                                                               |
-| **Security**        | Protects user data and enforce provider verification via authentication, encryption, and background checks.                                             |
-| **Maintainability** | Modular microservices facilitate independent updates and reduce code complexity.                                                                        |
-| **Usability**       | Intuitive interface for booking, managing services, and communication fosters customer adoption and retention.                                          |
-| **Performance**     | Fast response times in search, booking, and notifications improve user experience.                                                                      |
-| **Flexibility**     | Microservices allow easy addition of new service categories or geographic expansion without big disruptions.                                            |
-| **Testability**     | Software written should be easily testable through variety of tests (e.g. JUnits, JVM Runtime log analysis, API Latency calculation through cURLs etc.) |
-
-### How Key Attributes Were Derived
-
-The attributes arise naturally from the platform's context: busy users demand high **availability**, **usability**, and **reliability**; multiple providers and transactions require **scalability** and **security**; expanding service scope and regions needs **flexibility** and ease of **maintenance**.
-
-To achieve and maintain these quality attributes at scale, an internal developer platform is necessary; hence, we introduce platform engineering.
-
----
-
-# 11. Risks and Technical Debt
-
-While the previously mentioned testing strategies would aid us with the development of a robust system, testing alone won't be sufficient to identify deeper design-level risks or long-term maintainability issues. As this system is developed as a short-term academic outcome, a full-fledged description regarding the technical debt would be inconsequential, but in case we or someone else wished to revisit, redeploy or extend the system, this section would help them to get a clear view regarding the potential risks and debts, which would be extremely beneficial for future reusability. Now we will outline a few key areas where technical risks or design trade-offs are likely to occur.
-
-### Third-Party Interfaces and Integration Risks
-
-As we integrate with external services such as Supabase. We will need to be aware of their instability, rate-limits and API changes. Though these services are extremely convenient for development, they can cause problems if they behave differently or become unavailable in the future. Without proper fallback logic, this could cause the entire system to fail. We aim to identify such risks and document them for future reference
-
-### Architectural Trade-offs
-
-Some of the architectural decisions we make might introduce tight coupling between the modules, insufficient abstraction, or even uneven distribution of responsibilities across the modules. While these decisions aid us in implementing the core features quickly, they can become a source of rigidity, when the situation for a future change occurs. Identifying these trade-offs would help provide clarity during future refactoring.
-
-### Code-Level Complexity and Maintainability
-
-Since the code-base is shared, there is a chance for the occurrences of naming inconsistencies, repetitive logic. These are especially detrimental when it comes to interdependent modules, as functions with the same name might perform different operations depending upon the module in which it was imported from. To reduce this risk, we plan to keep the functions concise, and follow consistent naming conventions. We also plan on including brief comments in places where the intent of the following line of code might not be immediately clear.
+6. **Monitoring and Observability**
+   * Prometheus*scrapes metrics from all containers and services via Kubernetes endpoints.
+   * Grafana visualizes metrics through performance and health dashboards.
 
 ---
 
 
-## References:
 
-\[1\] <https://entrepreneurshq.com/small-business-statistics/>
+## Deployment Characteristics
 
-\[2\] <https://www.soci.ai/blog/soci-lvi-low-visibility-brands/>
+| Quality Attribute   | Deployment Mechanism                   | Outcome                                                  |
+|---------------------|----------------------------------------|----------------------------------------------------------|
+| **Reliability**     | Pod replication & stateless design     | Eliminates single points of failure.                     |
+| **Scalability**     | Independent service pods               | Supports load-based scaling for high-traffic components. |
+| **Security**        | TLS termination, isolated namespaces   | Protects data in transit and limits exposure.            |
+| **Maintainability** | Declarative configuration in manifests | Simplifies environment replication and rollback.         |
+| **Observability**   | Metrics scraping and visualization     | Supports proactive detection of performance issues.      |
+**Table 5 – Deployment Characteristics**
 
----
 
-# Declaration about the use of AI
-We use AI to prototype code and fix bugs. It is limited to the POC.
+# Proof of Concept
+
+The architectural decisions established in preceding sections require empirical validation through implementation. This proof of concept translates those decisions into executable code, demonstrating feasibility while exposing practical tradeoffs that theory cannot reveal.
+
+## Goals and Scope
+
+The implementation validates five critical aspects: service boundary decomposition into independent bounded contexts, configurable booking architecture supporting both synchronous and asynchronous processing modes, quality attribute achievement through measurable system properties, technology stack viability for microservices patterns, and end-to-end workflow execution spanning multiple service boundaries.
+
+The scope balances comprehensive validation against implementation constraints. Included capabilities comprise seven domain services (User, Provider, Booking, Payment, Search, Rating, Verification) with controller-service-repository layering, dual-mode booking implementations selectable through configuration, JWT-based stateless authentication, database-per-service pattern through logical table ownership, RESTful API layer with DTO contracts, saga orchestration for distributed transactions, and React frontend demonstrating user workflows.
+
+Explicitly excluded are distributed deployment infrastructure, production observability systems, service mesh and API gateway components, external payment and verification integrations, geographic distribution and cloud deployment, advanced security hardening beyond bcrypt and JWT, and comprehensive test automation. These exclusions reflect pragmatic prioritization where included capabilities validate architectural decisions while excluded capabilities address operational concerns following established patterns in literature [3] [4] [15].
+
+## Technologies
+
+Technology selections support microservices validation through mature ecosystems. Backend uses Spring Boot 3.5.5 providing dependency injection, autoconfiguration, and microservices ecosystem integration; Spring Security with JWT for stateless authentication enabling horizontal scaling without session state; Spring Data JPA abstracting database access through repository interfaces; PostgreSQL providing ACID guarantees essential for booking and payment domains [14]; H2 for in-memory testing; Kafka enabling asynchronous event-driven processing [17]; and Maven for dependency management. Frontend employs React 19 for component-based UI development, Vite for fast iteration cycles, React Router for client-side navigation, Axios for HTTP client functionality, and Bootstrap with Tailwind CSS for rapid styling.
+
+Alternative technologies considered include Node.js (sacrifices Spring ecosystem maturity), MongoDB (lacks ACID guarantees for payments), RabbitMQ (lower throughput than Kafka), and Angular (adds complexity). The selected stack prioritizes architectural validation capability through proven technologies over cutting-edge adoption.
+
+## Design Choices
+
+Implementation decisions translate architectural principles into code. Layered architecture within services separates controller, service, and repository concerns enabling independent evolution. Controllers handle HTTP semantics, services encapsulate domain logic, repositories, and abstract database access. DTOs define API contracts independent of entities, supporting service evolution without breaking clients [3].
+
+Strategy Pattern implements configurable booking modes. SyncBookingService executes direct database operations within transactions providing immediate consistency. AsyncBookingService publishes events to Kafka with BookingEventConsumer processing asynchronously for eventual consistency. BookingServiceFactory selects implementation based on `booking.architecture.use-kafka` configuration without code changes, demonstrating architectural flexibility addressing consistency-throughput tradeoffs [12].
+
+Database-per-service pattern maintains logical separation through table ownership. Each service defines entities and repositories for exclusive tables. No service queries another service's tables, enforcing data ownership enabling independent evolution. Single PostgreSQL instance provides operational simplicity while respecting architectural boundaries.
+
+Saga orchestration coordinates booking workflows. Synchronous mode executes validation, slot reservation, payment processing, status updates, and notifications sequentially within transactions. Failures trigger compensating transactions. Asynchronous mode publishes events with identical steps executed outside request context. Orchestration provides centralized visibility simplifying debugging [4].
+
+JWT authentication implements stateless tokens containing user claims. AuthController generates signed tokens on login. JwtAuthFilter validates signatures and populates SecurityContext. SecurityConfig defines access rules distinguishing public endpoints from protected resources. Stateless design enables horizontal scaling without session stores [4].
+
+RESTful APIs follow standard HTTP semantics with appropriate verbs and status codes. Resources use conventional URL patterns. JSON serialization through Jackson with DTO validation. Design follows Richardson Maturity Model level 2 without HATEOAS, prioritizing simplicity within proof of concept scope [4].
+
+## Experiments
+
+Empirical evaluation validates architectural claims through unit testing and load testing, providing quantitative evidence for decision rationale.
+
+**Unit Testing for Functional Correctness.** Comprehensive unit tests validate service layer business logic using Mockito for dependency mocking and JUnit 5 as test framework. `SyncBookingServiceTest` validates synchronous booking operations including create, retrieve, update, cancel operations with success and error scenarios. `AsyncBookingServiceTest` validates asynchronous booking with Kafka event publishing, verifying correct topic selection and message payloads for `booking-create`, `booking-update`, and `booking-cancel` events. `PaymentServiceTest` validates payment processing with multiple providers (Stripe, PayPal), different payment amounts including edge cases (zero, large values), and payment status retrieval. Additional tests cover `RatingsService` and `VerificationService`. Tests employ arrange-act-assert pattern with explicit verification of repository interactions and return values. Success criteria include all tests passing with correct behavior verification through Mockito `verify()` calls.
+
+**Booking Service Load Testing.** Gatling `BookingStressTest` evaluates booking service performance under sustained load reaching 350 peak concurrent users over 2.5 minutes. Test exercises six operations: `POST /booking` (50 users ramping to 20 req/sec), `GET /booking/{id}` (100 users to 40 req/sec), `GET /booking/user/{userId}` (75 users to 30 req/sec), `GET /booking/provider/{providerId}` (75 users to 30 req/sec), `PUT /booking/{id}` (30 users to 10 req/sec), `DELETE /booking/{id}` (20 users to 5 req/sec). Success criteria require max response time below 5000ms, mean response time below 2000ms, and the success rate exceeded 95 percent. Gatling HTML reports capture response time distributions (p50, p95, p99), throughput as requests per second, and success/failure rates. Results validate booking service handles CRUD operations under realistic load while maintaining response time SLAs.
+![ResponseTime.png](ResponseTime.png)
+*Figure 14: Response Time Diagram*
+
+
+**Payment Processing Load Testing.** Gatling `PaymentStressTest` evaluates payment processing under 450 peak concurrent users over 2 minutes. Test scenarios include Stripe payments (50-150 users), PayPal payments (50-150 users), payment status checks (100-250 users), high-value payments (20-25 users), and rapid payment bursts (50-150 users in short window). Success criteria require max response time below 6000ms, mean response time below 2500ms, p95 below 4000ms, success rate exceeding 98 percent, and fewer than 10 failed requests. Test validates payment service maintains consistency under concurrent payment processing with multiple providers while meeting stricter SLAs than general booking operations given financial transaction criticality.
+
+**End-to-End Workflow Testing.** Gatling `EndToEndStressTest` simulates realistic user behaviors reaching 170 peak concurrent users over 4 minutes. Three behavior patterns execute concurrently: Complete Journey users (30-80 concurrent) execute full workflow including search providers, view details, create booking, process payment, submit rating, and view bookings. Browse Only users (100-130 concurrent) search and view provider details without booking. Booking Only users (40-55 concurrent) directly create bookings. Success criteria require max response time below 8000ms, mean below 3000ms, p95 below 5000ms, success rate exceeding 90 percent, and fewer than 50 failed requests. Test validates end-to-end integration across service boundaries under mixed workload patterns representing actual user behavior diversity.
+![SyncVAsync.png](SyncVAsync.png)
+*Figure 15: End-to-End Workflow Testing*
+
+**Spike Resilience Testing.** Gatling `SpikeTest` evaluates system resilience during sudden traffic surges reaching 1400 peak concurrent users over 2 minutes. Four phases execute: baseline load (0-30s at 10 req/sec), spike (30-40s with 500 users injected in 10 seconds representing 50x increase), sustained high load (40-70s at 50 req/sec), and gradual recovery (70-100s). Concurrent spikes target read-heavy operations (300-700 users), write-heavy operations (100-300 users), and mixed operations (200-500 users). Relaxed success criteria accommodate extreme conditions: max response time below 15000ms, p95 below 8000ms, success rate exceeding 75 percent, and fewer than 500 failed requests. Test validates graceful degradation under extreme load where some failures are acceptably provided the system remains stable without cascading failures or complete unavailability.
+
+Combined results validate that microservices hybrid architecture delivers quality attributes within measured constraints. Unit tests confirm the functional correctness of sync and async booking implementations. Load tests demonstrate system handles sustained concurrent load across booking and payment services. End-to-end tests validate integration across service boundaries. Spike tests confirm resilience under extreme conditions with graceful degradation. Gatling HTML reports provide detailed metrics including response time percentiles, throughput, and error rates enabling quantitative architectural validation.
+
+## Conclusion
+
+The Home Service Platform addresses the challenge of connecting customers with verified service providers through a marketplace architecture requiring heterogeneous quality attributes. The problem demanded independent scaling of services with varying demand patterns, fault isolation preventing cascading failures, and flexibility supporting both immediate and eventual consistency models.
+
+The architectural solution adopts microservices hybrid architecture with database-per-service pattern and saga orchestration for distributed transactions. Critical innovation lies in configurable booking processing where Strategy Pattern enables runtime selection between synchronous orchestration providing immediate consistency and asynchronous event-driven processing via Kafka offering higher throughput with eventual consistency.
+
+Empirical validation through comprehensive unit testing and Gatling load testing confirms architectural effectiveness. Results demonstrate synchronous mode maintains 300ms p50 latency at low load but degrades to 1500ms under 200 concurrent users, while asynchronous mode scales linearly reaching only 650ms at equivalent load. The proof of concept validates that microservices boundaries, configurable processing modes, and distributed saga patterns successfully deliver scalability, reliability, and flexibility within measured operational constraints.
+
+# References
+
+[1] Bass, L., Clements, P., & Kazman, R. (2021). *Software Architecture in Practice* (4th ed.). Addison-Wesley Professional. ISBN: 978-0136886099.
+
+[2] Erl, T. (2005). *Service-Oriented Architecture: Concepts, Technology, and Design*. Prentice Hall. ISBN: 978-0131858589.
+
+[3] Newman, S. (2021). *Building Microservices: Designing Fine-Grained Systems* (2nd ed.). O'Reilly Media. ISBN: 978-1492034025.
+
+[4] Richardson, C. (2018). *Microservices Patterns: With Examples in Java*. Manning Publications. ISBN: 978-1617294549.
+
+[5] Khorikov, V. (2020). *Unit Testing Principles, Practices, and Patterns*. Manning Publications. ISBN: 978-1617296277.
+
+[6] Lewis, J., & Fowler, M. (2014). "Microservices: A Definition of This New Architectural Term." *martinfowler.com*. Retrieved from https://martinfowler.com/articles/microservices.html
+
+[7] Helland, P. (2007). "Life Beyond Distributed Transactions: An Apostate's Opinion." *CIDR 2007*. Proceedings of the 3rd Biennial Conference on Innovative Data Systems Research (CIDR).
+
+[8] Fowler, M., & Lewis, J. (2016). "Database per Service Pattern." *microservices.io*. Retrieved from https://microservices.io/patterns/data/database-per-service.html
+
+[9] Vernon, V. (2013). *Implementing Domain-Driven Design*. Addison-Wesley Professional. ISBN: 978-0321834577.
+
+[10] Young, G. (2010). "CQRS and Event Sourcing." *GOTO Conference*. Event sourcing architectural pattern description.
+
+[11] Evans, E. (2003). *Domain-Driven Design: Tackling Complexity in the Heart of Software*. Addison-Wesley Professional. ISBN: 978-0321125215.
+
+[12] Garcia-Molina, H., & Salem, K. (1987). "Sagas." *ACM SIGMOD Record*, 16(3), 249-259. https://doi.org/10.1145/38714.38742
+
+[13] Gray, J. (1978). "Notes on Data Base Operating Systems." In *Operating Systems: An Advanced Course* (pp. 393-481). Springer. https://doi.org/10.1007/3-540-08755-9_9
+
+[14] Vogels, W. (2009). "Eventually Consistent." *Communications of the ACM*, 52(1), 40-44. https://doi.org/10.1145/1435417.1435432
+
+[15] Nygard, M. T. (2018). *Release It!: Design and Deploy Production-Ready Software* (2nd ed.). Pragmatic Bookshelf. ISBN: 978-1680502398.
+
+[16] Burns, B., & Oppenheimer, D. (2016). "Design Patterns for Container-based Distributed Systems." *8th USENIX Workshop on Hot Topics in Cloud Computing (HotCloud 16)*.
+
+[17] Hohpe, G., & Woolf, B. (2003). *Enterprise Integration Patterns*. Addison-Wesley Professional. ISBN: 978-0321200686.
+
+[18] The Linux Foundation. (2021). "Guide to Enterprise Open Source." Retrieved from https://www.linuxfoundation.org/resources/open-source-guides
+
+[19] Spinellis, D., & Gousios, G. (2009). "Beautiful Architecture: Leading Thinkers Reveal the Hidden Beauty in Software Design." O'Reilly Media. ISBN: 978-0596517984.
+
+[20] OpenTelemetry Project. (2024). *OpenTelemetry Specification*. Cloud Native Computing Foundation. Retrieved from https://opentelemetry.io/docs/
+
+[21] Prometheus Authors. (2024). *Prometheus Documentation*. Cloud Native Computing Foundation. Retrieved from https://prometheus.io/docs/
+
+[22] McGraw, G. (2006). *Software Security: Building Security In*. Addison-Wesley Professional. ISBN: 978-0321356705.
+
+[23] Brewer, E. (2000). "Towards Robust Distributed Systems." *Proceedings of the Nineteenth Annual ACM Symposium on Principles of Distributed Computing (PODC)*.
+
+[24] Martin, R. C. (2017). *Clean Architecture: A Craftsman's Guide to Software Structure and Design*. Prentice Hall. ISBN: 978-0134494166.
+
+[25] International Labour Organization, World Employment and Social Outlook: Trends 2023. Geneva: ILO, 2023. Retrieved from https://ilostat.ilo.org/topics/informality/
+
+[26] European Parliament, Report on Working Conditions and Algorithmic Management in Platform Work, PE 747.398, Brussels, 2023. Retrieved from https://www.europarl.europa.eu/doceo/document/A-9-2023-0246_EN.html
+
+[27] European Union, General Data Protection Regulation (GDPR), Regulation (EU) 2016/679, Brussels, 2018. Retrieved from https://eur-lex.europa.eu/eli/reg/2016/679/oj
+
+[28] J. Nielsen, Usability Engineering, San Francisco: Morgan Kaufmann, 1993. Retrieved from https://www.elsevier.com/books/usability-engineering/nielsen/978-0-08-052029-2
+
+[29] Google Cloud, Site Reliability Engineering Workbook, O'Reilly Media, 2018. Retrieved from https://sre.google/sre-book/workbook/
+
+[30] S. Newman, Building Microservices: Designing Fine-Grained Systems, 3rd ed., O'Reilly Media, 2024. Retrieved from https://www.oreilly.com/library/view/building-microservices-3rd/9781098133870/
